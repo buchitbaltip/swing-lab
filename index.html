@@ -914,7 +914,9 @@ const cookieCount=()=>{const m=document.cookie.match(/(?:^|; )slq=([^;]*)/),[d,n
 const used=()=>{let ls=0;try{ls=+(localStorage[dateKey()]||0)}catch{}let ck=0;try{ck=cookieCount()}catch{}return Math.max(ls,ck,kept,temp)}
 function keepCount(n){temp=kept=n;try{localStorage[dateKey()]=n}catch{}try{document.cookie='slq='+encodeURIComponent(dateKey()+':'+n)+';max-age=172800;path=/;SameSite=Lax'}catch{}
  db.then(d=>{if(d)d.transaction('shots','readwrite').objectStore('shots').put({id:'quota',day:dateKey(),n})}).catch(()=>{})}
-const info=()=>$('#info').textContent='ฟรีวันนี้อีก '+Math.max(0,2-used())+' / 2 คลิป · '+(persistent?'บันทึกในเบราว์เซอร์นี้':'เก็บเฉพาะหน้านี้')
+// Uploads per day; 0 turns the limit off while the site is being tried out. Set it back to 2 to limit again.
+const DAILY=0,isFull=()=>DAILY>0&&used()>=DAILY
+const info=()=>$('#info').textContent=(DAILY?'ฟรีวันนี้อีก '+Math.max(0,DAILY-used())+' / '+DAILY+' คลิป':'ช่วงทดลอง อัปโหลดได้ไม่จำกัด')+' · '+(persistent?'บันทึกในเบราว์เซอร์นี้':'เก็บเฉพาะหน้านี้')
 const modal=$('#modal'),video=$('#clip')
 function show(str){$('#panel').innerHTML=str;if(!modal.open)modal.showModal()}
 $('#close').onclick=()=>{gen++;modal.close()}
@@ -978,11 +980,11 @@ $('#club').onchange=()=>{
  $('#saveModel').onclick=()=>{if(commitModel())modal.close()}
 }
 
-const fullToday=()=>show('<h3>วันนี้ครบ 2 คลิปแล้ว</h3><p>เริ่มใหม่หลังเที่ยงคืนตามเวลาไทย</p>')
-$('#upload').onclick=()=>used()>=2?fullToday():$('#file').click()
+const fullToday=()=>show('<h3>วันนี้ครบ '+DAILY+' คลิปแล้ว</h3><p>เริ่มใหม่หลังเที่ยงคืนตามเวลาไทย</p>')
+$('#upload').onclick=()=>isFull()?fullToday():$('#file').click()
 $('#file').onchange=()=>{
  const file=$('#file').files[0];$('#file').value='';if(!file)return
- if(used()>=2)return fullToday()
+ if(isFull())return fullToday()
  show('<h3>รายละเอียดช็อต</h3><p id="filename"></p><label>ไม้ที่ใช้<select id="pickclub" required><option value="">เลือกไม้</option>'+opts()+'</select></label><label>มือถนัด<select id="hand"><option value="r">ขวา</option><option value="l">ซ้าย</option></select></label><p>วิเคราะห์อัตโนมัติจากวงเต็มที่ความเร็วจริง คลิปจะเก็บ'+(persistent?'ในเบราว์เซอร์นี้จนกว่าจะลบ':'ชั่วคราวถึงตอนปิดหน้า')+'</p><button class="btn p" id="go">วิเคราะห์วงสวิง</button>')
  $('#filename').textContent=file.name;$('#pickclub').value=$('#club').value
  const pickClub=$('#pickclub')
@@ -994,7 +996,7 @@ $('#file').onchange=()=>{
 }
 async function run(file,ci,left,old=null,times=null){
  if(locked)return
- if(!old&&used()>=2)return fullToday()
+ if(!old&&isFull())return fullToday()
  locked=true;const id=++gen
  show('<h3>'+CL[ci].n+'</h3><p id="message">กำลังเปิดคลิป</p><progress id="progress" max="100"></progress><small>ปิดหน้าต่างเพื่อยกเลิก</small>')
  let saved=false
@@ -1003,7 +1005,7 @@ async function run(file,ci,left,old=null,times=null){
  if(id!==gen)return
  if(old)s.id=old.id;if(ci>=baseCount)s.base=CL[ci].base
  const save=async()=>{
- if(!old&&used()>=2)throw Error('วันนี้ครบ 2 คลิปแล้ว')
+ if(!old&&isFull())throw Error('วันนี้ครบ '+DAILY+' คลิปแล้ว')
  if(persistent)await storeShot('put',s)
  if(!old)keepCount(used()+1)
  }
