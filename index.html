@@ -321,37 +321,74 @@ async function transients(f){
   return hits.sort((a,b)=>b[1]-a[1]).map(x=>x[0])
  }catch{return []}finally{ctx?.close().catch(()=>{})}
 }
-let model
-async function loadPose(){
- if(model)return model
+// Pose models by size: 'lite' for the whole swing, 'full' only as a retry around impact.
+const models={}
+let vision=null
+async function loadPose(kind='lite'){
+ if(models[kind])return models[kind]
  const root='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14'
- const {FilesetResolver,PoseLandmarker}=await import(root+'/vision_bundle.mjs')
- const resolver=await FilesetResolver.forVisionTasks(root+'/wasm')
- model=await PoseLandmarker.createFromOptions(resolver,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task',delegate:'CPU'},runningMode:'IMAGE',numPoses:1,minPoseDetectionConfidence:.45})
- return model
+ vision??=(async()=>{
+  const {FilesetResolver,PoseLandmarker}=await import(root+'/vision_bundle.mjs')
+  return {PoseLandmarker,resolver:await FilesetResolver.forVisionTasks(root+'/wasm')}
+ })()
+ let v
+ try{v=await vision}catch(e){vision=null;throw e}
+ models[kind]=await v.PoseLandmarker.createFromOptions(v.resolver,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_'+kind+'/float16/1/pose_landmarker_'+kind+'.task',delegate:'CPU'},runningMode:'IMAGE',numPoses:1,minPoseDetectionConfidence:.45})
+ return models[kind]
 }
+// One wrist reading: either wrist counts once MediaPipe is 30% sure of it, so a blurred trail hand no longer drops the frame.
+const wristSample=(t,pts)=>{
+ const at=k=>pts[k].visibility>=.3?[pts[k].x,pts[k].y,pts[k].z]:null
+ const l=at(15),r=at(16)
+ return {t,l,r,mid:l&&r?mix(l,r,.5):null}
+}
+// Peak hand speed (m/s) just before impact. Tries both wrists together, then each wrist alone.
+function handSpeed(samples,hit){
+ const list=[...samples].sort((a,b)=>a.t-b.t)
+ for(const key of ['mid','l','r']){
+  const pts=list.filter(s=>s[key]),speeds=[]
+  for(const b of pts){
+   const time=b.t-hit
+   if(time<-.145||time>.015)continue
+   const a=pts.filter(x=>b.t-x.t>=.05).at(-1)
+   if(!a||b.t-a.t>.12)continue
+   const v=len(sub(a[key],b[key]))/(b.t-a.t)
+   if(v>1.5&&v<14)speeds.push(v)
+  }
+  if(speeds.length>=2&&q(speeds,.9)/q(speeds,.25)<2.5){
+   const w=q(speeds,.65)
+   if(w>=2.4)return w
+  }
+ }
+ return null
+}
+// Last resort: average hand speed over the downswing, scaled to the impact speed.
+// Factor 2.1 comes from the driver sample shot (5.8 m/s at impact, 2.7 m/s average).
+function roughHandSpeed(rows,p){
+ const dt=rows[p.impact].t-rows[p.top].t
+ if(dt<.14||dt>.8)return null
+ const mid=r=>mix(r.p[5],r.p[6],.5)
+ let path=0
+ for(let i=p.top;i<p.impact;i++)path+=len(sub(mid(rows[i]),mid(rows[i+1])))
+ const w=2.1*path/dt
+ return w>=2.4&&w<12?w:null
+}
+const toMph=(w,c)=>Math.round(88*c.r*(w/6.8)**.65)
 const q=(xs,k)=>[...xs].sort((a,b)=>a-b)[Math.floor((xs.length-1)*k)]
 const avg=xs=>xs.length?xs.reduce((a,b)=>a+b,0)/xs.length:null
-function analyze(rows,phase,c,left){
+function analyze(rows,phase,c,left,samples,hit){
  const p=phase,dt=rows[p.impact].t-rows[p.top].t,up=rows[p.top].t-rows[p.address].t
- let speeds=[],arm=[],hand=left?2:1
+ let arm=[],hand=left?2:1
  for(const b of rows){
  const time=b.t-rows[p.impact].t
- if(time>=-.145&&time<=.015&&b.good){
- const a=rows.filter(x=>x.good&&b.t-x.t>=.061).at(-1)
- if(a&&b.t-a.t<=.118){
- const v=len(sub(a.h,b.h))/(b.t-a.t)
- if(v>1.5&&v<14)speeds.push(v)
- }}
  if(time>.045&&time<.18&&b.okArm){
  let [s,e,w]=[hand,hand+2,hand+4].map(i=>b.p[i]),u=unit(sub(s,e)),v=unit(sub(w,e))
  arm.push(Math.acos(clamp(u.reduce((n,x,i)=>n+x*v[i],0),-1,1))*180/Math.PI)
  }}
- const w=speeds.length>=2?q(speeds,.65):null
- const valid=w&&w>=2.4&&dt>=.14&&dt<=.58&&up<2.2&&q(speeds,.9)/q(speeds,.25)<2.5
- const mph=valid?Math.round(88*c.r*(w/6.8)**.65):null
+ const w=dt>=.14&&dt<=.58&&up<3?handSpeed(samples,hit):null
+ const mph=w?toMph(w,c):null
  const elbow=arm.length>=3&&rows[p.address].front>.72?Math.round(q(arm,.5)):null
- return {mph,tempo:up/dt,up,dt,elbow,flag:elbow!=null&&elbow<137&&arm.filter(v=>v<140).length>=3}
+ return {mph,src:mph?'measured':null,tempo:up/dt,up,dt,elbow,flag:elbow!=null&&elbow<137&&arm.filter(v=>v<140).length>=3}
 }
 function frame(v,t){
  if(Math.abs(v.currentTime-t)<.0001)return Promise.resolve()
@@ -391,7 +428,7 @@ async function scan(file,ci,c,left,progress,manual){
  const ok=a=>points&&a.every(k=>points[k].visibility>.55)
  if(!ok([11,12,23,24])||!points||Math.max(points[15].visibility,points[16].visibility)<.4){rows.push({t});continue}
  let p=ids.map(k=>[points[k].x,points[k].y,points[k].z]),s=sub(p[1],p[2])
- rows.push({t,p,h:mix(p[5],p[6],.5),good:ok([15,16]),okArm:ok(left?[12,14,16]:[11,13,15]),front:Math.abs(s[0])/(len(s)||1)})
+ rows.push({t,p,h:mix(p[5],p[6],.5),good:ok([15,16]),okArm:ok(left?[12,14,16]:[11,13,15]),front:Math.abs(s[0])/(len(s)||1),s:wristSample(t,points)})
  }
  let good=rows.filter(x=>x.p)
  if(good.length<28||good.some((x,i)=>i&&x.t-good[i-1].t>.3))throw Error('เห็นข้อต่อไม่ครบ ลองถ่ายให้เห็นเท้า มือ และไหล่ตลอดวง')
@@ -399,7 +436,29 @@ async function scan(file,ci,c,left,progress,manual){
  let a=good.filter(x=>x.t<r.t).at(-1)||good[0],b=good.find(x=>x.t>r.t)||good.at(-1)
  r.p=a.p.map((p,i)=>mix(p,b.p[i],(r.t-a.t)/(b.t-a.t||1)))
  }
- const m=analyze(rows,phases,c,left)
+ // Every frame from 0.2 s before impact to just after it (60 per second), for the hand speed only.
+ const dense=async(trk,label)=>{
+  const out=[],from=Math.max(0,hit-.2),to=Math.min(video.duration-.02,hit+.03)
+  for(let t=from,n=0;t<=to;t+=1/60,n++){
+   progress(96+3*n/14,label)
+   await frame(video,t)
+   const pts=trk.detect(video).worldLandmarks[0]
+   if(pts)out.push(wristSample(t,pts))
+  }
+  return out
+ }
+ const seen=rows.filter(r=>r.s).map(r=>r.s)
+ let m=analyze(rows,phases,c,left,seen.concat(await dense(tracker,'วัดความเร็วช่วงกระทบ')),hit)
+ if(!m.mph){
+  const big=await Promise.race([loadPose('full'),new Promise(ok=>setTimeout(()=>ok(null),60000))]).catch(()=>null)
+  if(big){
+   const again=analyze(rows,phases,c,left,await dense(big,'วัดซ้ำด้วยโมเดลละเอียด'),hit)
+   if(again.mph){m.mph=again.mph;m.src='full'}
+  }
+ }
+ // Blur drags the tracked wrist behind the real hand, so a hand speed far below the downswing estimate is not trusted.
+ const roughW=roughHandSpeed(rows,phases),roughMph=roughW?toMph(roughW,c):null
+ if(roughMph&&(!m.mph||m.mph<.8*roughMph)){m.mph=roughMph;m.src='rough'}
  const w=rows.map((r,i)=>r.p.map((v,j)=>i&&i<47?mix(v,mix(rows[i-1].p[j],rows[i+1].p[j],.5),.32):v))
  const turn=k=>{let base;return w.map(fr=>{let d=sub(fr[k],fr[k+1]),a=Math.atan2(d[2],d[0]);base??=a;return Math.round(Math.abs(Math.atan2(Math.sin(a-base),Math.cos(a-base)))*180/Math.PI)})}
  const sh=turn(1),hp=turn(7);m.hip_turn_top=hp[16]
@@ -1018,8 +1077,8 @@ function pick(i){
  $('#train').onclick=()=>{$(m.flag?'#elbow':'#tempo').click();$('#tips').scrollIntoView()}
  $('#editTime').hidden=demoMode
  $('#editTime').onclick=()=>{if(!demoMode)edit(s)}
- $('#selection').textContent=s.club+' · ช็อตที่เลือก '+stamp(s)+' · ค่าประมาณ'
- $('#summary').innerHTML=table(row('ที่เลือก',m.mph,s.carry,s.total)+row('ล่าสุด',a[0].m.mph,a[0].carry,a[0].total)+row('เฉลี่ย',mass(a,x=>x.m.mph),mass(a,x=>x.carry),mass(a,x=>x.total)))+'<p class="note">ประเมินได้ '+a.filter(r=>r.m.mph).length+' จาก '+a.length+' ช็อต · ความเร็วหัวไม้ (mph) และระยะ (หลา) เป็นค่าทดลองจากกล้องเดียว</p>'
+ $('#selection').textContent=s.club+' · ช็อตที่เลือก '+stamp(s)+(m.src==='rough'?' · ค่าประมาณคร่าวจากจังหวะลงไม้ เพราะเห็นมือช่วงกระทบไม่ชัด':' · ค่าประมาณ')
+ $('#summary').innerHTML=table(row('ที่เลือก',m.mph,s.carry,s.total)+row('ล่าสุด',a[0].m.mph,a[0].carry,a[0].total)+row('เฉลี่ย',mass(a,x=>x.m.mph),mass(a,x=>x.carry),mass(a,x=>x.total)))+'<p class="note">ประเมินได้ '+a.filter(r=>r.m.mph).length+' จาก '+a.length+' ช็อต · ความเร็วหัวไม้ (mph) และระยะ (หลา) เป็นค่าทดลองจากกล้องเดียว'+(m.src==='rough'?' · ช็อตนี้คลาดเคลื่อนได้มากกว่าปกติ ถ่ายในที่สว่างจะวัดจากมือได้ตรงกว่า':'')+'</p>'
  if(demoMode){
   $('#notice').textContent='ตัวอย่างจากคลิปไดรเวอร์ · หมุนดูท่า 3D หรือเลือกภาพด้านล่างเพื่อหยุดดูทีละจังหวะ'
   $('#selection').textContent='ไดรเวอร์ · จำลองจากความเร็วข้อมือขวา มีความไม่แน่นอนสูง'
@@ -1033,7 +1092,7 @@ function pick(i){
  sync();setPlay(!still);window.dispatchEvent(new Event('resize'))
 }
 function clearResult(){
- cur=null;fAnim=false;$('#unavailable').hidden=false;$('#unavailable').textContent=S.length?'ข้อมูลมือช่วงกระทบไม่พอ ลองปรับเฟรมหรือถ่ายใหม่':'รอข้อมูลจากคลิป';$('#hit').disabled=true
+ cur=null;fAnim=false;$('#unavailable').hidden=false;$('#unavailable').textContent=S.length?'ช็อตนี้ประเมินระยะไม่ได้ เพราะไม่เห็นมือช่วงลงไม้เลย ลองถ่ายให้เห็นทั้งตัวในที่สว่าง':'รอข้อมูลจากคลิป';$('#hit').disabled=true
  for(const n of ['Carry','Total','Apex','Hang'])$('#r'+n).textContent='–'
 }
 function edit(s){
