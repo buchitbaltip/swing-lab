@@ -411,9 +411,20 @@ function analyze(rows,phase,c,left,samples,hit){
  const elbow=arm.length>=3&&rows[p.address].front>.72?Math.round(q(arm,.5)):null
  return {mph,src:mph?'measured':null,tempo:up/dt,up,dt,elbow,flag:elbow!=null&&elbow<137&&arm.filter(v=>v<140).length>=3}
 }
-function frame(v,t){
- if(Math.abs(v.currentTime-t)<.0001)return Promise.resolve()
- return new Promise((ok,no)=>{const h=setTimeout(()=>no(Error('อ่านเฟรมไม่ได้')),6500);v.onseeked=()=>{clearTimeout(h);ok()};v.currentTime=t})
+function seekOnce(v,t,ms){
+ return new Promise(ok=>{let done=false
+  const end=r=>{if(done)return;done=true;clearTimeout(h);v.removeEventListener('seeked',fin);ok(r)}
+  const fin=()=>end(true),h=setTimeout(()=>end(false),ms)
+  v.addEventListener('seeked',fin);v.currentTime=t})
+}
+async function frame(v,t){
+ if(v.duration)t=Math.max(0,Math.min(t,v.duration-.05))
+ if(Math.abs(v.currentTime-t)<.0001&&v.readyState>=2)return
+ for(const [dt,ms] of [[0,4000],[1/120,4000],[-1/60,6000]]){
+  if(await seekOnce(v,Math.max(0,t+dt),ms)){v.misses=0;return}
+ }
+ v.misses=(v.misses||0)+1
+ if(v.misses>=4)throw Error('เบราว์เซอร์อ่านเฟรมจากคลิปนี้ไม่ได้ ลองปิดโหมดประหยัดแบตเตอรี่ ปิดแอปอื่น หรือเปิดลิงก์ใน Safari/Chrome แล้วลองใหม่')
 }
 // Finds the swing from the golfer's hands rather than from pixel motion, which lights, flashes and passing people can fool.
 // Hand height is measured in torso lengths above the hips, so it does not depend on how far away the camera is.
@@ -486,6 +497,7 @@ async function poseSwing(video,trk,hits,progress){
 }
 async function scan(file,ci,c,left,progress,manual){
  const video=document.createElement('video'),url=URL.createObjectURL(file)
+ video.setAttribute('playsinline','');video.preload='auto';video.style.cssText='position:fixed;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none';document.body.appendChild(video)
  video.muted=true;video.playsInline=true
  try{
  let netErr='',net=Promise.race([loadPose(),new Promise(ok=>setTimeout(()=>{netErr='timeout';ok(null)},120000))]).catch(e=>{netErr=(e&&e.message)||String(e);return null})
@@ -557,7 +569,7 @@ async function scan(file,ci,c,left,progress,manual){
  const turn=k=>{let base;return w.map(fr=>{let d=sub(fr[k],fr[k+1]),a=Math.atan2(d[2],d[0]);base??=a;return Math.round(Math.abs(Math.atan2(Math.sin(a-base),Math.cos(a-base)))*180/Math.PI)})}
  const sh=turn(1),hp=turn(7);m.hip_turn_top=hp[16]
  return {id:Date.now(),ci,club:c.n,left,photos,frames,w,times,phases,m,sh,hp,file}
- }finally{video.removeAttribute('src');video.load();URL.revokeObjectURL(url)}
+ }finally{video.removeAttribute('src');video.load();video.remove();URL.revokeObjectURL(url)}
 }
 
 
@@ -989,15 +1001,28 @@ sizer(R, CAM, cv); visible(cv, v => sOn = v);
   $$("[data-v]").forEach(b => b.onclick = () => setView(b.dataset.v));
   $("#zin").onclick = () => dolly(.85); $("#zout").onclick = () => dolly(1.18);
   window.dispatchEvent(new Event("resize"));
-const db=new Promise((yes,no)=>{
- const r=indexedDB.open('SwingLab.local.1',1)
- r.onupgradeneeded=()=>r.result.createObjectStore('shots',{keyPath:'id'})
- r.onsuccess=()=>yes(r.result);r.onerror=()=>no(r.error)
-}).catch(()=>null)
-async function storeShot(method,data){
- const d=await db;if(!d)throw Error('เบราว์เซอร์ปิดการจัดเก็บข้อมูล')
- return new Promise((yes,no)=>{const tx=d.transaction('shots',method==='getAll'?'readonly':'readwrite'),s=tx.objectStore('shots'),r=method==='getAll'?s.getAll():s[method](data);tx.oncomplete=()=>yes(r.result);tx.onabort=()=>no(Error('บันทึกไม่ได้ โปรดตรวจพื้นที่ว่าง'))})
+let dbOpen=null
+function openDB(){
+ return dbOpen||=new Promise((yes,no)=>{
+  const r=indexedDB.open('SwingLab.local.1',1)
+  r.onupgradeneeded=()=>r.result.createObjectStore('shots',{keyPath:'id'})
+  r.onsuccess=()=>{const d=r.result;d.onclose=()=>{dbOpen=null};d.onversionchange=()=>{d.close();dbOpen=null};yes(d)}
+  r.onerror=()=>no(r.error)
+ }).catch(()=>{dbOpen=null;return null})
 }
+const db=openDB()
+async function withStore(mode,fn){
+ for(let i=0;;i++){
+  const d=await openDB();if(!d)throw Error('เบราว์เซอร์ปิดการจัดเก็บข้อมูล')
+  try{return await new Promise((yes,no)=>{const tx=d.transaction('shots',mode),r=fn(tx.objectStore('shots'));tx.oncomplete=()=>yes(r?.result);tx.onabort=tx.onerror=()=>no(tx.error||Error('บันทึกไม่ได้ โปรดตรวจพื้นที่ว่าง'))})}
+  catch(e){
+   // A closed or closing connection: open a fresh one and try again.
+   if(i<2&&(e?.name==='InvalidStateError'||/clos/i.test(e?.message||''))){try{d.close()}catch{}dbOpen=null;continue}
+   throw e?.name==='QuotaExceededError'?Error('บันทึกไม่ได้ พื้นที่ในเครื่องเต็ม'):e
+  }
+ }
+}
+function storeShot(method,data){return withStore(method==='getAll'?'readonly':'readwrite',s=>method==='getAll'?s.getAll():s[method](data))}
 const dateKey=()=> 'SwingLab.'+new Date(Date.now()+25200000).toISOString().slice(0,10)
 let temp=0,persistent=false,gen=0,src='',locked=false
 // The daily count is kept in three places and the highest wins, so clearing one of them does not give back uploads.
@@ -1005,7 +1030,7 @@ let kept=0
 const cookieCount=()=>{const m=document.cookie.match(/(?:^|; )slq=([^;]*)/),[d,n]=(m?decodeURIComponent(m[1]):'').split(':');return d===dateKey()?+n||0:0}
 const used=()=>{let ls=0;try{ls=+(localStorage[dateKey()]||0)}catch{}let ck=0;try{ck=cookieCount()}catch{}return Math.max(ls,ck,kept,temp)}
 function keepCount(n){temp=kept=n;try{localStorage[dateKey()]=n}catch{}try{document.cookie='slq='+encodeURIComponent(dateKey()+':'+n)+';max-age=172800;path=/;SameSite=Lax'}catch{}
- db.then(d=>{if(d)d.transaction('shots','readwrite').objectStore('shots').put({id:'quota',day:dateKey(),n})}).catch(()=>{})}
+ withStore('readwrite',s=>s.put({id:'quota',day:dateKey(),n})).catch(()=>{})}
 // Uploads per day; 0 turns the limit off while the site is being tried out. Set it back to 2 to limit again.
 const DAILY=0,isFull=()=>DAILY>0&&used()>=DAILY
 const info=()=>$('#info').textContent=(DAILY?'ฟรีวันนี้อีก '+Math.max(0,DAILY-used())+' / '+DAILY+' คลิป':'ช่วงทดลอง อัปโหลดได้ไม่จำกัด')+' · '+(persistent?'บันทึกในเบราว์เซอร์นี้':'เก็บเฉพาะหน้านี้')
