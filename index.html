@@ -1198,6 +1198,15 @@ function dolly(k) { const d = V().subVectors(CAM.position, CTL.target).multiplyS
 CAM.position.set(...VIEWS.cam[0]); CTL.target.set(...VIEWS.cam[1]);
 CTL.addEventListener("start", () => $$("[data-v]").forEach(x => x.setAttribute("aria-pressed", false)));
 sizer(R, CAM, cv); visible(cv, v => sOn = v);
+  let priorAspect=0
+  new ResizeObserver(()=>{
+    if(!cv.clientHeight||!cv.clientWidth)return
+    const a=cv.clientWidth/cv.clientHeight,changed=priorAspect&&Math.abs(priorAspect-a)>.015
+    priorAspect=a
+    if(!changed||!displayed[sc]||!document.querySelector('[data-v="clip"][aria-pressed="true"]'))return
+    const [eye,target]=clipView(displayed[sc],a)
+    CAM.position.set(...eye);CTL.target.set(...target);CTL.update()
+  }).observe(cv)
   $("#seek").oninput = e => { setPlay(false); f = +e.target.value; sync(); };
   $("#play").onclick = () => {setPlay(!playing);if(!playing){f=Math.round(f);sync()}};
   $("#ghost").onchange = e => { gh = e.target.value === "" ? -1 : +e.target.value; GHOST.g.visible = gtrail.visible = gh >= 0; $("#glg").hidden = gh < 0; render3(); };
@@ -1355,7 +1364,7 @@ function bag(){
  }).join('')||'<p>จะแสดงเฉพาะไม้ที่คุณอัปโหลด</p>'
  $('#history').innerHTML=gs.length?'<p class="note">ความเร็วหัวไม้เฉลี่ยและระยะเฉลี่ยเปรียบเทียบช็อตล่าสุด · นับเฉพาะช็อตที่ประเมินได้</p>'+table(gs.map(({c,a})=>row(c.n+' · เฉลี่ย',mass(a,x=>x.m.mph),mass(a,x=>x.carry),mass(a,x=>x.total))+row('ล่าสุด',a[0].m.mph,a[0].carry,a[0].total)).join('')):''
 }
-const atBall=V(),movePath=new T.Line(new T.BufferGeometry(),new T.LineBasicMaterial({color:0xffe555}))
+const atBall=V(),movePath=new T.Line(new T.BufferGeometry(),new T.LineBasicMaterial({color:0xe5faff,transparent:true,opacity:.6,depthWrite:false}))
 SC.add(movePath)
 const alertJoint=MAN.joints.map(j=>{j.m.material=j.m.material.clone();return j})
 
@@ -1477,12 +1486,13 @@ function render3(){
  $('#shaftNote').textContent=s.shaftTrace?.[Math.round(f)]?'แนวไม้จากเส้นในภาพ · ความลึกจำลอง':'แนวไม้ประมาณจากท่าทาง'
  $('#phaseNow').textContent=f<2?'ตั้งท่า':f<14?'ขึ้นไม้':f<18?'ยอดวง':f<25.5?'ลงไม้':f<27?'กระทบลูก':f<39?'ส่งไม้':'จบวง'
  const t=Math.max(0,after/21)
- ballS.position.copy(atBall);movePath.visible=t>0&&!!cur
+ ballS.position.copy(atBall);movePath.visible=t>0&&t<.38&&!!cur
+ movePath.material.opacity=.62*clamp((.38-t)/.20,0,1)
  if(t>0&&cur){
  const sec=t*.72,[x,y]=ballAt(cur,sec)
  ballS.position.add(new T.Vector3(0,y*.9144,(s.left?1:-1)*x*.9144))
  ballS.scale.setScalar(1+Math.min(4,x*.2))
- const path=Array.from({length:14},(_,i)=>{let [xx,yy]=ballAt(cur,sec*i/13);return atBall.clone().add(new T.Vector3(0,yy*.9144,(s.left?1:-1)*xx*.9144))})
+ const path=Array.from({length:14},(_,i)=>{let [xx,yy]=ballAt(cur,Math.max(0,sec-.055*(1-i/13)));return atBall.clone().add(new T.Vector3(0,yy*.9144,(s.left?1:-1)*xx*.9144))})
  movePath.geometry.setFromPoints(path);movePath.geometry.computeBoundingSphere()
  }else {ballS.scale.setScalar(1);if(t>0)ballS.visible=false}
  if(cur||!t)ballS.visible=true
