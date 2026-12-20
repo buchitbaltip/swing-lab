@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Swing Lab · วิเคราะห์วงสวิง</title><link rel="preconnect" href="https://fonts.googleapis.com">
+<title>Swing Lab · วิเคราะห์วงสวิง</title><meta name="claude:search" content="Golf swing analyzer in Thai. Upload one swing video and the page tracks body pose in the browser, shows a 3D wireframe beside the real clip, estimates club speed and carry, and simulates ball flight down a fairway. Includes a muted driver sample shot with its analysis and practice drills."><link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#111317);--ink:light-dark(#171a20,#eef0f3);--mute:light-dark(#5c5e62,#a3a7ae);--soft:light-dark(#f4f4f4,#1d2026);--rule:light-dark(#e2e3e5,#2b2f36);--blue:#3e6ae1;--back:#2fbf8f;--down:#e8553a;--night:#111317}
@@ -327,7 +327,7 @@ async function loadPose(){
  const root='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14'
  const {FilesetResolver,PoseLandmarker}=await import(root+'/vision_bundle.mjs')
  const resolver=await FilesetResolver.forVisionTasks(root+'/wasm')
- model=await PoseLandmarker.createFromOptions(resolver,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task'},runningMode:'IMAGE',numPoses:1,minPoseDetectionConfidence:.45})
+ model=await PoseLandmarker.createFromOptions(resolver,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task',delegate:'CPU'},runningMode:'IMAGE',numPoses:1,minPoseDetectionConfidence:.45})
  return model
 }
 const q=(xs,k)=>[...xs].sort((a,b)=>a-b)[Math.floor((xs.length-1)*k)]
@@ -361,7 +361,7 @@ async function scan(file,ci,c,left,progress,manual){
  const video=document.createElement('video'),url=URL.createObjectURL(file)
  video.muted=true;video.playsInline=true
  try{
- let net=Promise.race([loadPose(),new Promise(ok=>setTimeout(()=>ok(null),40000))]).catch(()=>null)
+ let netErr='',net=Promise.race([loadPose(),new Promise(ok=>setTimeout(()=>{netErr='timeout';ok(null)},120000))]).catch(e=>{netErr=(e&&e.message)||String(e);return null})
  await new Promise((ok,no)=>{video.onloadeddata=ok;video.onerror=()=>no(Error('ลองใช้คลิป MP4 แบบ H.264'));video.src=url;setTimeout(()=>no(Error('เปิดคลิปไม่ได้')),11000)})
  if(!(video.duration>=2&&video.duration<=30.1))throw Error('ใช้คลิปยาว 2–30 วินาทีที่มีวงเดียว')
  const audio=transients(file),cv=document.createElement('canvas'),ctx=cv.getContext('2d',{willReadFrequently:true})
@@ -379,7 +379,7 @@ async function scan(file,ci,c,left,progress,manual){
  if(top-start<.18||hit-top<.1||end-hit<.22)throw Error('ช่วงก่อนหรือหลังตีสั้นไป ลองตัดคลิปให้เหลือวงเต็มพร้อมช่วงจบ')
  progress(33,'โหลดตัวตรวจท่า MediaPipe')
  const tracker=await net
- if(!tracker)throw Error('โหลด MediaPipe ไม่ได้ กรุณาตรวจอินเทอร์เน็ตแล้วลองใหม่ ยังไม่ใช้สิทธิ์')
+ if(!tracker)throw Error(netErr==='timeout'?'โหลดตัวตรวจท่า MediaPipe ไม่ทันใน 2 นาที ลองต่อ Wi-Fi ที่เร็วขึ้นแล้วลองใหม่ ยังไม่ใช้สิทธิ์':'โหลด MediaPipe ไม่ได้ ยังไม่ใช้สิทธิ์ · สาเหตุ: '+(netErr||'ไม่ทราบ')+(typeof WebAssembly!=='object'?' · เบราว์เซอร์นี้ไม่รองรับ WebAssembly':''))
  const rows=[],photos=[],times=[start,top,hit,end],step=[16,10,21],phases={address:0,top:16,impact:26,finish:47}
  cv.width=240;cv.height=Math.round(240*video.videoHeight/video.videoWidth)
  for(let j=0;j<3;j++)for(let i=0;i<step[j]+(j===2?1:0);i++){
