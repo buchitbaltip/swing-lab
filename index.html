@@ -459,6 +459,8 @@ async function scan(file,ci,c,left,progress,manual){
  // Blur drags the tracked wrist behind the real hand, so a hand speed far below the downswing estimate is not trusted.
  const roughW=roughHandSpeed(rows,phases),roughMph=roughW?toMph(roughW,c):null
  if(roughMph&&(!m.mph||m.mph<.8*roughMph)){m.mph=roughMph;m.src='rough'}
+ // Keep the result inside what golfers really swing: TrackMan puts slow amateurs near 60 mph and tour drivers near 115-125 mph; other clubs scale by their ratio.
+ if(m.mph){const lo=Math.round(55*c.r),hi=Math.round(125*c.r);if(m.mph<lo||m.mph>hi){m.mph=Math.min(hi,Math.max(lo,m.mph));m.capped=true}}
  const w=rows.map((r,i)=>r.p.map((v,j)=>i&&i<47?mix(v,mix(rows[i-1].p[j],rows[i+1].p[j],.5),.32):v))
  const turn=k=>{let base;return w.map(fr=>{let d=sub(fr[k],fr[k+1]),a=Math.atan2(d[2],d[0]);base??=a;return Math.round(Math.abs(Math.atan2(Math.sin(a-base),Math.cos(a-base)))*180/Math.PI)})}
  const sh=turn(1),hp=turn(7);m.hip_turn_top=hp[16]
@@ -1077,7 +1079,7 @@ function pick(i){
  $('#train').onclick=()=>{$(m.flag?'#elbow':'#tempo').click();$('#tips').scrollIntoView()}
  $('#editTime').hidden=demoMode
  $('#editTime').onclick=()=>{if(!demoMode)edit(s)}
- $('#selection').textContent=s.club+' · ช็อตที่เลือก '+stamp(s)+(m.src==='rough'?' · ค่าประมาณคร่าวจากจังหวะลงไม้ เพราะเห็นมือช่วงกระทบไม่ชัด':' · ค่าประมาณ')
+ $('#selection').textContent=s.club+' · ช็อตที่เลือก '+stamp(s)+(m.src==='rough'?' · ค่าประมาณคร่าวจากจังหวะลงไม้ เพราะเห็นมือช่วงกระทบไม่ชัด':' · ค่าประมาณ')+(m.capped?' · ปรับความเร็วให้อยู่ในช่วงที่เป็นไปได้ของไม้นี้':'')
  $('#summary').innerHTML=table(row('ที่เลือก',m.mph,s.carry,s.total)+row('ล่าสุด',a[0].m.mph,a[0].carry,a[0].total)+row('เฉลี่ย',mass(a,x=>x.m.mph),mass(a,x=>x.carry),mass(a,x=>x.total)))+'<p class="note">ประเมินได้ '+a.filter(r=>r.m.mph).length+' จาก '+a.length+' ช็อต · ความเร็วหัวไม้ (mph) และระยะ (หลา) เป็นค่าทดลองจากกล้องเดียว'+(m.src==='rough'?' · ช็อตนี้คลาดเคลื่อนได้มากกว่าปกติ ถ่ายในที่สว่างจะวัดจากมือได้ตรงกว่า':'')+'</p>'
  if(demoMode){
   $('#notice').textContent='ตัวอย่างจากคลิปไดรเวอร์ · หมุนดูท่า 3D หรือเลือกภาพด้านล่างเพื่อหยุดดูทีละจังหวะ'
