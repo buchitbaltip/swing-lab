@@ -932,6 +932,10 @@ function buildRig(s,guide=false){
  const hands=s.w.map((_,i)=>mix(delta(i,5,0),delta(i,6,0),.5))
  const high=hands.findIndex((v,i)=>i>=29&&i<=40&&v[1]>-.11)
  const wrap=guide?36:clamp(high<0?37:high+2,33,39)
+ // A high, wrapped finish is ambiguous in a single view. Only use this prior
+ // when the hands stay near head height. Leave low finishes on the measured path.
+ const highFinish=guide?1:ease(-.22,-.08,median(hands.slice(36,45).map(v=>v[1])))
+ const settle=clamp(wrap+4,38,41)
  const rel=(i,k,b)=>mix(delta(i,k,b),mix(delta(Math.max(0,i-1),k,b),delta(Math.min(47,i+1),k,b),.5),.35)
  const observed=s.w.map((fr,i)=>fr.map((_,k)=>{
   let v=[0,0,0]
@@ -945,7 +949,8 @@ function buildRig(s,guide=false){
  let down=clamp((.744-.036)/s.len,.4,.96),x=Math.sqrt(1-down*down)
  const finishAxis=t=>{
   const [dx,dy,dz]=curve([[29,.08,.22,-.97],[31,-.28,.92,-.37],[33,-.54,.79,.39],[35,-.39,.26,.89],[37,.28,-.29,.92],[40,.82,-.4,.46],[43,.89,-.41,.24],[47,.9,-.42,.14]],t<=wrap?29+(t-29)*7/(wrap-29):36+(t-wrap)*11/(47-wrap))
-  const guess=unit([dx,dy,dz])
+  const around=curve([[29,.08,.22,-.97],[31,-.28,.92,-.37],[33,-.55,.65,.52],[35,-.17,.04,.98],[36,.32,-.23,.91],[37,.63,-.35,.68],[39,.86,-.42,.34],[43,.89,-.41,.2],[47,.9,-.42,.14]],t<=settle?29+(t-29)*10/(settle-29):39+(t-settle)*8/(47-settle))
+  const guess=unit(mix([dx,dy,dz],around,highFinish*ease(30,33,t)))
   const ray=s.shaftTrace?.[t]
   if(!ray||guide)return guess
   const z=clamp(dot3(guess,deep),-.86,.86)
@@ -979,6 +984,9 @@ function buildRig(s,guide=false){
   const finish=ease(25,42,i),turn=ease(26,40,i)
   const line=unit(add(side,mul(spine,.135*(1-ease(0,8,i))+.018*ease(17,26,i)*(1-turn))))
   P[0]=add(chest,mul(unit(add(spine,[.23,0,0])),.212))
+  // Head follows play toward -Z rather than continuing to look at the ball.
+  const sweep=highFinish*ease(30,settle-2,i)
+  P[0]=add(chest,mul(unit(mix(sub(P[0],chest),[0,.2,-.069],sweep)),.212))
   for(let k=0;k<2;k++){
    const sign=k?-1:1
    P[1+k]=add(chest,mul(line,.202*sign))
@@ -999,6 +1007,25 @@ function buildRig(s,guide=false){
   const nearHead=add(desired,mul(deep,clamp(z,-.41,.41)))
   h=mix(h,nearHead,.97*measured)
   if(guide)h[1]+=.164*end
+  if(sweep){
+   // Rotate around the lead shoulder on the way to the nape. Keep lateral
+   // clearance even if the two wrists project onto the nose in the video.
+   const t=i<=settle?29+(i-29)*10/(settle-29):39+(i-settle)*8/(47-settle)
+   const offset=curve([[29,.02,-.46,-.46],[31,-.19,-.14,-.5],[33,-.36,.032,-.31],[35,-.351,.106,-.082],[37,-.31,.093,.12],[39,-.264,.074,.188],[43,-.245,.06,.20],[47,-.244,.054,.19]],t)
+   const sideView=Math.abs(screen[0]),late=ease(34,39,t)*weight
+   const lateral=(c[21]-screen[2]*offset[2])/(Math.abs(screen[0])>.63?screen[0]:1)
+   offset[0]+=late*ease(.64,.94,sideView)*clamp(lateral-offset[0],-.032,.028)
+   offset[1]+=late*clamp(c[22]-offset[1],-.247,.12)
+   offset[0]-=.07*ease(0,-.16,offset[1])
+   h=mix(h,add(P[0],offset),sweep)
+  }
+  // Include both wrist spheres and the half-grip when a lower finish
+  // falls between the measured motion and the high-finish prior.
+  if(i>31){
+   const delta=sub(h,P[0]),r=len(delta)
+   const away=r>.001?unit(delta):[-1,0,0]
+   h=add(h,mul(away,Math.max(0,.212-r)*ease(31,34,i)))
+  }
   // Wrist separation is fixed along the shaft. The common grip must lie on the
   // intersection of two shoulder reach spheres at the observed impact angles.
   if(init){
@@ -1022,7 +1049,9 @@ function buildRig(s,guide=false){
   // Two reach spheres constrain a common grip, including short wedges.
   for(let j=0;j<6;j++)for(let k=0;k<2;k++){
    const a=sub(P[1+k],mul(d,k?.034:-.034)),q=sub(h,a)
-   const cap=.659,r=len(q),soft=.0025
+   // Keep flexion in the trail elbow as the forearm wraps past the head.
+   const foldRange=k?highFinish*ease(29,34,i):0
+   const cap=.659-.075*foldRange,r=len(q),soft=.0025+.022*foldRange
    if(!j&&r>cap-soft)h=add(a,mul(unit(q),cap-soft*Math.exp(-(r-cap+soft)/soft)))
    else if(r>cap)h=add(a,mul(unit(q),cap))
   }
@@ -1042,6 +1071,10 @@ function buildRig(s,guide=false){
    const mid=mix(a,b,.5),r=sub(target,mid)
    const targetPole=add(reject(r,deep),mul(deep,clamp(dot3(sub(v(15+k*3),mid),deep),-.24,.24)))
    pref=mix(pref,unit(reject(targetPole,axis)),.74*weight*end)
+   // The lead elbow points out and the trail elbow folds across the chest.
+   const fold=(k?1:highFinish)*ease(28,settle-6,i)
+   const aim=k?[-.085,-.265,-.285]:[-.47,-.11,-.065]
+   pref=mix(pref,unit(reject(sub(add(P[0],aim),mid),axis)),fold)
    const hit=ease(19,24,i)*ease(32,27,i)
    const behind=unit(add(mul(deep,(k?1:-1)*flip),mul(front,-.28)))
    if(hit&&!poles){
@@ -1098,7 +1131,6 @@ function buildRig(s,guide=false){
  result.angle=angle
  return result
 }
-
 assignRig=buildRig
 }
 const grid=new T.GridHelper(3.8,19,0x246184,0x183954)
