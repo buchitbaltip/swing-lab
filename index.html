@@ -908,7 +908,12 @@ async function storeShot(method,data){
 }
 const dateKey=()=> 'SwingLab.'+new Date(Date.now()+25200000).toISOString().slice(0,10)
 let temp=0,persistent=false,gen=0,src='',locked=false
-const used=()=>{try{return +(localStorage[dateKey()]||0)}catch{return temp}}
+// The daily count is kept in three places and the highest wins, so clearing one of them does not give back uploads.
+let kept=0
+const cookieCount=()=>{const m=document.cookie.match(/(?:^|; )slq=([^;]*)/),[d,n]=(m?decodeURIComponent(m[1]):'').split(':');return d===dateKey()?+n||0:0}
+const used=()=>{let ls=0;try{ls=+(localStorage[dateKey()]||0)}catch{}let ck=0;try{ck=cookieCount()}catch{}return Math.max(ls,ck,kept,temp)}
+function keepCount(n){temp=kept=n;try{localStorage[dateKey()]=n}catch{}try{document.cookie='slq='+encodeURIComponent(dateKey()+':'+n)+';max-age=172800;path=/;SameSite=Lax'}catch{}
+ db.then(d=>{if(d)d.transaction('shots','readwrite').objectStore('shots').put({id:'quota',day:dateKey(),n})}).catch(()=>{})}
 const info=()=>$('#info').textContent='ฟรีวันนี้อีก '+Math.max(0,2-used())+' / 2 คลิป · '+(persistent?'บันทึกในเบราว์เซอร์นี้':'เก็บเฉพาะหน้านี้')
 const modal=$('#modal'),video=$('#clip')
 function show(str){$('#panel').innerHTML=str;if(!modal.open)modal.showModal()}
@@ -973,9 +978,11 @@ $('#club').onchange=()=>{
  $('#saveModel').onclick=()=>{if(commitModel())modal.close()}
 }
 
-$('#upload').onclick=()=>used()>=2?show('<h3>วันนี้ครบ 2 คลิปแล้ว</h3><p>เริ่มใหม่หลังเที่ยงคืนตามเวลาไทย</p>'):$('#file').click()
+const fullToday=()=>show('<h3>วันนี้ครบ 2 คลิปแล้ว</h3><p>เริ่มใหม่หลังเที่ยงคืนตามเวลาไทย</p>')
+$('#upload').onclick=()=>used()>=2?fullToday():$('#file').click()
 $('#file').onchange=()=>{
  const file=$('#file').files[0];$('#file').value='';if(!file)return
+ if(used()>=2)return fullToday()
  show('<h3>รายละเอียดช็อต</h3><p id="filename"></p><label>ไม้ที่ใช้<select id="pickclub" required><option value="">เลือกไม้</option>'+opts()+'</select></label><label>มือถนัด<select id="hand"><option value="r">ขวา</option><option value="l">ซ้าย</option></select></label><p>วิเคราะห์อัตโนมัติจากวงเต็มที่ความเร็วจริง คลิปจะเก็บ'+(persistent?'ในเบราว์เซอร์นี้จนกว่าจะลบ':'ชั่วคราวถึงตอนปิดหน้า')+'</p><button class="btn p" id="go">วิเคราะห์วงสวิง</button>')
  $('#filename').textContent=file.name;$('#pickclub').value=$('#club').value
  const pickClub=$('#pickclub')
@@ -987,6 +994,7 @@ $('#file').onchange=()=>{
 }
 async function run(file,ci,left,old=null,times=null){
  if(locked)return
+ if(!old&&used()>=2)return fullToday()
  locked=true;const id=++gen
  show('<h3>'+CL[ci].n+'</h3><p id="message">กำลังเปิดคลิป</p><progress id="progress" max="100"></progress><small>ปิดหน้าต่างเพื่อยกเลิก</small>')
  let saved=false
@@ -997,7 +1005,7 @@ async function run(file,ci,left,old=null,times=null){
  const save=async()=>{
  if(!old&&used()>=2)throw Error('วันนี้ครบ 2 คลิปแล้ว')
  if(persistent)await storeShot('put',s)
- if(!old){temp=used()+1;try{localStorage[dateKey()]=temp}catch{}}
+ if(!old)keepCount(used()+1)
  }
  if(navigator.locks)await navigator.locks.request('swinglab.dailylimit',save);else await save()
  saved=true;S=S.filter(x=>x.id!==s.id);S.push(s);S.sort((a,b)=>b.id-a.id);prepare(s);info();modal.close();pick(S.indexOf(s));$('#swing').scrollIntoView()
@@ -1105,7 +1113,7 @@ function edit(s){
  v.onloadedmetadata=seek;$('#which').onchange=e=>{k=e.target.selectedIndex;seek()};bar.oninput=()=>{t[k]=+bar.value;seek()};$('#save').onclick=()=>run(s.file,s.ci,s.left,s,t)
 }
 $('#deleteShot').onclick=()=>{const s=displayed[sc];show('<h3>ลบคลิปและสถิติช็อตนี้?</h3><p>การลบไม่คืนสิทธิ์อัปโหลด</p><button class="btn p" id="confirm">ลบช็อตนี้</button>');$('#confirm').onclick=async()=>{if(persistent)await storeShot('delete',s.id);S=S.filter(r=>r!==s);modal.close();pick(0)}}
-db.then(async d=>{try{if(d){S=(await storeShot('getAll')).reverse();for(const s of S){if(s.ci>=baseCount)s.ci=addModel(s.club,s.base)}
+db.then(async d=>{try{if(d){S=(await storeShot('getAll')).reverse();const q=S.find(s=>s.id==='quota');if(q&&q.day===dateKey())kept=Math.max(kept,+q.n||0);S=S.filter(s=>s.id!=='quota');for(const s of S){if(s.ci>=baseCount)s.ci=addModel(s.club,s.base)}
  S=S.filter(s=>!!CL[s.ci]);saveModels();refreshModels($('#club').value);S.forEach(prepare);persistent=true}}finally{info();pick(0)}})
 
 
