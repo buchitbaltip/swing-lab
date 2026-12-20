@@ -373,7 +373,8 @@ function roughHandSpeed(rows,p){
  const w=2.1*path/dt
  return w>=2.4&&w<12?w:null
 }
-const toMph=(w,c)=>Math.round(88*c.r*(w/6.8)**.65)
+// Scale from Nesbit 2005 (J Sports Sci Med 4:499): 85 amateurs, same driver, hands 7.75 m/s and clubhead 46.25 m/s (103.5 mph) at impact.
+const toMph=(w,c)=>Math.round(95*c.r*(w/6.8)**.65)
 const q=(xs,k)=>[...xs].sort((a,b)=>a-b)[Math.floor((xs.length-1)*k)]
 const avg=xs=>xs.length?xs.reduce((a,b)=>a+b,0)/xs.length:null
 function analyze(rows,phase,c,left,samples,hit){
