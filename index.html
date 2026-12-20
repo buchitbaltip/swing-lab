@@ -385,7 +385,7 @@ function analyze(rows,phase,c,left,samples,hit){
  let [s,e,w]=[hand,hand+2,hand+4].map(i=>b.p[i]),u=unit(sub(s,e)),v=unit(sub(w,e))
  arm.push(Math.acos(clamp(u.reduce((n,x,i)=>n+x*v[i],0),-1,1))*180/Math.PI)
  }}
- const w=dt>=.14&&dt<=.58&&up<3?handSpeed(samples,hit):null
+ const w=dt>=.14&&dt<=.8&&up<3?handSpeed(samples,hit):null
  const mph=w?toMph(w,c):null
  const elbow=arm.length>=3&&rows[p.address].front>.72?Math.round(q(arm,.5)):null
  return {mph,src:mph?'measured':null,tempo:up/dt,up,dt,elbow,flag:elbow!=null&&elbow<137&&arm.filter(v=>v<140).length>=3}
@@ -393,6 +393,60 @@ function analyze(rows,phase,c,left,samples,hit){
 function frame(v,t){
  if(Math.abs(v.currentTime-t)<.0001)return Promise.resolve()
  return new Promise((ok,no)=>{const h=setTimeout(()=>no(Error('อ่านเฟรมไม่ได้')),6500);v.onseeked=()=>{clearTimeout(h);ok()};v.currentTime=t})
+}
+// Finds the swing from the golfer's hands rather than from pixel motion, which lights, flashes and passing people can fool.
+// Hand height is measured in torso lengths above the hips, so it does not depend on how far away the camera is.
+function handHeight(pts){
+ if(!pts)return null
+ const v=k=>pts[k].visibility,y=k=>pts[k].y
+ if(Math.min(v(11),v(12),v(23),v(24))<.5)return null
+ const hip=(y(23)+y(24))/2,torso=hip-(y(11)+y(12))/2
+ if(torso<=.02)return null
+ const ws=[15,16].filter(k=>v(k)>=.3)
+ if(!ws.length)return null
+ return (hip-ws.reduce((s,k)=>s+y(k),0)/ws.length)/torso
+}
+async function poseSwing(video,trk,hits,progress){
+ const dur=video.duration,samp=[]
+ const at=async t=>{await frame(video,t);return handHeight(trk.detect(video).landmarks[0])}
+ for(let t=0;t<dur-.05;t+=.1){
+  progress(4+28*t/dur,'ค้นหาวงสวิงจากท่าทาง')
+  const h=await at(t);if(h!=null)samp.push({t,h})
+ }
+ if(samp.length<10)return null
+ let best=null
+ for(let i=1;i<samp.length-1;i++){
+  const a=samp[i]
+  if(a.h<.5||a.h<samp[i-1].h||a.h<samp[i+1].h)continue
+  // Impact: the hands back down near the hips within 0.7 s of the top.
+  const down=samp.filter(b=>b.t>=a.t+.15&&b.t<=a.t+.8)
+  if(!down.length)continue
+  const low=down.reduce((m,b)=>b.h<m.h?b:m)
+  if(low.h>.4)continue
+  // Address: hands were low and still before the top.
+  const before=samp.filter(b=>b.t<a.t&&b.t>=a.t-2.5)
+  if(!before.some(b=>b.h<.4))continue
+  const rise=samp.some(b=>b.t>low.t&&b.t<=low.t+1.2&&b.h>.5)
+  const sound=hits.some(x=>Math.abs(x-low.t)<.25)
+  const score=(a.h-low.h)/(low.t-a.t)*(rise?1:.6)*(sound?1.5:1)
+  if(!best||score>best.score)best={score,top:a.t,low:low.t}
+ }
+ if(!best)return null
+ // Refine top and impact frame by frame.
+ const fine=async(from,to)=>{const out=[];for(let t=Math.max(0,from);t<=Math.min(dur-.03,to);t+=1/30){const h=await at(t);if(h!=null)out.push({t,h})}return out}
+ progress(32,'ค้นหาวงสวิงจากท่าทาง')
+ const topWin=await fine(best.top-.15,best.top+.15)
+ const top=topWin.length?topWin.reduce((m,b)=>b.h>m.h?b:m).t:best.top
+ const impWin=(await fine(top+.18,Math.max(best.low,top+.3)+.15)).filter(b=>b.t>=top+.18)
+ let hit=impWin.length?impWin.reduce((m,b)=>b.h<m.h?b:m).t:best.low
+ const heard=hits.find(x=>Math.abs(x-hit)<.12)
+ if(heard!=null&&heard>=top+.18)hit=heard
+ // Takeaway: walk back from the top until the hands are back at address height.
+ const base=Math.min(...samp.filter(b=>b.t<top&&b.t>=top-2.5).map(b=>b.h))
+ let start=Math.max(0,top-1)
+ for(const b of samp.filter(b=>b.t<top).reverse())if(b.h<=base+.12){start=b.t;break}
+ start=Math.max(0,Math.min(start,top-.25))
+ return [start,top,hit]
 }
 async function scan(file,ci,c,left,progress,manual){
  const video=document.createElement('video'),url=URL.createObjectURL(file)
@@ -403,20 +457,21 @@ async function scan(file,ci,c,left,progress,manual){
  if(!(video.duration>=2&&video.duration<=30.1))throw Error('ใช้คลิปยาว 2–30 วินาทีที่มีวงเดียว')
  const audio=transients(file),cv=document.createElement('canvas'),ctx=cv.getContext('2d',{willReadFrequently:true})
  cv.width=72;cv.height=96
+ progress(2,'โหลดตัวตรวจท่า MediaPipe')
+ const tracker=await net
+ if(!tracker)throw Error(netErr==='timeout'?'โหลดตัวตรวจท่า MediaPipe ไม่ทันใน 2 นาที ลองต่อ Wi-Fi ที่เร็วขึ้นแล้วลองใหม่ ยังไม่ใช้สิทธิ์':'โหลด MediaPipe ไม่ได้ ยังไม่ใช้สิทธิ์ · สาเหตุ: '+(netErr||'ไม่ทราบ')+(typeof WebAssembly!=='object'?' · เบราว์เซอร์นี้ไม่รองรับ WebAssembly':''))
+ let found=manual||await poseSwing(video,tracker,await audio,progress)
  let prev,arr=[0]
- if(!manual)for(let i=0;i<video.duration*12-1;i++){
+ if(!found)for(let i=0;i<video.duration*12-1;i++){
  progress(32*i/(video.duration*12),'ค้นหาจังหวะกระทบลูก')
  await frame(video,i/12);ctx.drawImage(video,0,0,72,96)
  const a=ctx.getImageData(0,0,72,96).data
  if(prev){let n=0;for(let j=1;j<a.length;j+=4)n+=Math.max(0,Math.abs(a[j]-prev[j])-15);arr.push(n/6912)}
  prev=a
  }
- const [start,top,hit]=manual||detectSwing(arr,12,await audio).times
+ const [start,top,hit]=found||detectSwing(arr,12,await audio).times
  const end=Math.min(video.duration-.03,hit+.72)
  if(top-start<.18||hit-top<.1||end-hit<.22)throw Error('ช่วงก่อนหรือหลังตีสั้นไป ลองตัดคลิปให้เหลือวงเต็มพร้อมช่วงจบ')
- progress(33,'โหลดตัวตรวจท่า MediaPipe')
- const tracker=await net
- if(!tracker)throw Error(netErr==='timeout'?'โหลดตัวตรวจท่า MediaPipe ไม่ทันใน 2 นาที ลองต่อ Wi-Fi ที่เร็วขึ้นแล้วลองใหม่ ยังไม่ใช้สิทธิ์':'โหลด MediaPipe ไม่ได้ ยังไม่ใช้สิทธิ์ · สาเหตุ: '+(netErr||'ไม่ทราบ')+(typeof WebAssembly!=='object'?' · เบราว์เซอร์นี้ไม่รองรับ WebAssembly':''))
  const rows=[],photos=[],times=[start,top,hit,end],step=[16,10,21],phases={address:0,top:16,impact:26,finish:47}
  cv.width=240;cv.height=Math.round(240*video.videoHeight/video.videoWidth)
  for(let j=0;j<3;j++)for(let i=0;i<step[j]+(j===2?1:0);i++){
