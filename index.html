@@ -2495,9 +2495,22 @@ function bench6(s){
  const icon=(name,txt)=>'<span class="pair10"><i aria-hidden="true" class="'+name+'"></i>'+txt+'</span>'
  const personal=(v,u)=>finite(v)?icon('avg7',fmt7(v,u)):''
  const title='<div class="head10"><h3 id="statsTitle10">สถิติ · '+esc(club.n)+'</h3><div class="key10"><span class="good">ดี</span><span class="near">นอกช่วง</span><span class="fix">ควรแก้</span></div></div>'
- const key='<div class="guide10">'+icon('dot10',s.demo?'ตัวอย่าง':'ช็อตนี้')+icon('mean7','เฉลี่ยกลุ่ม')+(mine.length>1?icon('avg7','เฉลี่ยของคุณ · '+mine.length+' ช็อต'):'')+'<span>ค่าประมาณ</span></div>'
- const section=(name,content,extra='')=>content?'<section class="block10"><div class="sub10"><h4>'+name+'</h4>'+extra+'</div><div class="cols10">'+content+'</div></section>':''
- const names={shTop:'ไหล่ · ขึ้นสุด',hpTop:'สะโพก · ขึ้นสุด',shImpact:'ไหล่ · โดนลูก',hpImp:'สะโพก · โดนลูก',tempo:'ขึ้น / ลง',leadArm:'แขนหน้า · ขึ้นสุด',elbow:'ศอก · ผ่านลูก'}
+ const key='<div class="guide10">'+icon('dot10',s.demo?'ตัวอย่าง':'ช็อตนี้')+icon('swatch10','ช่วงที่ดี')+icon('mean7','เฉลี่ยกลุ่ม')+(mine.length>1?icon('avg7','เฉลี่ยของคุณ · '+mine.length+' ช็อต'):'')+'<span>ค่าประมาณ</span></div>'
+ const section=(name,content,extra='')=>content?'<section class="block10"><div class="sub10"><h4>'+name+'</h4>'+(extra?'<small>'+extra+'</small>':'')+'</div><div class="cols10">'+content+'</div></section>':''
+ const names={shTop:'ไหล่',hpTop:'สะโพก',shImpact:'ไหล่',hpImp:'สะโพก',tempo:'จังหวะ ขึ้น:ลง',leadArm:'แขนหน้า · ท็อป',elbow:'ศอก · ผ่านลูก'}
+ // Range ends sit above the green band, the group mean below its tick.
+ function gauge10(n,lo,hi,min,max,mean,mine,kind,unit){
+  const values=[min,max,n,lo,hi,mean,mine].filter(finite)
+  const a=Math.min(...values),b=Math.max(...values)
+  const pct=v=>100*(v-a)/(b-a||1)
+  const num=v=>unit===' เท่า'?String(Number(v.toFixed(2))):Math.round(v)+'°'
+  const edge=p=>p<14?' l10':p>86?' r10':''
+  const lab=(v,cls,txt)=>{const p=pct(v);return '<span class="'+cls+edge(p)+'" style="left:'+p+'%">'+txt+'</span>'}
+  const mark=(v,cls)=>finite(v)?'<i class="'+cls+'" style="left:'+pct(v)+'%"></i>':''
+  return '<div class="plot10"><div class="ends10">'+lab(lo,'lo10',num(lo))+lab(hi,'hi10',num(hi))+'</div>'+
+   '<div class="track7 '+kind+'"><i class="zone7" style="left:'+pct(lo)+'%;width:'+(pct(hi)-pct(lo))+'%"></i>'+mark(mean,'mean7')+mark(mine,'avg7')+mark(n,'pin7')+'</div>'+
+   (finite(mean)?'<div class="means10">'+lab(mean,'mid10','เฉลี่ย '+num(mean))+'</div>':'')+'</div>'
+ }
  const rows=[]
  function bar(k,title,lo,hi,min,max,mean,signal,lesson,low,high,unit='°'){
   const n=r[k],avg=average(k),kind=rate7(n,lo,hi,signal)
@@ -2506,12 +2519,13 @@ function bench6(s){
   const target=fmt7(lo,'')+'–'+fmt7(hi,unit)
   const tag=kind==='fix'?'ควรแก้':kind==='good'?'ดี':'นอกช่วง'
   const range=unit===' เท่า'?lo+'–'+hi+' เท่า':target
-  const action=kind==='fix'?'<button type="button" class="drill9" data-lesson="'+lesson+'" aria-label="ดูบทฝึก '+esc(byId[lesson].title)+'"><span>ดูบทฝึก</span><span aria-hidden="true">→</span></button>':''
+  const action=kind==='fix'?'<button type="button" class="drill10" data-lesson="'+lesson+'" aria-label="ดูบทฝึก '+esc(byId[lesson].title)+'">ฝึก<span aria-hidden="true">→</span></button>':
+   kind==='good'?'<span class="ok10" role="img" aria-label="อยู่ในช่วง">✓</span>':'<span class="warn10" role="img" aria-label="นอกช่วง">!</span>'
   const label=title+' '+fmt7(n,unit)+' · '+tag+' · '+note+' · ช่วง '+range+(finite(mean)?' · เฉลี่ยกลุ่ม '+fmt7(mean,unit):'')+(finite(avg)?' · เฉลี่ยของคุณ '+fmt7(avg,unit):'')
   rows.push('<article class="row7 '+kind+'" aria-label="'+esc(label)+'" title="'+esc(note)+'">'+
    '<div class="line10"><h5>'+esc(names[k]||title)+'</h5><b class="number10">'+fmt7(n,unit)+'</b></div>'+
-   gauge7(n,lo,hi,min,max,mean,avg,kind)+
-   '<div class="refs10"><span class="band10">'+range+'</span>'+(finite(mean)?icon('mean7',fmt7(mean,unit)):'')+personal(avg,unit)+'</div>'+action+'</article>')
+   '<div class="gline10">'+gauge10(n,lo,hi,min,max,mean,avg,kind,unit)+action+'</div>'+
+   (finite(avg)?'<div class="refs10">'+personal(avg,unit)+'</div>':'')+'</article>')
  }
  // Driver only. Okuda et al., table 2. Absolute rotation, group mean +/- 1 SD.
  if(driver){
@@ -2534,20 +2548,15 @@ function bench6(s){
    (finite(avg)||ref?'<div class="refs10">'+(ref||'')+personal(avg,u)+'</div>':'')+'</div>'
  }
  const bandKey=label=>icon('swatch10',label)
- const turns=section('การหมุน',driver?rows.slice(0,countTurn).join(''):['shTop','hpTop','shImpact','hpImp'].map(k=>plain(k,names[k])).join(''),driver?bandKey('ช่วงฝีมือดี'):'')
- const arms=section('จังหวะและแขน',rows.slice(countTurn).join('')+(!front?plain('elbow','ศอก · ผ่านลูก'):''),bandKey('ช่วงฝึก'))
- // X-factor at the top, pooled women's driver sample (Okamoto et al.).
- const more=section('ลำตัวและการเคลื่อนที่',
-  plain('xf','ส่วนต่างไหล่–สะโพก','°',driver?icon('mean7','หญิง 53.4°'):null)+
-  plain('swayTop','สะโพกเลื่อน · ขึ้นสุด',' ซม.')+
-  plain('spineLoss','ตัวตั้งขึ้น · โดนลูก')+
-  plain('head','หัวขยับ · โดนลูก',' ซม.'))
+ const phase=(keys,i)=>driver?rows.slice(i,i+2).join(''):keys.map(k=>plain(k,names[k])).join('')
+ const turns=section('ท็อปสวิง',phase(['shTop','hpTop'],0),'ไม้ขึ้นสุด ก่อนเหวี่ยงลง')+section('อิมแพ็ค',phase(['shImpact','hpImp'],2),'ตอนไม้กระทบลูก')
+ const arms=section('จังหวะและแขน',rows.slice(countTurn).join('')+(!front?plain('elbow','ศอก · ผ่านลูก'):''))
  const v=s.m?.mph,usual=meanOf(mine,x=>x.m?.mph),ref=g.v[club.id]
  const select='<select id="group7" aria-label="กลุ่มเทียบความเร็ว">'+GROUPS.map((x,i)=>'<option value="'+i+'"'+(g===x?' selected':'')+'>'+esc(x.n)+'</option>').join('')+'</select>'
  const speed='<section class="block10 speed10"><div class="speedLine10"><h4>ความเร็วหัวไม้</h4><b>'+fmt7(v,' mph')+'</b>'+select+'</div>'+
  gauge7(v,null,null,30,140,ref,usual,'neutral')+
  '<div class="refs10">'+(s.demo?'<span>ความเร็วสมมติ</span>':'')+(ref?icon('mean7',esc(g.n)+' '+ref+' mph'):'<span>กลุ่มนี้ไม่มีค่าเฉลี่ยสำหรับไม้นี้</span>')+personal(usual,' mph')+'</div></section>'
- box.innerHTML='<div class="compare7 compact10">'+title+key+turns+arms+more+speed+'</div>'
+ box.innerHTML='<div class="compare7 compact10">'+title+key+turns+arms+speed+'</div>'
  $('#group7').onchange=e=>{save6('bench',+e.target.value);bench6(s);$('#group7').focus({preventScroll:true})}
  box.onclick=e=>{const b=e.target.closest('[data-lesson]');if(!b)return;const id=b.dataset.lesson;general6=!plan6.some(x=>x.id===id);if(general6)$('#group6').value=-1;openLesson(id)}
 }
@@ -2889,4 +2898,31 @@ html #detailsReport .compact10 .speedLine10{display:flex;align-items:center;flex
 html #detailsReport .compact10 .speedLine10 b{font-size:17px;font-weight:600;font-variant-numeric:tabular-nums}
 html #detailsReport .compact10 .speedLine10 select{margin-left:auto;max-width:100%;min-height:34px;padding:4px 8px;font-size:13px;color:var(--text);background:transparent;border:1px solid var(--rule);border-radius:8px}
 html #detailsReport .compact10 .speedLine10 select option{background:var(--bg);color:var(--text)}
-@media (max-width:420px){html #detailsReport .compact10 .cols10{gap:0 12px}html #detailsReport .compact10 h5{font-size:12px}html #detailsReport .compact10 .line10 b{font-size:16px}}</style></body></html>
+@media (max-width:420px){html #detailsReport .compact10 .cols10{gap:0 12px}html #detailsReport .compact10 h5{font-size:12px}html #detailsReport .compact10 .line10 b{font-size:16px}}
+/* v11: phase sections, numbers on the graph, tick / drill at the graph end */
+html #detailsReport .compact10 .sub10{align-items:baseline;justify-content:flex-start;gap:8px}
+html #detailsReport .compact10 .sub10 h4{font-size:15px;font-weight:600;color:var(--text)}
+html #detailsReport .compact10 .sub10 small{font-size:12px;color:var(--mute)}
+html #detailsReport .compact10 .row7 h5{font-size:16px;font-weight:650}
+html #detailsReport .compact10 .gline10{display:flex;align-items:center;gap:8px}
+html #detailsReport .compact10 .plot10{flex:1;min-width:0;padding:0 4px}
+html #detailsReport .compact10 .ends10,html #detailsReport .compact10 .means10{position:relative;height:15px;font-size:11px;line-height:15px;color:var(--mute);font-variant-numeric:tabular-nums}
+html #detailsReport .compact10 .ends10{margin-top:4px}
+html #detailsReport .compact10 .ends10 span{color:var(--ok);font-weight:500}
+html #detailsReport .compact10 .ends10 span,html #detailsReport .compact10 .means10 span{position:absolute;top:0;white-space:nowrap}
+html #detailsReport .compact10 .lo10{transform:translateX(-100%);padding-right:2px}
+html #detailsReport .compact10 .hi10{padding-left:2px}
+html #detailsReport .compact10 .mid10{transform:translateX(-50%)}
+html #detailsReport .compact10 .lo10.l10{transform:none;left:0!important}
+html #detailsReport .compact10 .hi10.r10{left:auto!important;right:0}
+html #detailsReport .compact10 .mid10.l10{transform:none;left:0!important}
+html #detailsReport .compact10 .mid10.r10{transform:none;left:auto!important;right:0}
+html #detailsReport .compact10 .plot10 .track7{margin:3px 0}
+html #detailsReport .compact10 .ok10,html #detailsReport .compact10 .warn10{flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#141414;border:1px solid var(--rule);font-size:14px;font-weight:700;line-height:1}
+html #detailsReport .compact10 .ok10{color:#62c08c}
+html #detailsReport .compact10 .warn10{color:#dcb04a}
+html #detailsReport .compact10 .drill10{flex:none;display:inline-flex;align-items:center;gap:3px;min-height:30px;padding:3px 9px;font:inherit;font-size:13px;font-weight:600;color:var(--bad);background:transparent;border:1px solid var(--bad);border-radius:15px;cursor:pointer;white-space:nowrap}
+html #detailsReport .compact10 .drill10:hover{background:color-mix(in srgb,var(--bad) 10%,transparent)}
+html #detailsReport .compact10 .drill10:focus-visible{outline:2px solid var(--bad);outline-offset:2px}
+html #detailsReport .compact10 .row7{padding:10px 0 6px}
+@media (max-width:420px){html #detailsReport .compact10 .row7 h5{font-size:15px}html #detailsReport .compact10 .gline10{gap:5px}html #detailsReport .compact10 .drill10{padding:3px 7px}}</style></body></html>
