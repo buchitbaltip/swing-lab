@@ -495,7 +495,7 @@ dialog{background:var(--bg);color:var(--ink);width:min(460px,94vw);padding:26px;
 
 
 
-<section class="band page14" id="mybag" aria-labelledby="bagTitle14"><div class="wrap narrow14"><div class="head14"><div><p class="cap14">MY BAG</p><h2 id="bagTitle14">ถุงกอล์ฟของฉัน</h2><p>ใส่ไม้ที่พกจริง ติ๊กไม้ที่ใช้ออกรอบ แล้วเปิดโหมดออกรอบเพื่อดูระยะทุกไม้ในหน้าเดียว</p></div><div id="bagArt14"></div></div><div class="seg14" id="bagSeg14"><button data-bagview="bag">ไม้ในถุง</button><button data-bagview="play">โหมดออกรอบ</button></div><div id="bagBody14"></div></div></section><section class="band page14" id="rounds" aria-labelledby="roundTitle14"><div class="wrap narrow14"><div class="head14"><div><p class="cap14">SCORECARD</p><h2 id="roundTitle14">สกอร์การ์ด</h2><p>ถ่ายรูปบัตรคะแนนเก็บไว้ แล้วกรอกสกอร์ทีละหลุมเหมือนบัตรจริง ระบบสรุปสกอร์ สนาม และหลุมที่คุณตีดีที่สุด</p></div><div id="roundArt14"></div></div><div id="roundStats14"></div><button class="btn p" id="newRound14">＋ บันทึกรอบใหม่</button><form id="roundForm14" hidden novalidate><div class="grid14"><label>สนาม<input id="rCourse14" list="courses14" autocomplete="off" placeholder="พิมพ์ชื่อสนาม" maxlength="80"></label><label>วันที่<input type="date" id="rDate14"></label><label>จำนวนหลุม<select id="rHoles14"><option value="18">18 หลุม</option><option value="9">9 หลุม</option></select></label></div><datalist id="courses14"></datalist><p class="hint14">เลือกจากรายชื่อสนามในไทย หรือพิมพ์ชื่อสนามอื่นได้</p><label class="photo14"><input type="file" id="rPhoto14" accept="image/*" capture="environment"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l1.5-2h7L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><b id="rPhotoTx14">ถ่ายรูป / เลือกรูปบัตรคะแนน</b></span></label><img id="rPrev14" alt="รูปบัตรคะแนนที่เลือก" hidden><div id="rCard14"></div><p id="rTotal14" class="total14"></p><p id="rMsg14" role="status" class="msg14"></p><div class="row14"><button type="submit" class="btn p">บันทึกรอบ</button><button type="button" id="rCancel14">ยกเลิก</button></div></form><div id="roundList14"></div></div></section>
+<section class="band page14" id="mybag" aria-labelledby="bagTitle14"><div class="wrap narrow14"><div class="head14"><div><p class="cap14">MY BAG</p><h2 id="bagTitle14">ถุงกอล์ฟของฉัน</h2><p>สร้างถุง หยิบไม้ใส่ช่อง แล้วกดออกรอบเพื่อดูระยะทุกไม้ในหน้าเดียว</p></div><div id="bagArt14"></div></div><div class="seg14 seg15" id="bagSeg14"><button data-bagview="bag"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg>จัดถุง</button><button data-bagview="play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 21V3"/><path d="M7.5 3.5l10 3.5-10 3.5z" fill="currentColor"/><ellipse cx="12" cy="20.5" rx="7" ry="1.6"/></svg>ออกรอบ</button></div><div id="bagBody14"></div></div></section><section class="band page14" id="rounds" aria-labelledby="roundTitle14"><div class="wrap narrow14"><div class="head14"><div><p class="cap14">SCORECARD</p><h2 id="roundTitle14">สกอร์การ์ด</h2><p>ถ่ายรูปบัตรคะแนนเก็บไว้ แล้วกรอกสกอร์ทีละหลุมเหมือนบัตรจริง ระบบสรุปสกอร์ สนาม และหลุมที่คุณตีดีที่สุด</p></div><div id="roundArt14"></div></div><div id="roundStats14"></div><button class="btn p" id="newRound14">＋ บันทึกรอบใหม่</button><form id="roundForm14" hidden novalidate><div class="grid14"><label>สนาม<input id="rCourse14" list="courses14" autocomplete="off" placeholder="พิมพ์ชื่อสนาม" maxlength="80"></label><label>วันที่<input type="date" id="rDate14"></label><label>จำนวนหลุม<select id="rHoles14"><option value="18">18 หลุม</option><option value="9">9 หลุม</option></select></label></div><datalist id="courses14"></datalist><p class="hint14">เลือกจากรายชื่อสนามในไทย หรือพิมพ์ชื่อสนามอื่นได้</p><label class="photo14"><input type="file" id="rPhoto14" accept="image/*" capture="environment"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l1.5-2h7L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><b id="rPhotoTx14">ถ่ายรูป / เลือกรูปบัตรคะแนน</b></span></label><img id="rPrev14" alt="รูปบัตรคะแนนที่เลือก" hidden><div id="rCard14"></div><p id="rTotal14" class="total14"></p><p id="rMsg14" role="status" class="msg14"></p><div class="row14"><button type="submit" class="btn p">บันทึกรอบ</button><button type="button" id="rCancel14">ยกเลิก</button></div></form><div id="roundList14"></div></div></section>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 <script>
@@ -2764,6 +2764,7 @@ requestAnimationFrame(loop);
 /* ===================== v14: tabs, my bag, scorecards, notices ===================== */
 // Dev: write release notes here, newest first. A dot shows on the bell until the user opens it.
 const NOTICES14=[
+ {d:'2026-12-22',t:'ถุงกอล์ฟแบบใหม่ มีได้หลายถุง',b:'สร้างถุงแล้วตั้งชื่อเองได้ หยิบไม้ใส่ช่องเหมือนในเกม ระยะจากวิดีโอมาเอง และเลือกถุงก่อนเข้าโหมดออกรอบ พิมพ์ระยะถึงธงเพื่อให้ช่วยชี้ไม้'},
  {d:'2026-12-21',t:'ถุงกอล์ฟของฉัน',b:'ใส่ไม้ที่พกจริง ติ๊กใช้งาน แล้วเปิดโหมดออกรอบเพื่อดูระยะ Carry / Total ทุกไม้ในหน้าเดียว'},
  {d:'2026-12-21',t:'สกอร์การ์ด',b:'ถ่ายรูปบัตรคะแนน กรอกสกอร์ทีละหลุม แล้วดูสกอร์ สนาม และหลุมที่ตีดีที่สุดของคุณ'},
  {d:'2026-12-21',t:'สถิติวงสวิงอ่านง่ายขึ้น',b:'แยกท็อปสวิงกับอิมแพ็ค ตัวเลขช่วงอยู่บนกราฟ และระยะทุกไม้รวมเหลือบรรทัดเดียว'}
@@ -2802,73 +2803,145 @@ function route14(){
 }
 addEventListener('hashchange',route14)
 
-/* ---------- my bag ---------- */
+/* ---------- my bag (v15: several bags, inventory grid) ---------- */
 const clubKey14=c=>c.id||c.n
 const clubIndex14=k=>CL.findIndex(c=>clubKey14(c)===k)
-const bagGet14=()=>{const v=get6('bag14',{list:[]});return Array.isArray(v.list)?v:{list:[]}}
-var bagView14="bag",picking14=false
-function clubKind14(c){const id=String(c.id||'');return id==='D'?'driver':/W$/.test(id)?'wood':/H$/.test(id)?'hybrid':/^(PW|52|56|SW|LW|GW)$/.test(id)?'wedge':'iron'}
-function clubIcon14(c){
- const k=clubKind14(c)
- const head={driver:'<ellipse cx="9" cy="19" rx="6.5" ry="4.2"/>',wood:'<ellipse cx="9" cy="19.5" rx="5.2" ry="3.4"/>',hybrid:'<path d="M4 17.5q5-2 9.5 0l-.8 3.6q-4.3 1-8.2-.2z"/>',iron:'<path d="M4 16.5l9 1.6-.9 3.8-8.4-.9z"/>',wedge:'<path d="M4 15.5l9 2.8-1.4 3.6-8-1.6z"/>'}[k]
- return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 3L11.5 17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><g fill="currentColor">'+head+'</g></svg>'
+var bagView14='bag',picking14=false,sheet15=null,to15=null,anim15=false
+const BAGC15=[['#6fbf9a','#5aa886'],['#f2a88b','#e08d6e'],['#8fb4e8','#6f98d4'],['#b9a3e3','#9d84d0'],['#f0c75e','#d9ad3c']]
+const KC15={driver:'#f4a38a',wood:'#f6c177',hybrid:'#b9a3e3',iron:'#8fb4e8',wedge:'#7fcaa5'}
+function clubKind14(c){const id=String(c.id||'');return id==='D'?'driver':/^(PW|52|56|SW|LW|GW)$/.test(id)?'wedge':/W$/.test(id)?'wood':/H$/.test(id)?'hybrid':/^(PW|52|56|SW|LW|GW)$/.test(id)?'wedge':'iron'}
+function clubCode15(c){const id=String(c.id||c.n);return id==='D'?'1W':/^\d+$/.test(id)?id+'°':id}
+function clubPic15(c){
+ const k=clubKind14(c),col=KC15[k],id=String(c.id||'')
+ const num=k==='driver'?'1':k==='wedge'?(id==='PW'?'P':id):id.replace(/[^\d]/g,'')
+ const dark=k==='driver'||k==='wood'||k==='hybrid'
+ const head={
+  driver:'M31 44C24 40 9 41 5 49C2 55 8 60 17 59C26 58 32 53 33 49Z',
+  wood:'M31 45C25 42 13 43 10 50C8 55 13 59 20 58C27 57 32 53 32 49Z',
+  hybrid:'M31 46C26 45 17 47 14 51C12 56 16 59 22 58C28 57 32 53 32 49Z',
+  iron:'M31 45L12 50C8 51 8 58 12 58L30 57C33 56 33 51 32 48Z',
+  wedge:'M31 43L13 46C7 47 7 58 13 58L30 57C33 56 33 50 32 46Z'}[k]
+ const deco=dark?'<path d="'+(k==='driver'?'M8 49C12 45 21 44 28 46':'M12 50C16 46 23 46 28 47')+'" stroke="#66707b" stroke-width="2" fill="none" stroke-linecap="round"/>'
+  :'<path d="M13 52.5H29M13 55H29" stroke="#a7b0b8" stroke-width="1"/>'
+ const tx=num?'<text x="'+(dark?19:20)+'" y="'+(dark?55.5:'53.6')+'" text-anchor="middle" font-size="'+(num.length>1?6:7)+'" font-weight="700" font-family="system-ui,sans-serif" fill="'+(dark?'#fff':'#5b6570')+'">'+num+'</text>':''
+ return '<svg class="pic15" viewBox="0 0 64 64" aria-hidden="true"><ellipse cx="22" cy="61.5" rx="18" ry="2.2" fill="currentColor" opacity=".12"/>'+
+  '<path d="M58 3L42.5 36.5" stroke="#b9c2ca" stroke-width="2.4" stroke-linecap="round"/><path d="M58.5 2.5L53 13.5" stroke="'+col+'" stroke-width="5.5" stroke-linecap="round"/><path d="M57.3 5L55.8 8" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".7"/>'+
+  '<g transform="translate(42 37) scale(1.4) translate(-31 -45)"><path d="'+head+'" fill="'+(dark?'#30363d':'#d8dee3')+'" stroke="'+(dark?'#30363d':'#a7b0b8')+'" stroke-width="1"/>'+deco+
+  '<path d="'+(dark?'M30 46C31 48 31 51 30 53':'M31 47L30 55')+'" stroke="'+col+'" stroke-width="2.2" stroke-linecap="round"/>'+tx+'</g></svg>'
 }
+function clubIcon14(c){return clubPic15(c)}
+function bagArt15(ci,cls){const p=BAGC15[(ci|0)%BAGC15.length];return ART14.bag.replace('class="art14"','class="'+(cls||'art14')+'"').replace(/#6fbf9a/g,p[0]).replace(/#5aa886/g,p[1])}
 function shotsByClub14(){const m=new Map();for(const s of S){if(s.demo||!Number.isFinite(s.carry))continue;const a=m.get(s.ci)||[];a.push(s);m.set(s.ci,a)}return m}
+function vid15(k,stats){const i=clubIndex14(k),a=i<0?[]:stats.get(i)||[];return a.length?{n:a.length,carry:Math.round(mass(a,x=>x.carry)),total:Math.round(mass(a,x=>x.total))}:null}
 function dist14(item,stats){
- const i=clubIndex14(item.k),a=i<0?[]:stats.get(i)||[]
- if(a.length)return {carry:mass(a,x=>x.carry),total:mass(a,x=>x.total),from:'จาก '+a.length+' ช็อต',auto:true}
- const carry=Number.isFinite(item.mc)?item.mc:null,total=Number.isFinite(item.mt)?item.mt:null
- return {carry,total,from:carry||total?'กรอกเอง':'ยังไม่มีระยะ',auto:false}
+ const v=vid15(item.k,stats),mc=Number.isFinite(item.mc)?item.mc:null,mt=Number.isFinite(item.mt)?item.mt:null
+ return {carry:mc??v?.carry??null,total:mt??v?.total??null,v,own:mc!=null||mt!=null}
+}
+function bags15(){
+ let v=get6('bags15',null)
+ if(!v||!Array.isArray(v.list)){
+  const old=get6('bag14',{list:[]}),l=Array.isArray(old.list)?old.list.filter(x=>x&&x.k):[]
+  v={cur:null,list:[]}
+  if(l.length){v.list.push({id:'b'+Date.now().toString(36),name:'ถุงกอล์ฟ 1',c:0,clubs:l});v.cur=v.list[0].id}
+ }
+ v.list=v.list.filter(b=>b&&b.id);v.list.forEach(b=>{if(!Array.isArray(b.clubs))b.clubs=[];b.clubs=b.clubs.filter(x=>clubIndex14(x.k)>=0)})
+ if(!v.list.some(b=>b.id===v.cur))v.cur=v.list[0]?.id||null
+ return v
+}
+const curBag15=v=>v.list.find(b=>b.id===v.cur)||null
+function bagSave15(fn){const v=bags15();fn(v,curBag15(v));save6('bags15',v);myBag14(true)}
+function newBag15(v){let n=v.list.length+1;while(v.list.some(b=>b.name==='ถุงกอล์ฟ '+n))n++;const b={id:'b'+Date.now().toString(36)+n,name:'ถุงกอล์ฟ '+n,c:v.list.length%BAGC15.length,clubs:[]};v.list.push(b);v.cur=b.id;return b}
+function bagChips15(v,play){
+ return '<div class="bags15" role="group" aria-label="เลือกถุง">'+v.list.map(b=>'<button data-bag="'+esc14(b.id)+'" aria-pressed="'+(b.id===v.cur)+'">'+bagArt15(b.c,'mini15')+'<span>'+esc14(b.name)+'</span></button>').join('')+
+  (play?'':'<button class="newBag15" data-newbag="1" aria-label="เพิ่มถุงใหม่"><b>＋</b><span>ถุงใหม่</span></button>')+'</div>'
 }
 function myBag14(force){
  if(!force&&page14!=='bag')return
  const box=$('#bagBody14');if(!box)return
- const bag=bagGet14(),stats=shotsByClub14()
- const list=bag.list.filter(x=>clubIndex14(x.k)>=0),on=list.filter(x=>x.on)
- $$('#bagSeg14 button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.bagview===bagView14))
+ const v=bags15(),b=curBag15(v),stats=shotsByClub14()
+ $('#bagArt14').innerHTML=bagArt15(b?b.c:0)
+ $$('#bagSeg14 button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.bagview===bagView14))
+ if(!b){
+  box.innerHTML='<div class="first15">'+bagArt15(0,'big15')+'<p>เริ่มจากสร้างถุงก่อน แล้วค่อยหยิบไม้ใส่</p><button class="go15" data-newbag="1"><b>＋</b> สร้างถุงกอล์ฟ 1</button></div>'
+  return
+ }
+ const list=b.clubs,on=list.filter(x=>x.on)
  if(bagView14==='play'){
   const rows=on.map(x=>({x,c:CL[clubIndex14(x.k)],d:dist14(x,stats)}))
   const known=rows.filter(r=>Number.isFinite(r.d.carry)||Number.isFinite(r.d.total)).sort((a,b)=>(b.d.carry??b.d.total)-(a.d.carry??a.d.total))
   const unknown=rows.filter(r=>!known.includes(r))
-  const max=Math.max(1,...known.map(r=>r.d.total??r.d.carry))
-  const w=v=>Number.isFinite(v)?100*v/max:0
-  box.innerHTML=known.length?'<div class="play14"><div class="playHead14"><span>ไม้</span><span></span><span>Carry</span><span>Total</span></div>'+
-   known.map(r=>'<div class="playRow14"><b><span class="ic14">'+clubIcon14(r.c)+'</span>'+esc14(r.c.n)+'</b><span class="bar14"><i style="width:'+w(r.d.total)+'%"></i><i style="width:'+w(r.d.carry)+'%"></i></span><strong>'+num14(r.d.carry)+'</strong><em>'+num14(r.d.total)+'</em></div>').join('')+
-   '</div><p class="note14">หลา · ค่าประมาณจากคลิปหรือที่คุณกรอก สมมติไม่มีลม พื้นเรียบ ใช้ประกอบการเลือกไม้</p>'+
+  const max=Math.max(1,...known.map(r=>r.d.total??r.d.carry)),w=x=>Number.isFinite(x)?100*x/max:0
+  let best=null
+  if(Number.isFinite(to15)&&known.length){best=known.reduce((p,r)=>Math.abs((r.d.carry??r.d.total)-to15)<Math.abs((p.d.carry??p.d.total)-to15)?r:p)}
+  box.innerHTML=(v.list.length>1?bagChips15(v,true):'<p class="playBag15">'+bagArt15(b.c,'mini15')+'<b>'+esc14(b.name)+'</b></p>')+
+   (known.length?'<label class="to15"><span>ระยะถึงธง</span><input id="to15" type="number" inputmode="numeric" min="1" max="450" placeholder="เช่น 150" value="'+(Number.isFinite(to15)?to15:'')+'"><em>หลา</em></label>'+
+   '<div class="play15">'+known.map(r=>'<div class="pr15'+(r===best?' best15':'')+'" style="--k:'+KC15[clubKind14(r.c)]+'"><span class="pp15">'+clubPic15(r.c)+'</span><span class="pn15"><b>'+esc14(clubCode15(r.c))+'</b><small>'+esc14(r.c.n)+'</small></span>'+
+    '<span class="pd15"><strong>'+num14(r.d.carry)+'</strong><em>'+num14(r.d.total)+'</em><i class="pb15"><i style="width:'+w(r.d.total)+'%"></i><i style="width:'+w(r.d.carry)+'%"></i></i></span>'+(r===best?'<span class="tag15">ไม้นี้</span>':'')+'</div>').join('')+
+   '</div><p class="note14"><b>ตัวใหญ่</b> Carry · <span>ตัวจาง</span> Total · หลา ค่าประมาณ ไม่รวมลมและความชัน</p>'+
    (unknown.length?'<p class="note14">ยังไม่มีระยะ: '+unknown.map(r=>esc14(r.c.n)).join(', ')+'</p>':''):
-   '<div class="empty14">'+ART14.bag+'<p>ยังไม่มีไม้ที่ติ๊กใช้งานและมีระยะ</p><button class="btn s" data-bagview="bag">ไปจัดถุง</button></div>'
+   '<div class="first15">'+bagArt15(b.c,'big15')+'<p>ถุงนี้ยังไม่มีไม้ที่ใช้งานและมีระยะ</p><button class="go15" data-bagview="bag">ไปจัดถุง</button></div>')
   return
  }
- const missing=CL.filter(c=>!list.some(x=>x.k===clubKey14(c)))
- const fromShots=missing.filter(c=>stats.has(CL.indexOf(c)))
- const card=x=>{
+ const slot=x=>{
   const c=CL[clubIndex14(x.k)],d=dist14(x,stats)
-  return '<div class="club14'+(x.on?'':' off14')+'"><span class="ic14">'+clubIcon14(c)+'</span><div class="clubTx14"><b>'+esc14(c.n)+'</b>'+
-   (d.auto?'<small><span>Carry '+num14(d.carry)+'</span><span>Total '+num14(d.total)+'</span><span class="mute14">'+d.from+'</span></small>':
-   '<small class="man14"><label>Carry<input inputmode="numeric" data-mc="'+esc14(x.k)+'" value="'+(x.mc??'')+'" aria-label="Carry ของ '+esc14(c.n)+' (หลา)"></label><label>Total<input inputmode="numeric" data-mt="'+esc14(x.k)+'" value="'+(x.mt??'')+'" aria-label="Total ของ '+esc14(c.n)+' (หลา)"></label></small>')+
-   '</div><label class="use14"><input type="checkbox" data-use="'+esc14(x.k)+'"'+(x.on?' checked':'')+'><span>ใช้งาน</span></label><button class="rm14" data-rm="'+esc14(x.k)+'" aria-label="เอา '+esc14(c.n)+' ออกจากถุง">×</button></div>'
+  return '<button class="slot15'+(x.on?'':' off15')+'" data-club="'+esc14(x.k)+'" style="--k:'+KC15[clubKind14(c)]+'" aria-label="'+esc14(c.n)+(x.on?' ใช้งาน':' พักไว้')+(Number.isFinite(d.carry)?' Carry '+d.carry+' หลา':'')+'">'+
+   '<span class="code15">'+esc14(clubCode15(c))+'</span>'+(x.on?'<span class="on15" aria-hidden="true">✓</span>':'')+clubPic15(c)+
+   (Number.isFinite(d.carry)?'<span class="yd15">'+d.carry+'</span>':'')+'</button>'
  }
- box.innerHTML='<p class="count14"><b>'+on.length+'</b> / 14 ไม้ที่ใช้งาน'+(on.length>14?' <span class="warn14">เกิน 14 ไม้ตามกติกา</span>':'')+'</p>'+
-  (list.length?'<div class="clubs14">'+list.map(card).join('')+'</div>':'<div class="empty14">'+ART14.bag+'<p>ถุงยังว่าง กด + เพื่อใส่ไม้</p></div>')+
-  (fromShots.length?'<button class="sug14" id="addShots14">＋ ใส่ไม้ที่เคยอัปโหลดคลิป ('+fromShots.length+')</button>':'')+
-  '<button class="add14" id="addClub14" aria-expanded="'+picking14+'"><span>＋</span>เพิ่มไม้ลงถุง</button>'+
-  (picking14?'<div class="pick14">'+(missing.length?missing.map(c=>'<button data-add="'+esc14(clubKey14(c))+'"><span class="ic14">'+clubIcon14(c)+'</span>'+esc14(c.n)+'</button>').join(''):'<p>ใส่ครบทุกไม้แล้ว</p>')+'</div>':'')
+ const empties=Math.max(14-list.length,1)
+ box.innerHTML=bagChips15(v)+
+  '<div class="bagHead15"><label class="name15"><input id="bagName15" value="'+esc14(b.name)+'" maxlength="30" aria-label="ชื่อถุง"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></label>'+
+  '<span class="cnt15"><b>'+on.length+'</b>/14</span></div>'+
+  '<div class="tint15" role="group" aria-label="สีถุง">'+BAGC15.map((p,i)=>'<button data-color="'+i+'" style="background:'+p[0]+'" aria-label="สีถุงแบบ '+(i+1)+'" aria-pressed="'+(i===(b.c|0))+'"></button>').join('')+'</div>'+
+  (on.length>14?'<p class="warn14">ใช้งานเกิน 14 ไม้ตามกติกา</p>':'')+
+  '<div class="inv15">'+list.map(slot).join('')+Array.from({length:empties},()=>'<button class="slot15 empty15" data-pick="1" aria-label="เพิ่มไม้ลงถุง"><b>＋</b></button>').join('')+'</div>'+
+  '<p class="note14">แตะไม้เพื่อดูระยะ พักไม้ หรือแก้ตัวเลข · ตัวเลขล่างคือ Carry (หลา)</p>'+
+  (v.list.length>1?'<button class="delBag15" data-delbag="1">ลบถุงนี้</button>':'')+sheetHtml15(b,stats)
+ if(sheet15&&!box.querySelector('.sheet15'))sheet15=null
 }
-function bagSave14(fn){const bag=bagGet14();fn(bag.list);save6('bag14',bag);myBag14(true)}
+function sheetHtml15(b,stats){
+ if(sheet15==='pick'){
+  const have=new Set(b.clubs.map(x=>x.k)),miss=CL.filter(c=>!have.has(clubKey14(c))),vids=miss.filter(c=>vid15(clubKey14(c),stats))
+  return '<div class="back15" data-close="1"></div><div class="sheet15'+(anim15?' anim15':'')+'" role="dialog" aria-modal="true" aria-label="เลือกไม้ลงถุง"><div class="sh15"><b>หยิบไม้ใส่ถุง</b><button class="x15" data-close="1" aria-label="ปิด">✕</button></div>'+
+   (vids.length?'<button class="go15 all15" data-addvid="1">＋ ใส่ทุกไม้ที่มีวิดีโอ ('+vids.length+')</button>':'')+
+   (miss.length?'<div class="inv15 pickGrid15">'+miss.map(c=>{const vv=vid15(clubKey14(c),stats);return '<button class="slot15" data-add="'+esc14(clubKey14(c))+'" style="--k:'+KC15[clubKind14(c)]+'" aria-label="ใส่ '+esc14(c.n)+'"><span class="code15">'+esc14(clubCode15(c))+'</span>'+clubPic15(c)+'<span class="yd15">'+(vv?vv.carry:'＋')+'</span>'+(vv?'<span class="vid15" aria-hidden="true"></span>':'')+'</button>'}).join('')+'</div>':'<p class="note14">ใส่ครบทุกไม้แล้ว</p>')+
+   '<p class="note14"><span class="vid15 inl15"></span> = มีระยะจากวิดีโอ ใส่แล้วตัวเลขมาเอง</p><button class="go15" data-close="1">เสร็จ</button></div>'
+ }
+ const x=b.clubs.find(x=>x.k===sheet15);if(!x)return ''
+ const c=CL[clubIndex14(x.k)],d=dist14(x,stats)
+ return '<div class="back15" data-close="1"></div><div class="sheet15'+(anim15?' anim15':'')+'" role="dialog" aria-modal="true" aria-label="'+esc14(c.n)+'" style="--k:'+KC15[clubKind14(c)]+'"><div class="sh15"><b>'+esc14(c.n)+'</b><button class="x15" data-close="1" aria-label="ปิด">✕</button></div>'+
+  '<div class="hero15">'+clubPic15(c)+'</div>'+
+  '<div class="dd15"><label><span>Carry</span><input inputmode="numeric" type="number" min="1" max="450" data-mc="'+esc14(x.k)+'" value="'+(d.carry??'')+'" placeholder="—"><em>หลา</em></label><label><span>Total</span><input inputmode="numeric" type="number" min="1" max="450" data-mt="'+esc14(x.k)+'" value="'+(d.total??'')+'" placeholder="—"><em>หลา</em></label></div>'+
+  '<p class="src15">'+(d.own?'แก้เอง'+(d.v?' · <button class="link15" data-reset="'+esc14(x.k)+'">ใช้ค่าจากวิดีโอ ('+d.v.carry+' / '+d.v.total+')</button>':''):d.v?'<span class="vid15 inl15"></span> เฉลี่ยจากวิดีโอ '+d.v.n+' ช็อต · แก้ตัวเลขเองได้':'ยังไม่มีวิดีโอของไม้นี้ · ใส่ตัวเลขเองได้')+'</p>'+
+  '<button class="tog15" data-use="'+esc14(x.k)+'" aria-pressed="'+!!x.on+'">'+(x.on?'✓ ใช้ออกรอบ':'พักไว้ · แตะเพื่อใช้')+'</button>'+
+  '<button class="rmc15" data-rm="'+esc14(x.k)+'">เอาออกจากถุง</button></div>'
+}
+function focusSheet15(){anim15=false;const s=$('#bagBody14 .sheet15');if(s){const f=s.querySelector('.x15');f&&f.focus({preventScroll:true})}}
 $('#mybag').addEventListener('click',e=>{
- const t=e.target.closest('button,[data-bagview]');if(!t)return
- if(t.dataset.bagview){bagView14=t.dataset.bagview;myBag14(true);return}
- if(t.id==='addClub14'){picking14=!picking14;myBag14(true);return}
- if(t.id==='addShots14'){const stats=shotsByClub14();bagSave14(l=>CL.forEach((c,i)=>{if(stats.has(i)&&!l.some(x=>x.k===clubKey14(c)))l.push({k:clubKey14(c),on:true})}));return}
- if(t.dataset.add){bagSave14(l=>{if(!l.some(x=>x.k===t.dataset.add))l.push({k:t.dataset.add,on:true})});return}
- if(t.dataset.rm){bagSave14(l=>{const i=l.findIndex(x=>x.k===t.dataset.rm);if(i>=0)l.splice(i,1)})}
+ const t=e.target.closest('button,[data-close]');if(!t)return
+ const d=t.dataset
+ if(d.bagview){bagView14=d.bagview;sheet15=null;myBag14(true);return}
+ if(d.newbag){bagSave15(v=>newBag15(v));if(bagView14==='bag')setTimeout(()=>{const i=$('#bagName15');i&&i.select()},0);return}
+ if(d.bag){bagSave15(v=>{v.cur=d.bag});return}
+ if(d.color){bagSave15((v,b)=>{if(b)b.c=+d.color});return}
+ if(d.delbag){const v=bags15(),b=curBag15(v);if(b&&confirm('ลบ "'+b.name+'" และไม้ในถุงนี้?'))bagSave15(v=>{v.list=v.list.filter(x=>x.id!==v.cur);v.cur=v.list[0]?.id||null});return}
+ if(d.close){sheet15=null;myBag14(true);return}
+ if(d.pick){sheet15='pick';anim15=true;myBag14(true);focusSheet15();return}
+ if(d.club){sheet15=d.club;anim15=true;myBag14(true);focusSheet15();return}
+ if(d.addvid){const st=shotsByClub14();bagSave15((v,b)=>CL.forEach((c,i)=>{if(st.has(i)&&!b.clubs.some(x=>x.k===clubKey14(c)))b.clubs.push({k:clubKey14(c),on:true})}));return}
+ if(d.add){bagSave15((v,b)=>{if(!b.clubs.some(x=>x.k===d.add))b.clubs.push({k:d.add,on:true});b.clubs.sort((p,q)=>clubIndex14(p.k)-clubIndex14(q.k))});return}
+ if(d.use){bagSave15((v,b)=>{const x=b.clubs.find(x=>x.k===d.use);if(x)x.on=!x.on});return}
+ if(d.reset){bagSave15((v,b)=>{const x=b.clubs.find(x=>x.k===d.reset);if(x){x.mc=null;x.mt=null}});return}
+ if(d.rm){sheet15=null;bagSave15((v,b)=>{b.clubs=b.clubs.filter(x=>x.k!==d.rm)})}
 })
 $('#mybag').addEventListener('change',e=>{
  const t=e.target
- if(t.dataset.use)bagSave14(l=>{const x=l.find(x=>x.k===t.dataset.use);if(x)x.on=t.checked})
+ if(t.id==='bagName15'){const nm=t.value.trim().slice(0,30);bagSave15((v,b)=>{if(b)b.name=nm||'ถุงกอล์ฟ '+(v.list.indexOf(b)+1)});return}
  const k=t.dataset.mc||t.dataset.mt
- if(k){const v=Math.round(+t.value);const bag=bagGet14(),x=bag.list.find(x=>x.k===k);if(x){x[t.dataset.mc?'mc':'mt']=t.value.trim()&&v>0&&v<450?v:null;save6('bag14',bag)}}
+ if(k){const n=Math.round(+t.value),ok=t.value.trim()&&n>0&&n<450;bagSave15((v,b)=>{const x=b.clubs.find(x=>x.k===k);if(!x)return;const vv=vid15(k,shotsByClub14()),f=t.dataset.mc?'mc':'mt',auto=vv?vv[f==='mc'?'carry':'total']:null;x[f]=ok&&n!==auto?n:null})}
 })
+$('#mybag').addEventListener('input',e=>{if(e.target.id==='to15'){const n=+e.target.value;to15=e.target.value&&n>0?n:null;const pos=e.target.selectionStart;myBag14(true);const i=$('#to15');if(i){i.focus();try{i.setSelectionRange(pos,pos)}catch{}}}})
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&sheet15&&page14==='bag'){sheet15=null;myBag14(true)}})
 
 /* ---------- scorecards ---------- */
 const COURSES14=[
@@ -3415,4 +3488,108 @@ html :is(#mybag,#rounds) .head14>div:first-child{flex:1 1 auto;min-width:0}
 @media (max-width:740px){html :is(#bagArt14,#roundArt14) .art14{width:84px}}
 @media (max-width:740px){html #nav .lk a{display:flex!important}}
 html #tips .toLessons14{grid-column:1/-1;justify-self:start;margin:-4px 0 14px}
-html #history .note{max-width:760px;margin-left:auto;margin-right:auto}</style></body></html>
+html #history .note{max-width:760px;margin-left:auto;margin-right:auto}
+/* v15: bag as a game inventory */
+html .seg15{display:grid;grid-template-columns:1fr 1fr;width:100%;max-width:420px;padding:4px;border-radius:16px}
+html .seg15 button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;border-radius:12px;font-size:16px}
+html .seg15 svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+html .bags15{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;margin:0 -2px 6px;scrollbar-width:none}
+html .bags15::-webkit-scrollbar{display:none}
+html .bags15 button{flex:none;display:flex;align-items:center;gap:6px;min-height:48px;padding:4px 14px 4px 6px;border:1.5px solid var(--rule);border-radius:24px;background:transparent;color:var(--ink);font:inherit;font-size:14px;max-width:200px}
+html .bags15 button span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html .bags15 button[aria-pressed=true]{border-color:var(--ink);background:var(--soft);font-weight:600}
+html .bags15 .newBag15{border-style:dashed;color:var(--mute);padding-left:12px}
+html .bags15 .newBag15 b{font-size:20px;line-height:1}
+html .mini15{width:34px;height:32px;flex:none}
+html .bagHead15{display:flex;align-items:center;gap:12px;margin:6px 0 8px}
+html .name15{position:relative;flex:1;min-width:0;display:flex;align-items:center}
+html .name15 input{width:100%;min-height:46px;padding:4px 36px 4px 10px;margin-left:-10px;font:inherit;font-size:22px;font-weight:650;color:var(--ink);background:transparent;border:1.5px solid transparent;border-radius:12px}
+html .name15 input:hover{border-color:var(--rule)}
+html .name15 input:focus{outline:none;border-color:var(--ink);background:var(--soft)}
+html .name15 svg{position:absolute;right:8px;width:18px;height:18px;color:var(--mute);pointer-events:none}
+html .cnt15{flex:none;padding:6px 12px;border-radius:14px;background:var(--soft);font-size:14px;color:var(--mute);font-variant-numeric:tabular-nums}
+html .cnt15 b{font-size:20px;color:var(--ink)}
+html .tint15{display:flex;gap:10px;margin:0 0 16px}
+html .tint15 button{width:28px;height:28px;padding:0;border-radius:50%;border:2px solid transparent;box-shadow:inset 0 0 0 2px var(--bg)}
+html .tint15 button[aria-pressed=true]{border-color:var(--ink)}
+html .inv15{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px}
+html .slot15{position:relative;display:grid;place-items:center;aspect-ratio:1/1.12;padding:6px 4px 4px;border-radius:18px;border:2px solid color-mix(in srgb,var(--k,var(--rule)) 70%,transparent);background:linear-gradient(160deg,color-mix(in srgb,var(--k,var(--soft)) 30%,var(--bg)),color-mix(in srgb,var(--k,var(--soft)) 10%,var(--bg)));color:var(--ink);font:inherit;cursor:pointer;transition:transform .12s ease,box-shadow .12s ease}
+html .slot15:hover{transform:translateY(-2px);box-shadow:0 8px 18px color-mix(in srgb,var(--k,#000) 30%,transparent)}
+html .slot15:active{transform:scale(.96)}
+html .slot15 .pic15{width:82%;height:auto;color:var(--ink)}
+html .code15{position:absolute;top:6px;left:8px;font-size:13px;font-weight:700;line-height:1}
+html .on15{position:absolute;top:5px;right:6px;display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--ok);color:var(--bg);font-size:12px;font-weight:800}
+html .yd15{position:absolute;bottom:5px;right:7px;padding:1px 7px;border-radius:9px;background:var(--bg);font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}
+html .off15{filter:grayscale(1);opacity:.42}
+html .empty15{border:2px dashed var(--rule);background:transparent;color:var(--mute)}
+html .empty15 b{font-size:26px;font-weight:300}
+html .empty15:hover{box-shadow:none;border-color:var(--mute);color:var(--ink)}
+html .delBag15{margin-top:18px;background:transparent;border:0;color:var(--mute);font:inherit;font-size:13px;text-decoration:underline;padding:8px 0}
+html .first15{display:grid;justify-items:center;gap:12px;padding:26px 0;text-align:center;color:var(--mute)}
+html .first15 p{margin:0}
+html .big15{width:150px;height:auto}
+html .go15{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;max-width:420px;min-height:54px;border:0;border-radius:16px;background:var(--ink);color:var(--bg);font:inherit;font-size:17px;font-weight:600}
+html .go15 b{font-size:22px;font-weight:400}
+html .back15{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.5)}
+html .sheet15{position:fixed;left:50%;bottom:0;transform:translateX(-50%);z-index:81;width:min(560px,100%);max-height:86vh;overflow:auto;box-sizing:border-box;padding:14px 18px calc(18px + env(safe-area-inset-bottom));border-radius:24px 24px 0 0;background:var(--bg);color:var(--ink);border:1px solid var(--rule);border-bottom:0;box-shadow:0 -14px 40px rgba(0,0,0,.35)}
+html .sheet15.anim15{animation:up15 .18s ease-out}
+@keyframes up15{from{transform:translate(-50%,24px);opacity:0}}
+@media (prefers-reduced-motion:reduce){html .sheet15{animation:none}html .slot15{transition:none}}
+html .sh15{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+html .sh15 b{font-size:19px}
+html .x15{width:40px;height:40px;padding:0;border-radius:50%;background:var(--soft);border:0;color:var(--ink);font-size:16px}
+html .hero15{display:grid;place-items:center;margin:0 auto 8px;width:150px;height:150px;border-radius:32px;background:radial-gradient(circle at 50% 40%,color-mix(in srgb,var(--k) 38%,var(--bg)),color-mix(in srgb,var(--k) 8%,var(--bg)))}
+html .hero15 .pic15{width:120px;height:120px}
+html .dd15{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+html .dd15 label{display:grid;gap:2px;padding:10px 12px;border:1.5px solid var(--rule);border-radius:16px;text-align:center}
+html .dd15 span{font-size:13px;color:var(--mute)}
+html .dd15 em{font-style:normal;font-size:12px;color:var(--mute)}
+html .dd15 input{width:100%;padding:0;border:0;background:transparent;color:var(--ink);font:inherit;font-size:34px;font-weight:700;text-align:center;font-variant-numeric:tabular-nums;-moz-appearance:textfield}
+html .dd15 input::-webkit-inner-spin-button,html .dd15 input::-webkit-outer-spin-button,html .to15 input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+html .dd15 label:focus-within{border-color:var(--ink)}
+html .dd15 input:focus{outline:none}
+html .src15{margin:8px 0 12px;font-size:13px;color:var(--mute);text-align:center}
+html .link15{background:none;border:0;padding:0;color:var(--ink);font:inherit;text-decoration:underline}
+html .tog15{width:100%;min-height:56px;border-radius:16px;border:2px solid var(--rule);background:transparent;color:var(--mute);font:inherit;font-size:17px;font-weight:600}
+html .tog15[aria-pressed=true]{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 18%,var(--bg));color:var(--ink)}
+html .rmc15{width:100%;min-height:44px;margin-top:8px;border:0;background:transparent;color:var(--bad);font:inherit;font-size:14px}
+html .pickGrid15{grid-template-columns:repeat(4,minmax(0,1fr));margin:12px 0 4px}
+html .all15{max-width:none;margin-top:4px}
+html .sheet15>.go15{max-width:none;margin-top:10px}
+html .vid15{position:absolute;top:6px;right:6px;width:16px;height:12px;border-radius:3px;background:var(--ink);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 12'%3E%3Crect x='0' y='1' width='11' height='10' rx='2'/%3E%3Cpath d='M12 4l4-2.5v9L12 8z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 12'%3E%3Crect x='0' y='1' width='11' height='10' rx='2'/%3E%3Cpath d='M12 4l4-2.5v9L12 8z'/%3E%3C/svg%3E") center/contain no-repeat}
+html .vid15.inl15{position:relative;display:inline-block;top:1px;right:auto;vertical-align:baseline;background:var(--mute)}
+/* play */
+html .playBag15{display:flex;align-items:center;gap:8px;margin:0 0 10px;font-size:17px}
+html .to15{display:flex;align-items:center;gap:10px;margin:0 0 14px;padding:8px 16px;border:1.5px solid var(--rule);border-radius:18px}
+html .to15:focus-within{border-color:var(--ink)}
+html .to15 span{font-size:14px;color:var(--mute);white-space:nowrap}
+html .to15 input{flex:1;min-width:0;padding:0;border:0;background:transparent;color:var(--ink);font:inherit;font-size:30px;font-weight:700;text-align:right;-moz-appearance:textfield}
+html .to15 input:focus{outline:none}
+html .to15 em{font-style:normal;color:var(--mute)}
+html .play15{display:grid;gap:8px}
+html .pr15{position:relative;display:grid;grid-template-columns:64px 1fr auto;align-items:center;gap:12px;padding:8px 14px 8px 8px;border-radius:18px;background:linear-gradient(100deg,color-mix(in srgb,var(--k) 22%,var(--bg)),var(--bg) 70%);border:1.5px solid color-mix(in srgb,var(--k) 45%,transparent)}
+html .pp15 .pic15{width:64px;height:64px;display:block;color:var(--ink)}
+html .pn15 b{display:block;font-size:22px;font-weight:750;line-height:1.1}
+html .pn15 small{font-size:12px;color:var(--mute)}
+html .pd15{display:grid;grid-template-columns:auto auto;align-items:baseline;justify-items:end;column-gap:10px;min-width:110px}
+html .pd15 strong{font-size:32px;font-weight:750;line-height:1;font-variant-numeric:tabular-nums}
+html .pd15 em{font-style:normal;font-size:17px;color:var(--mute);font-variant-numeric:tabular-nums}
+html .pb15{grid-column:1/-1;position:relative;display:block;width:100%;height:5px;margin-top:6px;border-radius:3px;background:var(--soft)}
+html .pb15 i{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:color-mix(in srgb,var(--ink) 28%,transparent)}
+html .pb15 i+i{background:var(--ink)}
+html .best15{border-color:var(--ok);box-shadow:0 0 0 2px var(--ok)}
+html .tag15{position:absolute;top:-9px;left:70px;padding:1px 9px;border-radius:9px;background:var(--ok);color:var(--bg);font-size:12px;font-weight:700}
+html .note14 b{font-weight:700;color:var(--ink)}
+@media (max-width:740px){
+ html .inv15{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+ html .pickGrid15{grid-template-columns:repeat(4,minmax(0,1fr))}
+ html .pr15{grid-template-columns:54px 1fr auto;gap:10px}
+ html .pp15 .pic15{width:54px;height:54px}
+ html .pn15 b{font-size:20px}
+ html .pd15{min-width:96px}
+ html .pd15 strong{font-size:28px}
+ html .tag15{left:60px}
+}
+html .tint15 button{min-height:0;min-width:0;aspect-ratio:1;flex:none}
+html .bags15 button[aria-pressed=true],html .bags15 button[aria-pressed=true] span{color:var(--ink)}
+html .slot15 .pic15{width:88%}</style></body></html>
