@@ -1311,18 +1311,23 @@ function buildRig(s,guide=false){
   return [Math.cos(a)*Math.cos(pitch),-Math.cos(a)*Math.sin(pitch),-Math.sin(a)]
  }
  let addressDir
- function shaftAt(t){
+ function shaftAt(t,render){
   if(t>=26)return arc(t)
   const d=addressDir||[x,-down,0]
   // Continuous angle and zero speed at the top. Using a unit vector keeps
   // shaft length exact and removes reversal at the old direction keyframes.
   const startAngle=Math.asin(d[2]),startPitch=Math.atan2(-d[1],d[0])
-  const v=(t-16)/10,up=t<16,topAngle=(s.demo&&!guide?316:250)*rad
+  // The recorded example is right-handed. Blend its foreshortened shaft
+  // toward the top. Use the standard swing plane for a mirrored test.
+  const example=s.demo&&!guide
+  const peak=render ? (s.left ? 250 : 301) : 316
+  const tilt=render ? (s.left ? 0 : .34) : .44
+  const v=(t-16)/10,up=t<16,topAngle=(example ? 316+(peak-316)*ease(4,12,t) : 250)*rad
   const theta=up?startAngle+(topAngle-startAngle)*ease(0,16,t):topAngle*(1-1.28*v*v+.28*v*v*v)
   const p=up?startPitch+(1.08-startPitch)*ease(3,13,t):1.08+(Math.asin(down)-1.08)*ease(22,26,t)
   
   // The demo shaft is visible beyond the hands across the top (frames 14–18).
-  const pitch=p-(s.demo&&!guide?.44*ease(10,15,t)*ease(22,18,t):0)
+  const pitch=p-(example ? tilt*ease(10,15,t)*ease(22,18,t):0)
   return [Math.cos(theta)*Math.cos(pitch),-Math.cos(theta)*Math.sin(pitch),Math.sin(theta)]
  }
  function grip(P,d,aim,a,b){
@@ -1362,7 +1367,7 @@ function buildRig(s,guide=false){
   const hip=v(0),spine=unit(v(3)),up=[0,1,0]
   const side=unit(reject(v(6),spine)),belt=unit(v(9)),front=unit(cross(side,spine))
   const finish=ease(25,42,i),turn=ease(26,40,i)
-  const line=unit(add(side,mul(spine,(guide?0:.33*ease(4,9,i)*ease(26,21,i)*clamp(curve(trace,i)[2],0,1))+.135*(1-ease(0,8,i))+.018*ease(17,26,i)*(1-turn))))
+  const line=unit(add(side,mul(spine,(guide?0:(poles ? .24 : .33)*ease(4,9,i)*ease(26,21,i)*clamp(curve(trace,i)[2],0,1))+.135*(1-ease(0,8,i))+.018*ease(17,26,i)*(1-turn))))
   // Establish planted lead ankle first. Raise the pelvis by what is needed
   // for extension without stretching either segment or moving the foot.
   const ankle=add([.18,.072,-.291],rot(-.169,0,0,.205))
@@ -1386,7 +1391,9 @@ function buildRig(s,guide=false){
    P[13+k]=add(P[11+k],mul(tilt,.23))
    P[9+k]=hinge(P[7+k],P[11+k],[1,0,k?.16-.77*ease(17,36,i):-.18-.28*finish],.481)
   }
-  let h=v(12),d=shaftAt(i)
+  // Apply clearance only to the final pose. Changing the sampled elbow planes
+  // feeds the backswing adjustment into impact and follow-through.
+  let h=v(12),d=shaftAt(i,!!poles)
   const reach=sub(h,P[1]),extend=ease(0,5,i)*(1-ease(21,26,i))
   h=add(h,mul(unit(reach),extend*Math.max(0,.642-len(reach))))
   // Use each frame's actual hand offset from the head, instead of predicting finish height by elapsed time.
@@ -1450,6 +1457,26 @@ function buildRig(s,guide=false){
     if(init==='sample')return unit(sub(grip(P,d,guided,r,clamp(len(sub(guided,B)),.325,.60)),A))
     }
    }
+    // The lead upper arm has to pass in front of the chest on its way up.
+    // Use the shoulder frame rather than the camera normal for clearance.
+    if(poles && i>4 && i<25 && !guide){
+     const socket=add(P[1],mul(d,.034)),arm=sub(guided,socket),axis=unit(arm)
+     const gate=ease(4,8,i)*ease(25,22,i)
+     const el=left*rad*.5
+     const minFront=Math.min(.72,.44+.45*Math.cos(el))
+     const depth=dot3(axis,front)
+     const delta=minFront-depth
+     // Round off the transition over a narrow band. Preserve elevation in
+     // the shoulder plane and leave already-clear trajectories untouched.
+     if(delta>-.08){
+      const lift=delta>=.08?delta:(delta+.08)**2/.32
+      const z=clamp(depth+gate*lift,-1,1)
+      const tangent=unit(reject(axis,front))
+      const safe=add(mul(tangent,Math.sqrt(1-z*z)),mul(front,z))
+      guided=add(socket,mul(safe,len(arm)))
+     }
+    }
+
    h=mix(guided,h,release)
   }
   for(let j=0;j<5;j++)for(let k=0;k<2;k++){
