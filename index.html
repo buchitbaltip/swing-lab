@@ -445,7 +445,7 @@ dialog{background:var(--bg);color:var(--ink);width:min(460px,94vw);padding:26px;
 
 <div class="chips" id="shots"></div><div class="sp"><select id="chooseShot" aria-label="ประวัติช็อต"></select> <button id="deleteShot">ลบช็อต</button></div>
 </div></div>
-<section id="detailsReport" aria-labelledby="statsTitle10"><div class="stats" id="stats"></div></section>
+<div class="hd sec25"><h2>สถิติวงสวิง</h2></div><section id="detailsReport" aria-labelledby="statsTitle10"><div class="stats" id="stats"></div></section>
 <div id="feedback" class="sp"></div></div></section>
 <section class="band" id="distance">
  <div class="wrap">
@@ -1974,9 +1974,9 @@ const stamp=s=>s.demo?'ตัวอย่าง':new Date(s.id).toLocaleString('
 function bag(){
  const gs=groups(),max=Math.max(1,...gs.map(g=>Math.max(g.a[0].total||0,mass(g.a,x=>x.total)||0)))
  const w=v=>Number.isFinite(v)?Math.max(0,100*v/max):0
- $('#bagl').innerHTML=gs.length?'<div class="dist14"><div class="distHead14"><span>ไม้</span><span></span><span>ล่าสุด<small>Carry / Total</small></span><span>เฉลี่ย<small>Carry / Total</small></span></div>'+gs.map(({c,a})=>{
+ $('#bagl').innerHTML=gs.length?'<div class="dist14"><div class="distHead14"><span>ไม้</span><span></span><span>ล่าสุด<small><em class="c25">Carry</em> / <strong class="t25">Total</strong></small></span><span>เฉลี่ย<small><em class="c25">Carry</em> / <strong class="t25">Total</strong></small></span></div>'+gs.map(({c,a})=>{
   const l=a[0],ca=mass(a,x=>x.carry),to=mass(a,x=>x.total)
-  return '<div class="distRow14"><b>'+(()=>{try{return clubIcon14(c)}catch(e){return ''}})()+'<span>'+c.n+'</span></b><span class="distBar14" aria-hidden="true"><i style="width:'+w(l.total)+'%"></i><i style="width:'+w(l.carry)+'%"></i></span><span class="last14">'+fm(l.carry)+' / '+fm(l.total)+'</span><span class="avg14">'+(a.length>1?fm(ca)+' / '+fm(to):'—')+'</span></div>'
+  return '<div class="distRow14"><b>'+(()=>{try{return clubIcon14(c)}catch(e){return ''}})()+'<span>'+c.n+'</span></b><span class="distBar14" aria-hidden="true"><i style="width:'+w(l.total)+'%"></i><i style="width:'+w(l.carry)+'%"></i></span><span class="last14"><em class="c25">'+fm(l.carry)+'</em> / <strong class="t25">'+fm(l.total)+'</strong></span><span class="avg14">'+(a.length>1?'<em class="c25">'+fm(ca)+'</em> / <strong class="t25">'+fm(to)+'</strong>':'—')+'</span></div>'
  }).join('')+'</div>':'<p>จะแสดงเฉพาะไม้ที่คุณอัปโหลด</p>'
  $('#history').innerHTML=''
  myBag14();if(page14==='rounds')rounds14()
@@ -3969,5 +3969,18 @@ html #flightbox .hit23:hover{background:#fff}
  html #swing .splitView #clip,html #swing .splitView #still{border-right:0}
  html #detailsReport .cols10{grid-template-columns:1fr!important}
  html #fview [data-fv="follow"]{display:none}
+}
+
+/* v25 */
+html #bell14{width:40px;height:40px;min-width:40px;min-height:40px;max-height:40px;aspect-ratio:1;box-sizing:border-box;flex:none}
+html #swing .sec25{position:relative;margin-top:40px;padding-top:36px}
+html #swing .sec25::before{content:"";position:absolute;top:0;left:50%;width:100vw;transform:translateX(-50%);border-top:1px solid var(--rule)}
+html #swing .sec25:has(+ #detailsReport #stats:empty){display:none}
+html #bag .c25{font-style:normal;font-weight:400;color:var(--mute)}
+html #bag .t25{font-weight:600;color:var(--ink)}
+html #bag .distHead14 small .t25{font-weight:600}
+@media (hover:none),(pointer:coarse){
+ /* one finger up/down scrolls the page; sideways drag turns the view; two fingers zoom */
+ html #cv,html #fc{touch-action:pan-y!important}
 }
 </style></body></html>
