@@ -2679,8 +2679,8 @@ function bench6(s){
  const box=$('#stats')
  if(!s||!box)return
  const GROUPS=[
-  {n:'ชายทั่วไป',note:'Trackman Combine ชาย handicap 14.5 · มีเฉพาะ Driver',src:'combine',v:{D:94}},
-  {n:'หญิงทั่วไป',note:'Trackman Combine หญิง handicap 15 · มีเฉพาะ Driver',src:'combine',v:{D:79}},
+  {n:'ชายทั่วไป',note:'Driver: Trackman Combine ชาย handicap 14.5 · ไม้อื่น: ตาราง deWiz ชาย handicap 15',src:'combine',v:{D:94,'3W':88,'5W':85,'4H':82,'5i':77,'6i':76,'7i':74,'8i':72,'9i':70,PW:68}},
+  {n:'หญิงทั่วไป',note:'Driver: Trackman Combine หญิง handicap 15 · ไม้อื่น: ตาราง deWiz หญิง handicap 15',src:'combine',v:{D:79,'3W':76,'5W':74,'5i':66,'6i':66,'7i':64,'8i':62,'9i':60,PW:59}},
   {n:'Pro ชาย',note:'Trackman PGA Tour 2023',src:'tour',v:{D:115,'3W':110,'5W':106,'4H':102,'5i':96,'6i':94,'7i':92,'8i':89,'9i':87,PW:84}},
   {n:'Pro หญิง',note:'Trackman LPGA Tour 2023',src:'tour',v:{D:96,'3W':92,'5W':90,'4H':87,'5i':81,'6i':80,'7i':78,'8i':76,'9i':74,PW:72}}
  ]
@@ -2732,7 +2732,7 @@ function bench6(s){
    (finite(avg)?'<div class="refs10">'+personal(avg,unit)+'</div>':'')+'</article>')
  }
  // Driver only. Okuda et al., table 2. Absolute rotation, group mean +/- 1 SD.
- if(driver){
+ {
   bar('shTop','ไหล่ตอนขึ้นสุด',89.7,114.9,40,145,102.3,r.shTop<65,'turn','หมุนไหล่น้อยกว่ากลุ่ม','หมุนไหล่มากกว่ากลุ่ม')
   bar('hpTop','สะโพกตอนขึ้นสุด',36.4,59.4,0,90,47.9,front&&Math.abs(r.swayTop)>11&&r.hpTop<25,'sway','หมุนสะโพกน้อยกว่ากลุ่ม','หมุนสะโพกมากกว่ากลุ่ม')
   bar('shImpact','ไหล่ตอนโดนลูก',3.9,20.5,0,45,12.2,false,'turn','ไหล่หมุนน้อยกว่ากลุ่ม','ไหล่หมุนมากกว่ากลุ่ม')
@@ -2752,14 +2752,14 @@ function bench6(s){
    (finite(avg)||ref?'<div class="refs10">'+(ref||'')+personal(avg,u)+'</div>':'')+'</div>'
  }
  const bandKey=label=>icon('swatch10',label)
- const phase=(keys,i)=>driver?rows.slice(i,i+2).join(''):keys.map(k=>plain(k,names[k])).join('')
- const turns=section('Top',phase(['shTop','hpTop'],0),'ไม้ขึ้นสุด ก่อนเหวี่ยงลง')+section('Impact',phase(['shImpact','hpImp'],2),'ตอนไม้กระทบลูก')
+ const phase=(keys,i)=>rows.slice(i,i+2).join(''),approx=driver?'':' · ช่วงอ้างอิงจาก Driver ใช้เทียบโดยประมาณ'
+ const turns=section('Top',phase(['shTop','hpTop'],0),'ไม้ขึ้นสุด ก่อนเหวี่ยงลง'+approx)+section('Impact',phase(['shImpact','hpImp'],2),'ตอนไม้กระทบลูก'+approx)
  const arms=section('จังหวะและแขน',rows.slice(countTurn).join('')+(!front?plain('elbow','ศอก · ผ่านลูก'):''))
- const v=s.m?.mph,usual=meanOf(mine,x=>x.m?.mph),ref=g.v[club.id]
+ const v=s.m?.mph,usual=meanOf(mine,x=>x.m?.mph),near=g.v[club.id]==null?CL.filter(c=>g.v[c.id]!=null).sort((a,b)=>Math.abs(a.r-club.r)-Math.abs(b.r-club.r))[0]:null,est=!!near,ref=g.v[club.id]??(near?Math.round(g.v[near.id]*club.r/near.r):null)
  const select='<select id="group7" aria-label="กลุ่มเทียบความเร็ว">'+GROUPS.map((x,i)=>'<option value="'+i+'"'+(g===x?' selected':'')+'>'+esc(x.n)+'</option>').join('')+'</select>'
  const speed='<section class="block10 speed10"><div class="speedLine10"><h4>ความเร็วหัวไม้</h4><b>'+fmt7(v,' mph')+'</b>'+select+'</div>'+
  gauge7(v,null,null,30,140,ref,usual,'neutral')+
- '<div class="refs10">'+(s.demo?'<span>ความเร็วสมมติ</span>':'')+(ref?icon('mean7',esc(g.n)+' '+ref+' mph'):'<span>กลุ่มนี้ไม่มีค่าเฉลี่ยสำหรับไม้นี้</span>')+personal(usual,' mph')+'</div></section>'
+ '<div class="refs10">'+(s.demo?'<span>ความเร็วสมมติ</span>':'')+(ref?icon('mean7',esc(g.n)+' '+(est?'≈':'')+ref+' mph'+(est?' (ประมาณจาก '+near.n+')':'')):'<span>กลุ่มนี้ไม่มีค่าเฉลี่ยสำหรับไม้นี้</span>')+personal(usual,' mph')+'</div></section>'
  box.innerHTML='<div class="compare7 compact10">'+title+key+turns+arms+speed+'</div>'
  $('#group7').onchange=e=>{save6('bench',+e.target.value);bench6(s);$('#group7').focus({preventScroll:true})}
  box.onclick=e=>{const b=e.target.closest('[data-lesson]');if(!b)return;const id=b.dataset.lesson;general6=!plan6.some(x=>x.id===id);if(general6)$('#group6').value=-1;openLesson(id)}
