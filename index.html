@@ -495,7 +495,7 @@ dialog{background:var(--bg);color:var(--ink);width:min(460px,94vw);padding:26px;
 
 
 
-<section class="band page14" id="mybag" aria-labelledby="bagTitle14"><div class="wrap narrow14"><div class="head14"><div><p class="cap14">MY BAG</p><h2 id="bagTitle14">ถุงกอล์ฟของฉัน</h2><p>สร้างถุง หยิบไม้ใส่ช่อง แล้วกดออกรอบเพื่อดูระยะทุกไม้ในหน้าเดียว</p></div><div id="bagArt14"></div></div><div class="seg14 seg15" id="bagSeg14"><button data-bagview="bag"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg>จัดถุง</button><button data-bagview="play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 21V3"/><path d="M7.5 3.5l10 3.5-10 3.5z" fill="currentColor"/><ellipse cx="12" cy="20.5" rx="7" ry="1.6"/></svg>ออกรอบ</button></div><div id="bagBody14"></div></div></section><section class="band page14" id="rounds" aria-labelledby="roundTitle14"><div class="wrap narrow14"><div class="head14"><div><p class="cap14">SCORECARD</p><h2 id="roundTitle14">สกอร์การ์ด</h2><p>ถ่ายรูปบัตรคะแนนเก็บไว้ แล้วกรอกสกอร์ทีละหลุมเหมือนบัตรจริง ระบบสรุปสกอร์ สนาม และหลุมที่คุณตีดีที่สุด</p></div><div id="roundArt14"></div></div><div id="roundStats14"></div><button class="btn p" id="newRound14">＋ บันทึกรอบใหม่</button><form id="roundForm14" hidden novalidate><div class="grid14"><label>สนาม<input id="rCourse14" list="courses14" autocomplete="off" placeholder="พิมพ์ชื่อสนาม" maxlength="80"></label><label>วันที่<input type="date" id="rDate14"></label><label>จำนวนหลุม<select id="rHoles14"><option value="18">18 หลุม</option><option value="9">9 หลุม</option></select></label></div><datalist id="courses14"></datalist><p class="hint14">เลือกจากรายชื่อสนามในไทย หรือพิมพ์ชื่อสนามอื่นได้</p><label class="photo14"><input type="file" id="rPhoto14" accept="image/*" capture="environment"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l1.5-2h7L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><b id="rPhotoTx14">ถ่ายรูป / เลือกรูปบัตรคะแนน</b></span></label><img id="rPrev14" alt="รูปบัตรคะแนนที่เลือก" hidden><div id="rCard14"></div><p id="rTotal14" class="total14"></p><p id="rMsg14" role="status" class="msg14"></p><div class="row14"><button type="submit" class="btn p">บันทึกรอบ</button><button type="button" id="rCancel14">ยกเลิก</button></div></form><div id="roundList14"></div></div></section>
+<section class="band page14" id="mybag" aria-labelledby="bagTitle14"><div class="wrap narrow14"><div class="head14"><div><p class="cap14">MY BAG</p><h2 id="bagTitle14">ถุงกอล์ฟของฉัน</h2><p>สร้างถุง แตะไม้ที่พกจริงเข้าถุง แล้วกดออกรอบเพื่อดูระยะทุกไม้ในหน้าเดียว</p></div><div id="bagArt14"></div></div><div class="seg14 seg15" id="bagSeg14"><button data-bagview="bag"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg>จัดถุง</button><button data-bagview="play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 21V3"/><path d="M7.5 3.5l10 3.5-10 3.5z" fill="currentColor"/><ellipse cx="12" cy="20.5" rx="7" ry="1.6"/></svg>ออกรอบ</button></div><div id="bagBody14"></div></div></section><section class="band page14" id="rounds" aria-labelledby="roundTitle14"><div class="wrap narrow14"><div class="head14"><div><p class="cap14">SCORECARD</p><h2 id="roundTitle14">สกอร์การ์ด</h2><p>ถ่ายรูปบัตรคะแนนเก็บไว้ แล้วกรอกสกอร์ทีละหลุมเหมือนบัตรจริง ระบบสรุปสกอร์ สนาม และหลุมที่คุณตีดีที่สุด</p></div><div id="roundArt14"></div></div><div id="roundStats14"></div><button class="btn p" id="newRound14">＋ บันทึกรอบใหม่</button><form id="roundForm14" hidden novalidate><div class="grid14"><label>สนาม<input id="rCourse14" list="courses14" autocomplete="off" placeholder="พิมพ์ชื่อสนาม" maxlength="80"></label><label>วันที่<input type="date" id="rDate14"></label><label>จำนวนหลุม<select id="rHoles14"><option value="18">18 หลุม</option><option value="9">9 หลุม</option></select></label></div><datalist id="courses14"></datalist><p class="hint14">เลือกจากรายชื่อสนามในไทย หรือพิมพ์ชื่อสนามอื่นได้</p><label class="photo14"><input type="file" id="rPhoto14" accept="image/*" capture="environment"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l1.5-2h7L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><b id="rPhotoTx14">ถ่ายรูป / เลือกรูปบัตรคะแนน</b></span></label><img id="rPrev14" alt="รูปบัตรคะแนนที่เลือก" hidden><div id="rCard14"></div><p id="rTotal14" class="total14"></p><p id="rMsg14" role="status" class="msg14"></p><div class="row14"><button type="submit" class="btn p">บันทึกรอบ</button><button type="button" id="rCancel14">ยกเลิก</button></div></form><div id="roundList14"></div></div></section>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 <script>
@@ -2764,7 +2764,7 @@ requestAnimationFrame(loop);
 /* ===================== v14: tabs, my bag, scorecards, notices ===================== */
 // Dev: write release notes here, newest first. A dot shows on the bell until the user opens it.
 const NOTICES14=[
- {d:'2026-12-22',t:'ถุงกอล์ฟแบบใหม่ มีได้หลายถุง',b:'สร้างถุงแล้วตั้งชื่อเองได้ หยิบไม้ใส่ช่องเหมือนในเกม ระยะจากวิดีโอมาเอง และเลือกถุงก่อนเข้าโหมดออกรอบ พิมพ์ระยะถึงธงเพื่อให้ช่วยชี้ไม้'},
+ {d:'2026-12-22',t:'ถุงกอล์ฟแบบใหม่ มีได้หลายถุง',b:'ไม้ทุกแบบมีรูปให้แตะ แตะครั้งเดียวเข้าถุง ไม้ที่ยังไม่มีระยะจะให้กรอกก่อน แตะ ✓ เพื่อเอาออก เพิ่มไม้เองได้ และเลือกถุงก่อนเข้าโหมดออกรอบ'},
  {d:'2026-12-21',t:'ถุงกอล์ฟของฉัน',b:'ใส่ไม้ที่พกจริง ติ๊กใช้งาน แล้วเปิดโหมดออกรอบเพื่อดูระยะ Carry / Total ทุกไม้ในหน้าเดียว'},
  {d:'2026-12-21',t:'สกอร์การ์ด',b:'ถ่ายรูปบัตรคะแนน กรอกสกอร์ทีละหลุม แล้วดูสกอร์ สนาม และหลุมที่ตีดีที่สุดของคุณ'},
  {d:'2026-12-21',t:'สถิติวงสวิงอ่านง่ายขึ้น',b:'แยกท็อปสวิงกับอิมแพ็ค ตัวเลขช่วงอยู่บนกราฟ และระยะทุกไม้รวมเหลือบรรทัดเดียว'}
@@ -2803,53 +2803,91 @@ function route14(){
 }
 addEventListener('hashchange',route14)
 
-/* ---------- my bag (v15: several bags, inventory grid) ---------- */
+/* ---------- my bag (v16: every club as a card, one tap in, tick to take out) ---------- */
 const clubKey14=c=>c.id||c.n
 const clubIndex14=k=>CL.findIndex(c=>clubKey14(c)===k)
-var bagView14='bag',picking14=false,sheet15=null,to15=null,anim15=false
+var bagView14='bag',sheet15=null,to15=null,anim15=false
 const BAGC15=[['#6fbf9a','#5aa886'],['#f2a88b','#e08d6e'],['#8fb4e8','#6f98d4'],['#b9a3e3','#9d84d0'],['#f0c75e','#d9ad3c']]
-const KC15={driver:'#f4a38a',wood:'#f6c177',hybrid:'#b9a3e3',iron:'#8fb4e8',wedge:'#7fcaa5'}
-function clubKind14(c){const id=String(c.id||'');return id==='D'?'driver':/^(PW|52|56|SW|LW|GW)$/.test(id)?'wedge':/W$/.test(id)?'wood':/H$/.test(id)?'hybrid':/^(PW|52|56|SW|LW|GW)$/.test(id)?'wedge':'iron'}
+const KC15={driver:'#f4795b',wood:'#f2a33a',hybrid:'#9b7be0',iron:'#4f8fe0',wedge:'#2fae7a'}
+const KIND16=[['driver','ไดรเวอร์'],['wood','หัวไม้'],['hybrid','ไฮบริด'],['iron','เหล็ก'],['wedge','เวดจ์']]
+function clubKind14(c){const id=String(c.id||'');return id==='D'?'driver':/^(PW|52|56|SW|LW|GW)$/.test(id)?'wedge':/W$/.test(id)?'wood':/H$/.test(id)?'hybrid':'iron'}
 function clubCode15(c){const id=String(c.id||c.n);return id==='D'?'1W':/^\d+$/.test(id)?id+'°':id}
-function clubPic15(c){
- const k=clubKind14(c),col=KC15[k],id=String(c.id||'')
- const num=k==='driver'?'1':k==='wedge'?(id==='PW'?'P':id):id.replace(/[^\d]/g,'')
- const dark=k==='driver'||k==='wood'||k==='hybrid'
- const head={
-  driver:'M31 44C24 40 9 41 5 49C2 55 8 60 17 59C26 58 32 53 33 49Z',
-  wood:'M31 45C25 42 13 43 10 50C8 55 13 59 20 58C27 57 32 53 32 49Z',
-  hybrid:'M31 46C26 45 17 47 14 51C12 56 16 59 22 58C28 57 32 53 32 49Z',
-  iron:'M31 45L12 50C8 51 8 58 12 58L30 57C33 56 33 51 32 48Z',
-  wedge:'M31 43L13 46C7 47 7 58 13 58L30 57C33 56 33 50 32 46Z'}[k]
- const deco=dark?'<path d="'+(k==='driver'?'M8 49C12 45 21 44 28 46':'M12 50C16 46 23 46 28 47')+'" stroke="#66707b" stroke-width="2" fill="none" stroke-linecap="round"/>'
-  :'<path d="M13 52.5H29M13 55H29" stroke="#a7b0b8" stroke-width="1"/>'
- const tx=num?'<text x="'+(dark?19:20)+'" y="'+(dark?55.5:'53.6')+'" text-anchor="middle" font-size="'+(num.length>1?6:7)+'" font-weight="700" font-family="system-ui,sans-serif" fill="'+(dark?'#fff':'#5b6570')+'">'+num+'</text>':''
- return '<svg class="pic15" viewBox="0 0 64 64" aria-hidden="true"><ellipse cx="22" cy="61.5" rx="18" ry="2.2" fill="currentColor" opacity=".12"/>'+
-  '<path d="M58 3L42.5 36.5" stroke="#b9c2ca" stroke-width="2.4" stroke-linecap="round"/><path d="M58.5 2.5L53 13.5" stroke="'+col+'" stroke-width="5.5" stroke-linecap="round"/><path d="M57.3 5L55.8 8" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".7"/>'+
-  '<g transform="translate(42 37) scale(1.4) translate(-31 -45)"><path d="'+head+'" fill="'+(dark?'#30363d':'#d8dee3')+'" stroke="'+(dark?'#30363d':'#a7b0b8')+'" stroke-width="1"/>'+deco+
-  '<path d="'+(dark?'M30 46C31 48 31 51 30 53':'M31 47L30 55')+'" stroke="'+col+'" stroke-width="2.2" stroke-linecap="round"/>'+tx+'</g></svg>'
+const custom16=()=>{const v=get6('custom16',[]);return Array.isArray(v)?v.filter(x=>x&&x.k&&x.n):[]}
+function club16(k){
+ const i=clubIndex14(k)
+ if(i>=0){const c=CL[i],kind=clubKind14(c),id=String(c.id);return {k,n:c.n,kind,code:clubCode15(c),ci:i,num:kind==='driver'?'1':kind==='wedge'?(id==='PW'?'P':id):id.replace(/\D/g,'')}}
+ const u=custom16().find(x=>x.k===k);if(!u)return null
+ const kind=KIND16.some(x=>x[0]===u.kind)?u.kind:'iron';return {k,n:u.n,kind,code:'',ci:-1,num:(String(u.n).match(/\d+/)||[''])[0].slice(0,2),own:true}
 }
-function clubIcon14(c){return clubPic15(c)}
+const allClubs16=()=>CL.map(c=>club16(clubKey14(c))).concat(custom16().map(u=>club16(u.k)).filter(Boolean))
+/* pictures: drawn here, original, free to use */
+function defs16(){
+ if(document.getElementById('defs16'))return
+ const d=document.createElement('div');d.setAttribute('aria-hidden','true');d.style.cssText='position:absolute;width:0;height:0;overflow:hidden'
+ d.innerHTML='<svg id="defs16" width="0" height="0" aria-hidden="true"><defs>'+
+  '<radialGradient id="g16k" cx="35%" cy="25%" r="85%"><stop offset="0" stop-color="#5b626b"/><stop offset=".45" stop-color="#22262b"/><stop offset="1" stop-color="#08090b"/></radialGradient>'+
+  '<linearGradient id="g16p" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a4047"/><stop offset=".5" stop-color="#15181c"/><stop offset="1" stop-color="#2a2f35"/></linearGradient>'+
+  '<linearGradient id="g16s" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6e767e"/><stop offset=".5" stop-color="#d9dee2"/><stop offset="1" stop-color="#7c848c"/></linearGradient>'+
+  '<linearGradient id="g16m" x1="0" y1="0" x2=".3" y2="1"><stop offset="0" stop-color="#fbfcfd"/><stop offset=".55" stop-color="#c9d0d6"/><stop offset="1" stop-color="#8e979f"/></linearGradient>'+
+  '<linearGradient id="g16c" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9aa3ab"/><stop offset="1" stop-color="#d5dbe0"/></linearGradient>'+
+  '</defs></svg>'
+ document.body.appendChild(d)
+}
+function pic16(cl){
+ const acc=KC15[cl.kind],num=esc14(cl.num||''),fs=num.length>1?9:11
+ const svg=b=>'<svg class="pic16" viewBox="0 0 120 100" aria-hidden="true"><ellipse cx="60" cy="94" rx="42" ry="4" fill="currentColor" opacity=".1"/>'+b+'</svg>'
+ if(cl.kind==='driver'||cl.kind==='wood'||cl.kind==='hybrid'){
+  const s=cl.kind==='driver'?1:cl.kind==='wood'?.84:.72,hx=60+6*s,hy=48+30*s
+  const shape=cl.kind==='hybrid'?'M20 38C28 18 70 12 96 24C112 32 110 58 96 68C78 80 40 82 24 70C12 60 12 48 20 38Z':'M18 34C26 14 72 6 98 20C114 30 112 58 96 70C78 84 38 84 22 70C10 60 10 46 18 34Z'
+  return svg('<path d="M'+hx+' '+hy+'L'+(hx-4)+' 100" stroke="url(#g16s)" stroke-width="5"/><path d="M'+hx+' '+(hy-2)+'L'+(hx-1.2)+' '+(hy+8)+'" stroke="#0c0d0f" stroke-width="7" stroke-linecap="round"/>'+
+   '<g transform="translate(60 48) scale('+s+') translate(-60 -48)"><path d="'+shape+'" fill="url(#g16k)" stroke="#6b737c" stroke-width="1.4"/>'+
+   '<path d="M98 20C114 30 112 58 96 70L89 64C101 54 102 36 93 27Z" fill="#121417"/><path d="M100 33l3.5 3.5M101 43l3.5 3.5M100 53l3.5 3.5" stroke="#3c434a" stroke-width="1.3" stroke-linecap="round"/>'+
+   '<path d="M36 30C50 20 74 18 86 26L80 52C66 60 46 60 34 50C29 44 30 36 36 30Z" fill="url(#g16p)"/>'+
+   '<path d="M36 30C50 20 74 18 86 26" stroke="#8a929a" stroke-width="1.4" fill="none" opacity=".7"/>'+
+   '<path d="M24 42C32 26 54 16 76 16" stroke="#fff" stroke-opacity=".4" stroke-width="2.2" fill="none" stroke-linecap="round"/>'+
+   '<path d="M28 60C40 70 62 72 80 66" stroke="'+acc+'" stroke-width="2.6" fill="none" stroke-linecap="round"/>'+
+   (num?'<text x="58" y="45" text-anchor="middle" font-size="'+(fs+2)+'" font-weight="800" font-family="system-ui,sans-serif" fill="'+acc+'">'+num+'</text>':'')+'</g>')
+ }
+ const wedge=cl.kind==='wedge'
+ const head=wedge?'M14 50C14 34 28 26 44 30L92 44C98 45 100 40 98 36L104 38L100 76C99 82 94 86 86 86L26 86C18 86 14 80 14 72Z':'M12 56C12 42 22 34 34 37L92 50C98 51 100 46 98 40L104 42L100 74C99 80 94 84 86 84L24 84C16 84 12 78 12 70Z'
+ const cav=wedge?'M24 56C24 46 32 40 42 42L88 54L87 74C87 77 85 79 82 79L30 79C26 79 24 76 24 73Z':'M22 60C22 52 28 48 36 50L88 60L87 72C87 75 85 77 82 77L28 77C24 77 22 74 22 71Z'
+ const by=wedge?66:67
+ return svg('<path d="M99 34L117 2" stroke="url(#g16s)" stroke-width="4" stroke-linecap="round"/><path d="M95 42L102 29" stroke="#8d969e" stroke-width="7.5" stroke-linecap="round"/><path d="M97 33L103 22" stroke="#15181c" stroke-width="6" stroke-linecap="round"/>'+
+  '<path d="'+head+'" fill="url(#g16m)" stroke="#8d969e" stroke-width="1"/><path d="'+cav+'" fill="url(#g16c)" opacity="'+(wedge?.55:1)+'"/>'+
+  '<path d="'+(wedge?'M20 50C22 40 30 34 40 35':'M18 52C20 45 27 41 35 42')+'" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round" opacity=".9"/>'+
+  '<path d="M'+(wedge?30:28)+' '+(wedge?83:81)+'H86" stroke="#7d868e" stroke-width="1.2" stroke-linecap="round"/>'+
+  (num?'<circle cx="52" cy="'+by+'" r="'+(num.length>1?10:9)+'" fill="'+acc+'"/><text x="52" y="'+(by+fs*.36)+'" text-anchor="middle" font-size="'+fs+'" font-weight="800" font-family="system-ui,sans-serif" fill="#fff">'+num+'</text>':'<circle cx="52" cy="'+by+'" r="5" fill="'+acc+'"/>'))
+}
+function clubIcon14(c){return pic16(club16(clubKey14(c)))}
 function bagArt15(ci,cls){const p=BAGC15[(ci|0)%BAGC15.length];return ART14.bag.replace('class="art14"','class="'+(cls||'art14')+'"').replace(/#6fbf9a/g,p[0]).replace(/#5aa886/g,p[1])}
+/* distances: one set per player, shared by every bag */
 function shotsByClub14(){const m=new Map();for(const s of S){if(s.demo||!Number.isFinite(s.carry))continue;const a=m.get(s.ci)||[];a.push(s);m.set(s.ci,a)}return m}
 function vid15(k,stats){const i=clubIndex14(k),a=i<0?[]:stats.get(i)||[];return a.length?{n:a.length,carry:Math.round(mass(a,x=>x.carry)),total:Math.round(mass(a,x=>x.total))}:null}
-function dist14(item,stats){
- const v=vid15(item.k,stats),mc=Number.isFinite(item.mc)?item.mc:null,mt=Number.isFinite(item.mt)?item.mt:null
+const dmap16=()=>{const v=get6('dist16',{});return v&&typeof v==='object'?v:{}}
+function dist14(item,stats,dm){
+ const k=item.k||item,o=(dm||dmap16())[k]||{},v=vid15(k,stats),mc=Number.isFinite(o.mc)?o.mc:null,mt=Number.isFinite(o.mt)?o.mt:null
  return {carry:mc??v?.carry??null,total:mt??v?.total??null,v,own:mc!=null||mt!=null}
 }
 function bags15(){
- let v=get6('bags15',null)
+ let v=get6('bags16',null),dm=null
  if(!v||!Array.isArray(v.list)){
-  const old=get6('bag14',{list:[]}),l=Array.isArray(old.list)?old.list.filter(x=>x&&x.k):[]
-  v={cur:null,list:[]}
-  if(l.length){v.list.push({id:'b'+Date.now().toString(36),name:'ถุงกอล์ฟ 1',c:0,clubs:l});v.cur=v.list[0].id}
+  v={cur:null,list:[]};dm=dmap16()
+  const keep=(x)=>{if(x&&x.k&&(Number.isFinite(x.mc)||Number.isFinite(x.mt))&&!dm[x.k])dm[x.k]={mc:Number.isFinite(x.mc)?x.mc:null,mt:Number.isFinite(x.mt)?x.mt:null}}
+  const old=get6('bags15',null)
+  if(old&&Array.isArray(old.list)&&old.list.length){
+   old.list.forEach(b=>{const cl=Array.isArray(b.clubs)?b.clubs:[];cl.forEach(keep);v.list.push({id:b.id,name:b.name||'ถุงกอล์ฟ',c:b.c|0,clubs:cl.filter(x=>x&&x.k&&x.on!==false).map(x=>x.k)})});v.cur=old.cur
+  }else{
+   const o14=get6('bag14',{list:[]}),l=Array.isArray(o14.list)?o14.list:[]
+   if(l.length){l.forEach(keep);v.list.push({id:'b'+Date.now().toString(36),name:'ถุงกอล์ฟ 1',c:0,clubs:l.filter(x=>x&&x.k&&x.on!==false).map(x=>x.k)})}
+  }
+  if(v.list.length){save6('dist16',dm);save6('bags16',v)}
  }
- v.list=v.list.filter(b=>b&&b.id);v.list.forEach(b=>{if(!Array.isArray(b.clubs))b.clubs=[];b.clubs=b.clubs.filter(x=>clubIndex14(x.k)>=0)})
+ v.list=v.list.filter(b=>b&&b.id);v.list.forEach(b=>{b.clubs=(Array.isArray(b.clubs)?b.clubs:[]).filter((k,i,a)=>typeof k==='string'&&club16(k)&&a.indexOf(k)===i)})
  if(!v.list.some(b=>b.id===v.cur))v.cur=v.list[0]?.id||null
  return v
 }
 const curBag15=v=>v.list.find(b=>b.id===v.cur)||null
-function bagSave15(fn){const v=bags15();fn(v,curBag15(v));save6('bags15',v);myBag14(true)}
+function bagSave15(fn){const v=bags15();fn(v,curBag15(v));save6('bags16',v);myBag14(true)}
 function newBag15(v){let n=v.list.length+1;while(v.list.some(b=>b.name==='ถุงกอล์ฟ '+n))n++;const b={id:'b'+Date.now().toString(36)+n,name:'ถุงกอล์ฟ '+n,c:v.list.length%BAGC15.length,clubs:[]};v.list.push(b);v.cur=b.id;return b}
 function bagChips15(v,play){
  return '<div class="bags15" role="group" aria-label="เลือกถุง">'+v.list.map(b=>'<button data-bag="'+esc14(b.id)+'" aria-pressed="'+(b.id===v.cur)+'">'+bagArt15(b.c,'mini15')+'<span>'+esc14(b.name)+'</span></button>').join('')+
@@ -2858,16 +2896,16 @@ function bagChips15(v,play){
 function myBag14(force){
  if(!force&&page14!=='bag')return
  const box=$('#bagBody14');if(!box)return
- const v=bags15(),b=curBag15(v),stats=shotsByClub14()
+ defs16()
+ const v=bags15(),b=curBag15(v),stats=shotsByClub14(),dm=dmap16()
  $('#bagArt14').innerHTML=bagArt15(b?b.c:0)
  $$('#bagSeg14 button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.bagview===bagView14))
  if(!b){
-  box.innerHTML='<div class="first15">'+bagArt15(0,'big15')+'<p>เริ่มจากสร้างถุงก่อน แล้วค่อยหยิบไม้ใส่</p><button class="go15" data-newbag="1"><b>＋</b> สร้างถุงกอล์ฟ 1</button></div>'
+  box.innerHTML='<div class="first15">'+bagArt15(0,'big15')+'<p>เริ่มจากสร้างถุงก่อน แล้วค่อยแตะไม้ใส่ถุง</p><button class="go15" data-newbag="1"><b>＋</b> สร้างถุงกอล์ฟ 1</button></div>'
   return
  }
- const list=b.clubs,on=list.filter(x=>x.on)
  if(bagView14==='play'){
-  const rows=on.map(x=>({x,c:CL[clubIndex14(x.k)],d:dist14(x,stats)}))
+  const rows=b.clubs.map(k=>({cl:club16(k),d:dist14(k,stats,dm)})).filter(r=>r.cl)
   const known=rows.filter(r=>Number.isFinite(r.d.carry)||Number.isFinite(r.d.total)).sort((a,b)=>(b.d.carry??b.d.total)-(a.d.carry??a.d.total))
   const unknown=rows.filter(r=>!known.includes(r))
   const max=Math.max(1,...known.map(r=>r.d.total??r.d.carry)),w=x=>Number.isFinite(x)?100*x/max:0
@@ -2875,48 +2913,55 @@ function myBag14(force){
   if(Number.isFinite(to15)&&known.length){best=known.reduce((p,r)=>Math.abs((r.d.carry??r.d.total)-to15)<Math.abs((p.d.carry??p.d.total)-to15)?r:p)}
   box.innerHTML=(v.list.length>1?bagChips15(v,true):'<p class="playBag15">'+bagArt15(b.c,'mini15')+'<b>'+esc14(b.name)+'</b></p>')+
    (known.length?'<label class="to15"><span>ระยะถึงธง</span><input id="to15" type="number" inputmode="numeric" min="1" max="450" placeholder="เช่น 150" value="'+(Number.isFinite(to15)?to15:'')+'"><em>หลา</em></label>'+
-   '<div class="play15">'+known.map(r=>'<div class="pr15'+(r===best?' best15':'')+'" style="--k:'+KC15[clubKind14(r.c)]+'"><span class="pp15">'+clubPic15(r.c)+'</span><span class="pn15"><b>'+esc14(clubCode15(r.c))+'</b><small>'+esc14(r.c.n)+'</small></span>'+
+   '<div class="play15">'+known.map(r=>'<div class="pr15'+(r===best?' best15':'')+'" style="--k:'+KC15[r.cl.kind]+'"><span class="pp15">'+pic16(r.cl)+'</span><span class="pn15"><b>'+esc14(r.cl.code||r.cl.n)+'</b><small>'+esc14(r.cl.code?r.cl.n:'')+'</small></span>'+
     '<span class="pd15"><strong>'+num14(r.d.carry)+'</strong><em>'+num14(r.d.total)+'</em><i class="pb15"><i style="width:'+w(r.d.total)+'%"></i><i style="width:'+w(r.d.carry)+'%"></i></i></span>'+(r===best?'<span class="tag15">ไม้นี้</span>':'')+'</div>').join('')+
    '</div><p class="note14"><b>ตัวใหญ่</b> Carry · <span>ตัวจาง</span> Total · หลา ค่าประมาณ ไม่รวมลมและความชัน</p>'+
-   (unknown.length?'<p class="note14">ยังไม่มีระยะ: '+unknown.map(r=>esc14(r.c.n)).join(', ')+'</p>':''):
-   '<div class="first15">'+bagArt15(b.c,'big15')+'<p>ถุงนี้ยังไม่มีไม้ที่ใช้งานและมีระยะ</p><button class="go15" data-bagview="bag">ไปจัดถุง</button></div>')
+   (unknown.length?'<p class="note14">ยังไม่มีระยะ: '+unknown.map(r=>esc14(r.cl.n)).join(', ')+'</p>':''):
+   '<div class="first15">'+bagArt15(b.c,'big15')+'<p>ถุงนี้ยังไม่มีไม้ที่มีระยะ</p><button class="go15" data-bagview="bag">ไปจัดถุง</button></div>')
   return
  }
- const slot=x=>{
-  const c=CL[clubIndex14(x.k)],d=dist14(x,stats)
-  return '<button class="slot15'+(x.on?'':' off15')+'" data-club="'+esc14(x.k)+'" style="--k:'+KC15[clubKind14(c)]+'" aria-label="'+esc14(c.n)+(x.on?' ใช้งาน':' พักไว้')+(Number.isFinite(d.carry)?' Carry '+d.carry+' หลา':'')+'">'+
-   '<span class="code15">'+esc14(clubCode15(c))+'</span>'+(x.on?'<span class="on15" aria-hidden="true">✓</span>':'')+clubPic15(c)+
-   (Number.isFinite(d.carry)?'<span class="yd15">'+d.carry+'</span>':'')+'</button>'
+ const inBag=new Set(b.clubs)
+ const card=cl=>{
+  const on=inBag.has(cl.k),d=dist14(cl.k,stats,dm),has=Number.isFinite(d.carry)||Number.isFinite(d.total)
+  return '<div class="club16'+(on?' in16':'')+'" style="--k:'+KC15[cl.kind]+'">'+
+   '<button class="tap16" data-tap="'+esc14(cl.k)+'" aria-label="'+esc14(cl.n)+(on?' อยู่ในถุง แตะเพื่อแก้ระยะ':has?' แตะเพื่อใส่ถุง':' แตะเพื่อใส่ระยะ')+'">'+pic16(cl)+
+   '<span class="tx16"><b>'+esc14(cl.n)+'</b>'+(cl.code?'<small>'+esc14(cl.code)+'</small>':'')+
+   '<em>'+(has?'<strong>'+num14(d.carry)+'</strong> / '+num14(d.total)+' <i>หลา</i>':'แตะเพื่อใส่ระยะ')+(d.v&&!d.own?'<span class="vid15 inl15" title="จากวิดีโอ"></span>':'')+'</em></span></button>'+
+   '<button class="tick16" data-tick="'+esc14(cl.k)+'" aria-pressed="'+on+'" aria-label="'+(on?'เอา '+esc14(cl.n)+' ออกจากถุง':'ใส่ '+esc14(cl.n)+' ลงถุง')+'">'+(on?'✓':'')+'</button></div>'
  }
- const empties=Math.max(14-list.length,1)
  box.innerHTML=bagChips15(v)+
   '<div class="bagHead15"><label class="name15"><input id="bagName15" value="'+esc14(b.name)+'" maxlength="30" aria-label="ชื่อถุง"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></label>'+
-  '<span class="cnt15"><b>'+on.length+'</b>/14</span></div>'+
+  '<span class="cnt15"><b>'+inBag.size+'</b>/14</span></div>'+
   '<div class="tint15" role="group" aria-label="สีถุง">'+BAGC15.map((p,i)=>'<button data-color="'+i+'" style="background:'+p[0]+'" aria-label="สีถุงแบบ '+(i+1)+'" aria-pressed="'+(i===(b.c|0))+'"></button>').join('')+'</div>'+
-  (on.length>14?'<p class="warn14">ใช้งานเกิน 14 ไม้ตามกติกา</p>':'')+
-  '<div class="inv15">'+list.map(slot).join('')+Array.from({length:empties},()=>'<button class="slot15 empty15" data-pick="1" aria-label="เพิ่มไม้ลงถุง"><b>＋</b></button>').join('')+'</div>'+
-  '<p class="note14">แตะไม้เพื่อดูระยะ พักไม้ หรือแก้ตัวเลข · ตัวเลขล่างคือ Carry (หลา)</p>'+
-  (v.list.length>1?'<button class="delBag15" data-delbag="1">ลบถุงนี้</button>':'')+sheetHtml15(b,stats)
+  (inBag.size>14?'<p class="warn14">ใส่เกิน 14 ไม้ตามกติกา</p>':'')+
+  '<p class="note14 lead16">แตะไม้เพื่อใส่ถุง · ไม้ที่ยังไม่มีระยะจะให้กรอกก่อน · แตะ ✓ เพื่อเอาออก</p>'+
+  '<div class="clubs16">'+allClubs16().map(card).join('')+
+  '<button class="club16 new16" data-newclub="1"><b>＋</b><span>เพิ่มไม้ใหม่<small>ไม้ที่ไม่มีในรายการ</small></span></button></div>'+
+  (v.list.length>1?'<button class="delBag15" data-delbag="1">ลบถุงนี้</button>':'')+sheetHtml15(b,stats,dm)
  if(sheet15&&!box.querySelector('.sheet15'))sheet15=null
 }
-function sheetHtml15(b,stats){
- if(sheet15==='pick'){
-  const have=new Set(b.clubs.map(x=>x.k)),miss=CL.filter(c=>!have.has(clubKey14(c))),vids=miss.filter(c=>vid15(clubKey14(c),stats))
-  return '<div class="back15" data-close="1"></div><div class="sheet15'+(anim15?' anim15':'')+'" role="dialog" aria-modal="true" aria-label="เลือกไม้ลงถุง"><div class="sh15"><b>หยิบไม้ใส่ถุง</b><button class="x15" data-close="1" aria-label="ปิด">✕</button></div>'+
-   (vids.length?'<button class="go15 all15" data-addvid="1">＋ ใส่ทุกไม้ที่มีวิดีโอ ('+vids.length+')</button>':'')+
-   (miss.length?'<div class="inv15 pickGrid15">'+miss.map(c=>{const vv=vid15(clubKey14(c),stats);return '<button class="slot15" data-add="'+esc14(clubKey14(c))+'" style="--k:'+KC15[clubKind14(c)]+'" aria-label="ใส่ '+esc14(c.n)+'"><span class="code15">'+esc14(clubCode15(c))+'</span>'+clubPic15(c)+'<span class="yd15">'+(vv?vv.carry:'＋')+'</span>'+(vv?'<span class="vid15" aria-hidden="true"></span>':'')+'</button>'}).join('')+'</div>':'<p class="note14">ใส่ครบทุกไม้แล้ว</p>')+
-   '<p class="note14"><span class="vid15 inl15"></span> = มีระยะจากวิดีโอ ใส่แล้วตัวเลขมาเอง</p><button class="go15" data-close="1">เสร็จ</button></div>'
+function sheetHtml15(b,stats,dm){
+ if(!sheet15)return ''
+ const open=(lab,k,body)=>'<div class="back15" data-close="1"></div><div class="sheet15'+(anim15?' anim15':'')+'" role="dialog" aria-modal="true" aria-label="'+esc14(lab)+'"'+(k?' style="--k:'+KC15[k]+'"':'')+'><div class="sh15"><b>'+esc14(lab)+'</b><button class="x15" data-close="1" aria-label="ปิด">✕</button></div>'+body+'</div>'
+ const nums=(c,t)=>'<div class="dd15"><label><span>Carry</span><input inputmode="numeric" type="number" min="1" max="450" id="sc16" value="'+(c??'')+'" placeholder="—"><em>หลา</em></label><label><span>Total</span><input inputmode="numeric" type="number" min="1" max="450" id="st16" value="'+(t??'')+'" placeholder="—"><em>หลา</em></label></div>'
+ if(sheet15==='new'){
+  const kind=sheetKind16||'iron'
+  return open('เพิ่มไม้ใหม่',kind,'<label class="nm16"><span>ชื่อไม้</span><input id="nn16" maxlength="24" placeholder="เช่น เหล็ก 4, เวดจ์ 60°"></label>'+
+   '<div class="kinds16" role="group" aria-label="ประเภทไม้">'+KIND16.map(([k,l])=>'<button data-kind="'+k+'" aria-pressed="'+(k===kind)+'" style="--k:'+KC15[k]+'">'+pic16({kind:k,num:''})+'<span>'+l+'</span></button>').join('')+'</div>'+
+   nums(null,null)+'<p class="msg14" id="nmsg16" role="status"></p><button class="go15" data-savenew="1">＋ เพิ่มลงถุง</button>')
  }
- const x=b.clubs.find(x=>x.k===sheet15);if(!x)return ''
- const c=CL[clubIndex14(x.k)],d=dist14(x,stats)
- return '<div class="back15" data-close="1"></div><div class="sheet15'+(anim15?' anim15':'')+'" role="dialog" aria-modal="true" aria-label="'+esc14(c.n)+'" style="--k:'+KC15[clubKind14(c)]+'"><div class="sh15"><b>'+esc14(c.n)+'</b><button class="x15" data-close="1" aria-label="ปิด">✕</button></div>'+
-  '<div class="hero15">'+clubPic15(c)+'</div>'+
-  '<div class="dd15"><label><span>Carry</span><input inputmode="numeric" type="number" min="1" max="450" data-mc="'+esc14(x.k)+'" value="'+(d.carry??'')+'" placeholder="—"><em>หลา</em></label><label><span>Total</span><input inputmode="numeric" type="number" min="1" max="450" data-mt="'+esc14(x.k)+'" value="'+(d.total??'')+'" placeholder="—"><em>หลา</em></label></div>'+
-  '<p class="src15">'+(d.own?'แก้เอง'+(d.v?' · <button class="link15" data-reset="'+esc14(x.k)+'">ใช้ค่าจากวิดีโอ ('+d.v.carry+' / '+d.v.total+')</button>':''):d.v?'<span class="vid15 inl15"></span> เฉลี่ยจากวิดีโอ '+d.v.n+' ช็อต · แก้ตัวเลขเองได้':'ยังไม่มีวิดีโอของไม้นี้ · ใส่ตัวเลขเองได้')+'</p>'+
-  '<button class="tog15" data-use="'+esc14(x.k)+'" aria-pressed="'+!!x.on+'">'+(x.on?'✓ ใช้ออกรอบ':'พักไว้ · แตะเพื่อใช้')+'</button>'+
-  '<button class="rmc15" data-rm="'+esc14(x.k)+'">เอาออกจากถุง</button></div>'
+ const cl=club16(sheet15);if(!cl)return ''
+ const d=dist14(cl.k,stats,dm),on=b.clubs.includes(cl.k)
+ return open(cl.n,cl.kind,'<div class="hero15">'+pic16(cl)+'</div>'+nums(d.carry,d.total)+
+  '<p class="src15">'+(d.own?'ตัวเลขที่คุณใส่'+(d.v?' · <button class="link15" data-reset="'+esc14(cl.k)+'">ใช้ค่าจากวิดีโอ ('+d.v.carry+' / '+d.v.total+')</button>':''):d.v?'<span class="vid15 inl15"></span> เฉลี่ยจากวิดีโอ '+d.v.n+' ช็อต · แก้เองได้':'ใส่ระยะครั้งเดียว ครั้งหน้าแตะแล้วเข้าถุงเลย')+'</p>'+
+  '<button class="go15" data-savek="'+esc14(cl.k)+'">'+(on?'บันทึก':'✓ ใส่ลงถุง')+'</button>'+
+  (on?'<button class="rmc15" data-tick="'+esc14(cl.k)+'">เอาออกจากถุง</button>':'')+
+  (cl.own?'<button class="rmc15" data-delclub="'+esc14(cl.k)+'">ลบไม้นี้ออกจากรายการ</button>':''))
 }
-function focusSheet15(){anim15=false;const s=$('#bagBody14 .sheet15');if(s){const f=s.querySelector('.x15');f&&f.focus({preventScroll:true})}}
+var sheetKind16='iron'
+function readNums16(){const f=id=>{const i=$(id),n=Math.round(+(i&&i.value));return i&&i.value.trim()&&n>0&&n<450?n:null};return {c:f('#sc16'),t:f('#st16')}}
+function setDist16(k,c,t){const dm=dmap16(),vv=vid15(k,shotsByClub14()),o={mc:c!=null&&c!==vv?.carry?c:null,mt:t!=null&&t!==vv?.total?t:null};if(o.mc==null&&o.mt==null)delete dm[k];else dm[k]=o;save6('dist16',dm)}
+function openSheet16(k){sheet15=k;anim15=true;myBag14(true);anim15=false;const s=$('#bagBody14 .sheet15');if(s){const f=s.querySelector('#nn16')||s.querySelector('#sc16');f&&f.focus({preventScroll:true})}}
 $('#mybag').addEventListener('click',e=>{
  const t=e.target.closest('button,[data-close]');if(!t)return
  const d=t.dataset
@@ -2924,23 +2969,32 @@ $('#mybag').addEventListener('click',e=>{
  if(d.newbag){bagSave15(v=>newBag15(v));if(bagView14==='bag')setTimeout(()=>{const i=$('#bagName15');i&&i.select()},0);return}
  if(d.bag){bagSave15(v=>{v.cur=d.bag});return}
  if(d.color){bagSave15((v,b)=>{if(b)b.c=+d.color});return}
- if(d.delbag){const v=bags15(),b=curBag15(v);if(b&&confirm('ลบ "'+b.name+'" และไม้ในถุงนี้?'))bagSave15(v=>{v.list=v.list.filter(x=>x.id!==v.cur);v.cur=v.list[0]?.id||null});return}
+ if(d.delbag){const v=bags15(),b=curBag15(v);if(b&&confirm('ลบ "'+b.name+'"?'))bagSave15(v=>{v.list=v.list.filter(x=>x.id!==v.cur);v.cur=v.list[0]?.id||null});return}
  if(d.close){sheet15=null;myBag14(true);return}
- if(d.pick){sheet15='pick';anim15=true;myBag14(true);focusSheet15();return}
- if(d.club){sheet15=d.club;anim15=true;myBag14(true);focusSheet15();return}
- if(d.addvid){const st=shotsByClub14();bagSave15((v,b)=>CL.forEach((c,i)=>{if(st.has(i)&&!b.clubs.some(x=>x.k===clubKey14(c)))b.clubs.push({k:clubKey14(c),on:true})}));return}
- if(d.add){bagSave15((v,b)=>{if(!b.clubs.some(x=>x.k===d.add))b.clubs.push({k:d.add,on:true});b.clubs.sort((p,q)=>clubIndex14(p.k)-clubIndex14(q.k))});return}
- if(d.use){bagSave15((v,b)=>{const x=b.clubs.find(x=>x.k===d.use);if(x)x.on=!x.on});return}
- if(d.reset){bagSave15((v,b)=>{const x=b.clubs.find(x=>x.k===d.reset);if(x){x.mc=null;x.mt=null}});return}
- if(d.rm){sheet15=null;bagSave15((v,b)=>{b.clubs=b.clubs.filter(x=>x.k!==d.rm)})}
+ if(d.tap||d.tick){
+  const k=d.tap||d.tick,v=bags15(),b=curBag15(v);if(!b)return
+  if(b.clubs.includes(k)){if(d.tick){sheet15=null;bagSave15((v,b)=>{b.clubs=b.clubs.filter(x=>x!==k)})}else openSheet16(k);return}
+  const dd=dist14(k,shotsByClub14());if(Number.isFinite(dd.carry)||Number.isFinite(dd.total)){bagSave15((v,b)=>{b.clubs.push(k)})}else openSheet16(k)
+  return
+ }
+ if(d.savek){const k=d.savek,n=readNums16();setDist16(k,n.c,n.t);sheet15=null;bagSave15((v,b)=>{if(!b.clubs.includes(k))b.clubs.push(k)});return}
+ if(d.reset){const dm=dmap16();delete dm[d.reset];save6('dist16',dm);myBag14(true);return}
+ if(d.newclub){sheetKind16='iron';openSheet16('new');return}
+ if(d.kind){const nm=$('#nn16')?.value||'',n=readNums16();sheetKind16=d.kind;myBag14(true);$('#nn16').value=nm;if(n.c)$('#sc16').value=n.c;if(n.t)$('#st16').value=n.t;return}
+ if(d.savenew){
+  const nm=($('#nn16').value||'').trim().slice(0,24),n=readNums16()
+  if(!nm){$('#nmsg16').textContent='ใส่ชื่อไม้ก่อนนะ';$('#nn16').focus();return}
+  const list=custom16(),k='u'+Date.now().toString(36);list.push({k,n:nm,kind:sheetKind16});save6('custom16',list)
+  setDist16(k,n.c,n.t);sheet15=null;bagSave15((v,b)=>{b.clubs.push(k)});return
+ }
+ if(d.delclub){const k=d.delclub,cl=club16(k);if(cl&&confirm('ลบ "'+cl.n+'" ออกจากรายการ?')){save6('custom16',custom16().filter(x=>x.k!==k));const dm=dmap16();delete dm[k];save6('dist16',dm);sheet15=null;bagSave15(v=>v.list.forEach(b=>{b.clubs=b.clubs.filter(x=>x!==k)}))}}
 })
 $('#mybag').addEventListener('change',e=>{
  const t=e.target
- if(t.id==='bagName15'){const nm=t.value.trim().slice(0,30);bagSave15((v,b)=>{if(b)b.name=nm||'ถุงกอล์ฟ '+(v.list.indexOf(b)+1)});return}
- const k=t.dataset.mc||t.dataset.mt
- if(k){const n=Math.round(+t.value),ok=t.value.trim()&&n>0&&n<450;bagSave15((v,b)=>{const x=b.clubs.find(x=>x.k===k);if(!x)return;const vv=vid15(k,shotsByClub14()),f=t.dataset.mc?'mc':'mt',auto=vv?vv[f==='mc'?'carry':'total']:null;x[f]=ok&&n!==auto?n:null})}
+ if(t.id==='bagName15'){const nm=t.value.trim().slice(0,30);bagSave15((v,b)=>{if(b)b.name=nm||'ถุงกอล์ฟ '+(v.list.indexOf(b)+1)})}
 })
-$('#mybag').addEventListener('input',e=>{if(e.target.id==='to15'){const n=+e.target.value;to15=e.target.value&&n>0?n:null;const pos=e.target.selectionStart;myBag14(true);const i=$('#to15');if(i){i.focus();try{i.setSelectionRange(pos,pos)}catch{}}}})
+$('#mybag').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.target.id==='sc16'||e.target.id==='st16'||e.target.id==='nn16')){e.preventDefault();const g=$('#bagBody14 .sheet15 [data-savek],#bagBody14 .sheet15 [data-savenew]');g&&g.click()}})
+$('#mybag').addEventListener('input',e=>{if(e.target.id==='to15'){const n=+e.target.value;to15=e.target.value&&n>0?n:null;myBag14(true);const i=$('#to15');if(i)i.focus()}})
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&sheet15&&page14==='bag'){sheet15=null;myBag14(true)}})
 
 /* ---------- scorecards ---------- */
@@ -3592,4 +3646,59 @@ html .note14 b{font-weight:700;color:var(--ink)}
 }
 html .tint15 button{min-height:0;min-width:0;aspect-ratio:1;flex:none}
 html .bags15 button[aria-pressed=true],html .bags15 button[aria-pressed=true] span{color:var(--ink)}
-html .slot15 .pic15{width:88%}</style></body></html>
+html .slot15 .pic15{width:88%}
+/* v16: wide club cards, one tap into the bag */
+html .lead16{margin:0 0 12px}
+html .clubs16{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+html .club16{position:relative;min-width:0;border-radius:20px;border:2px solid var(--rule);background:var(--bg);transition:border-color .12s ease,background .12s ease,transform .12s ease}
+html .club16.in16{border-color:color-mix(in srgb,var(--k) 75%,transparent);background:linear-gradient(110deg,color-mix(in srgb,var(--k) 22%,var(--bg)),var(--bg) 75%)}
+html .tap16{display:flex;align-items:center;gap:8px;width:100%;min-height:96px;padding:8px 44px 8px 6px;border:0;border-radius:18px;background:transparent;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+html .tap16:active{transform:scale(.98)}
+html .pic16{flex:none;width:96px;height:80px;color:var(--ink);filter:drop-shadow(0 3px 4px rgba(0,0,0,.25))}
+html .club16:not(.in16) .pic16{opacity:.72}
+html .tx16{display:grid;gap:1px;min-width:0}
+html .tx16 b{font-size:16px;font-weight:650;line-height:1.25;overflow-wrap:anywhere}
+html .tx16 small{font-size:12px;color:var(--mute);font-weight:600}
+html .tx16 em{display:flex;align-items:center;gap:5px;flex-wrap:wrap;font-style:normal;font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
+html .tx16 em strong{font-size:18px;font-weight:750;color:var(--ink)}
+html .tx16 em i{font-style:normal;font-size:11px}
+html .club16:not(.in16) .tx16 b{color:var(--mute)}
+html .tick16{position:absolute;top:50%;right:10px;transform:translateY(-50%);display:grid;place-items:center;width:32px;height:32px;min-height:0;padding:0;border-radius:50%;border:2px solid var(--rule);background:transparent;color:var(--bg);font-size:17px;font-weight:800;line-height:1}
+html .tick16[aria-pressed=true]{border-color:var(--ok);background:var(--ok)}
+html .tick16:hover{border-color:var(--mute)}
+html .new16{display:flex;align-items:center;justify-content:center;gap:10px;min-height:100px;border-style:dashed;color:var(--mute);font:inherit;cursor:pointer}
+html .new16 b{font-size:30px;font-weight:300}
+html .new16 span{display:grid;text-align:left;font-size:16px;color:var(--ink);font-weight:600}
+html .new16 small{font-size:12px;color:var(--mute);font-weight:400}
+html .new16:hover{border-color:var(--mute)}
+html .hero15 .pic16{width:140px;height:116px;opacity:1;filter:drop-shadow(0 6px 8px rgba(0,0,0,.3))}
+html .hero15{width:180px;height:150px}
+html .pp15 .pic16{width:72px;height:60px;display:block;opacity:1;filter:drop-shadow(0 2px 3px rgba(0,0,0,.25))}
+html .pr15{grid-template-columns:72px 1fr auto}
+html .nm16{display:grid;gap:4px;margin:0 0 12px}
+html .nm16 span{font-size:13px;color:var(--mute)}
+html .nm16 input{min-height:48px;padding:6px 12px;border:1.5px solid var(--rule);border-radius:14px;background:transparent;color:var(--ink);font:inherit;font-size:17px}
+html .nm16 input:focus{outline:none;border-color:var(--ink)}
+html .kinds16{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:0 0 12px}
+html .kinds16 button{display:grid;justify-items:center;gap:2px;min-height:0;padding:6px 2px;border:2px solid var(--rule);border-radius:14px;background:transparent;color:var(--mute);font:inherit;font-size:12px}
+html .kinds16 button .pic16{width:100%;height:auto;opacity:1;filter:none}
+html .kinds16 button[aria-pressed=true]{border-color:var(--k);color:var(--ink);background:color-mix(in srgb,var(--k) 16%,var(--bg))}
+html .sheet15 .go15{max-width:none;margin-top:6px}
+@media (max-width:900px){html .clubs16{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:740px){
+ html .clubs16{gap:8px}
+ html .tap16{gap:4px;min-height:84px;padding:8px 8px 8px 2px}
+ html .pic16{width:70px;height:58px}
+ html .tick16{top:6px;right:6px;transform:none;width:26px;height:26px;font-size:14px}
+ html .tx16{padding-top:14px}
+ html .tx16 b{font-size:14px}
+ html .tx16 em{font-size:12px;gap:3px}
+ html .tx16 em strong{font-size:16px}
+ html .new16{min-height:84px}
+ html .pr15{grid-template-columns:60px 1fr auto}
+ html .pp15 .pic16{width:60px;height:50px}
+}
+@media (prefers-reduced-motion:reduce){html .club16,html .tap16{transition:none}}
+html .pic16{border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--k,#888) 45%,transparent),color-mix(in srgb,var(--k,#888) 12%,transparent) 70%,transparent)}
+html .club16:not(.in16) .pic16{background:radial-gradient(closest-side,color-mix(in srgb,var(--ink) 18%,transparent),transparent)}
+html .kinds16 button .pic16{background:none}</style></body></html>
