@@ -420,10 +420,10 @@ dialog{background:var(--bg);color:var(--ink);width:min(460px,94vw);padding:26px;
  <canvas id="cv" aria-label="โครงร่าง 3D หมุนดูได้"></canvas>
 </div>
 <div class="legend">
- <span><i style="background:#74b0ff"></i>ซ้าย</span>
- <span><i style="background:#f1f7ff"></i>ขวา</span>
- <span><i style="background:#54e6d8"></i>ไหล่</span>
- <span><i style="background:#ffcd5c"></i>สะโพกและไม้</span>
+ <span><i style="background:#3d7fe0"></i>ซ้าย</span>
+ <span><i style="background:#8a939d"></i>ขวา</span>
+ <span><i style="background:#14a896"></i>ไหล่</span>
+ <span><i style="background:#e5a417"></i>สะโพกและไม้</span>
  <span id="glg" hidden>ช็อตที่ซ้อนเทียบ</span>
 </div>
 
@@ -920,7 +920,7 @@ function shot(ci, chs, fix, ballMph) {
 const fc = $("#fc");
 const FR = new T.WebGLRenderer({canvas: fc, antialias: true, alpha: true});
 FR.setPixelRatio(Math.min(devicePixelRatio, 2));
-const FS = new T.Scene(); FS.fog = new T.Fog(0x2a2b2d, 160, 460);
+const FS = new T.Scene(); FS.fog = new T.Fog(0xf3f5f7, 160, 460);
 const FCAM = new T.PerspectiveCamera(38, 1, .3, 1500);
 const FCTL = new T.OrbitControls(FCAM, fc);
 FCTL.enableZoom = true; FCTL.enablePan = false; FCTL.enableDamping = true; FCTL.maxPolarAngle = Math.PI * .49;
@@ -960,9 +960,9 @@ const sides9=[[],[]]
     const l = new T.Mesh(new T.SphereGeometry(1.2, 10, 8), new T.MeshBasicMaterial({color: 0xfff8e0})); l.position.set(s * 40, 26.5, z); FS.add(l);sides9[+(s>0)].push(p,l)
   }
 }
-const ballM = new T.MeshBasicMaterial({color: 0xffffff});
+const ballM = new T.MeshBasicMaterial({color: 0x141414});
 const ball = new T.Mesh(new T.SphereGeometry(.55, 16, 12), ballM); FS.add(ball);
-const glow = label("●", 3, "rgba(255,255,255,.35)"); FS.add(glow);
+const glow = label("●", 3, "rgba(20,20,20,.25)"); FS.add(glow);
 let curTube = null, prevLine = null, rollMesh = null, landRing = null, totLabel = null, apexLabel = null;
 let cur = null, fStart = 0, fAnim = false;
 const P3 = p => new T.Vector3(side6(cur,p[0]), p[1], -p[0]);
@@ -979,15 +979,15 @@ function buildFlight(f, prev) {
   }
   clearFlight();
   const curve = new T.CatmullRomCurve3(f.pts.map(P3));
-  curTube = new T.Mesh(new T.TubeGeometry(curve, f.pts.length * 2, .28, 8, false), new T.MeshBasicMaterial({color: 0xffffff}));
+  curTube = new T.Mesh(new T.TubeGeometry(curve, f.pts.length * 2, .28, 8, false), new T.MeshBasicMaterial({color: 0x141414}));
   curTube.userData.segs = f.pts.length * 2; FS.add(curTube);
   rollMesh = new T.Mesh(new T.BoxGeometry(.5, .1, 1), new T.MeshBasicMaterial({color: 0xffffff, transparent: true, opacity: .7}));
   rollMesh.visible = false; FS.add(rollMesh);
   landRing = new T.Mesh(new T.RingGeometry(1.6, 2.3, 32), new T.MeshBasicMaterial({color: 0x3e6ae1, side: T.DoubleSide}));
   landRing.rotation.x = -Math.PI / 2; landRing.position.set(side6(f,f.carry), .08, -f.carry); landRing.visible = false; FS.add(landRing);
-  totLabel = label(Math.round(f.total) + " หลา", 5); totLabel.position.set(side6(f,f.total), 6, -f.total); totLabel.visible = false; FS.add(totLabel);
+  totLabel = label(Math.round(f.total) + " หลา", 5, "#141414"); totLabel.position.set(side6(f,f.total), 6, -f.total); totLabel.visible = false; FS.add(totLabel);
   const ap = f.pts.reduce((a, b) => b[1] > a[1] ? b : a);
-  apexLabel = label("สูง " + Math.round(f.apex) + " หลา", 3, "rgba(255,255,255,.8)"); apexLabel.position.set(side6(f,ap[0]), ap[1] + 4, -ap[0]); apexLabel.visible = false; FS.add(apexLabel);
+  apexLabel = label("สูง " + Math.round(f.apex) + " หลา", 3, "rgba(20,20,20,.75)"); apexLabel.position.set(side6(f,ap[0]), ap[1] + 4, -ap[0]); apexLabel.visible = false; FS.add(apexLabel);
 }
 function ballAt(f, t) {
   const p = f.pts; let i = 1; while (i < p.length - 1 && p[i][2] < t) i++;
@@ -1144,7 +1144,7 @@ let fOn = false; visible(fc,v=>{fOn=v;if(v&&cur&&!still){fStart=performance.now(
 const cv = $("#cv");
 const R = new T.WebGLRenderer({canvas: cv, antialias: true, preserveDrawingBuffer:true});
 R.setPixelRatio(Math.min(devicePixelRatio, 2)); R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap;
-const SC = new T.Scene(); SC.background = new T.Color(0x161616); SC.fog = new T.Fog(0x161616, 9, 26);
+const SC = new T.Scene(); SC.background = new T.Color(0xffffff); SC.fog = new T.Fog(0xffffff, 9, 26);
 const CAM = new T.PerspectiveCamera(34, 1, .05, 100);
 const CTL = new T.OrbitControls(CAM, cv);
 CTL.enableZoom = false; CTL.enablePan = false; CTL.enableDamping = true; CTL.maxPolarAngle = Math.PI * .495;
@@ -1456,19 +1456,19 @@ function buildRig(s,guide=false){
 }
 assignRig=buildRig
 }
-const grid=new T.GridHelper(3.8,19,0x3a3a3a,0x262626)
-SC.background=new T.Color(0x161616);SC.fog=null;SC.add(grid)
-const ballS=new T.Mesh(new T.SphereGeometry(.027,18,14),new T.MeshBasicMaterial({color:0xffffff}))
+const grid=new T.GridHelper(3.8,19,0xc9c9c4,0xe4e4e0)
+SC.background=new T.Color(0xffffff);SC.fog=null;SC.add(grid)
+const ballS=new T.Mesh(new T.SphereGeometry(.027,18,14),new T.MeshBasicMaterial({color:0x222222}))
 SC.add(ballS)
 const aim=new T.Line(new T.BufferGeometry(),new T.LineDashedMaterial({color:0x738aa0,dashSize:.12,gapSize:.12}))
 SC.add(aim)
 function makeMan(ghost){
  const g=new T.Group()
  function piece(color,geo=CYL,r=1){
-  const m=new T.Mesh(geo,new T.MeshPhongMaterial({shininess:24,specular:0x272e35,color:ghost?0xb1abff:color,transparent:ghost,opacity:ghost?.3:1,depthWrite:!ghost}))
+  const m=new T.Mesh(geo,new T.MeshPhongMaterial({shininess:24,specular:0x272e35,color:ghost?0x7d72f0:color,transparent:ghost,opacity:ghost?.3:1,depthWrite:!ghost}))
   m.scale.setScalar(r);g.add(m);return m
  }
- const white=0xf1f7ff,blue=0x74b0ff,teal=0x54e6d8,gold=0xffcd5c
+ const white=0x8a939d,blue=0x3d7fe0,teal=0x14a896,gold=0xe5a417
  const bones=[],joints=[]
  for(let k=0;k<2;k++){
   const color=k?white:blue
@@ -1478,7 +1478,7 @@ function makeMan(ghost){
    joints.push({i:i+k,c,m:piece(c,SPH,i===5?.047:i===7?.04:.034)})
   }
  }
- return {g,bones,joints,spine:piece(0x6287a4),neck:piece(0xb3d2eb),head:piece(0xd6eaff,SPH,.115),
+ return {g,bones,joints,spine:piece(0x5d6d7c),neck:piece(0x8a9aa9),head:piece(0xb5c3d1,SPH,.115),
  shoulders:piece(teal),hips:piece(gold),shaft:piece(gold),grip:piece(gold),chead:piece(gold,SPH,.046)}
 }
 function poseMan(m,P,clubLen){
@@ -1802,7 +1802,7 @@ function bag(){
  }).join('')||'<p>จะแสดงเฉพาะไม้ที่คุณอัปโหลด</p>'
  $('#history').innerHTML=gs.length?'<p class="note">ความเร็วหัวไม้เฉลี่ยและระยะเฉลี่ยเปรียบเทียบช็อตล่าสุด · นับเฉพาะช็อตที่ประเมินได้</p>'+table(gs.map(({c,a})=>row(c.n+' · เฉลี่ย',mass(a,x=>x.m.mph),mass(a,x=>x.carry),mass(a,x=>x.total))+row('ล่าสุด',a[0].m.mph,a[0].carry,a[0].total)).join('')):''
 }
-const atBall=V(),movePath=new T.Line(new T.BufferGeometry(),new T.LineBasicMaterial({color:0xe5faff,transparent:true,opacity:.6,depthWrite:false}))
+const atBall=V(),movePath=new T.Line(new T.BufferGeometry(),new T.LineBasicMaterial({color:0x6b7a88,transparent:true,opacity:.6,depthWrite:false}))
 SC.add(movePath)
 const alertJoint=MAN.joints.map(j=>{j.m.material=j.m.material.clone();return j})
 
@@ -2330,17 +2330,17 @@ function createLessonView(){
  pr.setPixelRatio(Math.min(2,devicePixelRatio))
  const man=makeMan(false),base=JSON.parse($('#exampleData').textContent),models=new Map()
  const key=new T.DirectionalLight(0xfff8e9,1.1);key.position.set(2,4,4)
- const dot=new T.Mesh(new T.SphereGeometry(.061,20,16),new T.MeshBasicMaterial({color:0xffcd5c,depthTest:false}))
- const ring=new T.Mesh(new T.RingGeometry(.095,.104,32),new T.MeshBasicMaterial({color:0xffcd5c,depthTest:false,side:T.DoubleSide}))
+ const dot=new T.Mesh(new T.SphereGeometry(.061,20,16),new T.MeshBasicMaterial({color:0xe5a417,depthTest:false}))
+ const ring=new T.Mesh(new T.RingGeometry(.095,.104,32),new T.MeshBasicMaterial({color:0xe5a417,depthTest:false,side:T.DoubleSide}))
  dot.renderOrder=ring.renderOrder=20
- room.add(key,man.g,dot,ring,new T.GridHelper(5,20,0x3a3a3a,0x262626),new T.HemisphereLight(0xf2fcff,0x6689aa,1.4))
+ room.add(key,man.g,dot,ring,new T.GridHelper(5,20,0xc9c9c4,0xe4e4e0),new T.HemisphereLight(0xf2fcff,0x6689aa,.75))
  const aid=(size,color,opacity=1)=>{
   const mesh=new T.Mesh(new T.BoxGeometry(...size),new T.MeshBasicMaterial({color,transparent:true,opacity,depthWrite:false}))
   room.add(mesh);return mesh
  }
- const wall=aid([.018,1.2,1.5],0x70e3d5,.18),line=aid([.016,.009,2.8],0x88e5db,.85)
- const tees=[-1,1].map(()=>aid([.025,.09,.025],0xf5e2b6)),blade=aid([.16,.045,.035],0xd8ecff)
- const ball=new T.Mesh(new T.SphereGeometry(.029,14,12),new T.MeshBasicMaterial({color:0xffffff}))
+ const wall=aid([.018,1.2,1.5],0x70e3d5,.18),line=aid([.016,.009,2.8],0x14a896,.85)
+ const tees=[-1,1].map(()=>aid([.025,.09,.025],0xc9a46a)),blade=aid([.16,.045,.035],0x8a939d)
+ const ball=new T.Mesh(new T.SphereGeometry(.029,14,12),new T.MeshBasicMaterial({color:0x222222}))
  room.add(ball)
  let s,d,ref,view,seen=false,paused=still,raf=0,last=0,t=0,picFrame=-1
  function resize(){
@@ -2359,7 +2359,7 @@ function createLessonView(){
  function draw(person,frame,guide){
   const w=can.clientWidth/(view==='solo'?1:2),h=can.clientHeight,x=guide&&view!=='solo'?w:0
   pr.setViewport(x,0,w,h);pr.setScissor(x,0,w,h)
-  room.background=new T.Color(guide?0x1b1b1b:0x161616)
+  room.background=new T.Color(guide?0xf6f6f4:0xffffff)
   const putt=d.id==='putt',sign=person.left?-1:1
   const p=poseAt(person,putt?0:frame),bare=guide&&['turn','sway','rise'].includes(d.id)
   if(bare){
@@ -2398,7 +2398,7 @@ function createLessonView(){
   const focus={'ศอกหน้า':3,'มือ':5,'เท้า':12,'สะโพก':7,'ไหล่':1}[d.focus]
   const k=person.left?(focus%2?focus+1:focus-1):focus
   dot.position.copy(focus?p[k]:tip);ring.position.copy(dot.position);ring.quaternion.copy(cam.quaternion)
-  dot.material.color.set(guide?0xffcd5c:0x8fcbff);ring.material.color.copy(dot.material.color)
+  dot.material.color.set(guide?0xe5a417:0x3d7fe0);ring.material.color.copy(dot.material.color)
   man.shaft.visible=man.grip.visible=!bare;man.chead.visible=!bare&&!putt
   pr.render(room,cam)
  }
@@ -2925,4 +2925,30 @@ html #detailsReport .compact10 .drill10{flex:none;display:inline-flex;align-item
 html #detailsReport .compact10 .drill10:hover{background:color-mix(in srgb,var(--bad) 10%,transparent)}
 html #detailsReport .compact10 .drill10:focus-visible{outline:2px solid var(--bad);outline-offset:2px}
 html #detailsReport .compact10 .row7{padding:10px 0 6px}
-@media (max-width:420px){html #detailsReport .compact10 .row7 h5{font-size:15px}html #detailsReport .compact10 .gline10{gap:5px}html #detailsReport .compact10 .drill10{padding:3px 7px}}</style></body></html>
+@media (max-width:420px){html #detailsReport .compact10 .row7 h5{font-size:15px}html #detailsReport .compact10 .gline10{gap:5px}html #detailsReport .compact10 .drill10{padding:3px 7px}}</style><style id="white12">/* v12: black surfaces become white; text and lines stay readable */
+:root{--view:#ffffff}
+html body .btn.p,html #fixes #train,html #tips #done6,html #tips #nextFree,html #tips .row6 button[aria-pressed=true],html #tips #lessonList [aria-pressed=true],html body button[aria-pressed=true],html .dark button[aria-pressed=true]{background:#fff;color:#141414;border:1.5px solid #141414}
+html body .btn.p:hover,html #fixes #train:hover{background:#f3f3f1}
+html .stage,html #app .stage{background:#fff;border:1px solid #e3e3df;color:#141414;--ink:#141414;--bg:#fff;--rule:#e3e3df;--mute:#6e6e6b;--soft:#f4f4f2}
+html #shaftNote{color:#6e6e6b!important}
+html .stage button{color:#141414;border-color:#d6d6d2;background:#fff}
+html .stage button[aria-pressed=true]{background:#fff;color:#141414;border:1.5px solid #141414}
+html .splitView,html .compareDrill{background:#fff}
+html .splitView strong,html .compareDrill strong,html #labels6,html #labels6 strong:first-child,html .splitView strong+strong,html .compareDrill strong+strong{background:#f4f4f2;color:#141414}
+html .splitView #clip,html #still{background:#f4f4f2;border-right:1px solid #e3e3df}
+html #clip,html #practice,html #lessonPic{background:#f4f4f2}
+html .learnBar{background:#fff;color:#141414;border-top:1px solid #e3e3df}
+html .learnBar button{color:#141414;border-color:#d6d6d2}
+html .sky{background:linear-gradient(#ffffff,#f1f4f6 55%,#e6ebef);border:1px solid #e3e3df}
+html #offset7{background:#ffffffe6;border-color:#d6d6d2;color:#141414}
+html #target7{border-color:#141414}
+html #target7:after{background:#141414}
+html #demoCard{background:#fff;border-color:#e3e3df;color:#141414}
+html #moments button[aria-pressed=true]{background:#fff;color:#141414;border:1.5px solid #141414}
+html .preview7 i{background:#fff;border-color:#141414}
+html #detailsReport .compact10 .ok10,html #detailsReport .compact10 .warn10{background:#fff;border:1.5px solid currentColor}
+html #detailsReport .compact10 .ok10{color:var(--ok)}
+html #detailsReport .compact10 .warn10{color:var(--warn)}
+html #tips .learnBar button,html .learnBar button,html .fixList button{background:#fff;color:#141414;border:1px solid #d6d6d2}
+html #tips .learnBar button:hover,html .learnBar button:hover{background:#f3f3f1}
+html #seek6{accent-color:#141414}</style></body></html>
