@@ -918,7 +918,18 @@ function buildRig(s,guide=false){
   impactScreen.push(guide?(k===1?2.95:2.73):clamp(seen,1.72,3.09))
   return clamp(guide?(k===1?2.95:2.73):raw*.9+seen*.1,1.78,3.0)
  })
- const contactLength=contactAngles.map(a=>.66*Math.sin(a/2))
+ const rad=Math.PI/180
+ const observedBend=(j,k)=>median(s.w.slice(j-1,j+2).map(p=>bend(p,index(k))))/rad
+ const full=guide||s.demo||observedBend(1,1)>158
+ const start=full?176:clamp(observedBend(1,1),137,174)
+ const top=guide?167:s.demo?166:clamp(observedBend(16,1),full?158:125,173)
+ const strike=clamp(contactAngles[0]/rad,full?169:150,175)
+ const trail=clamp(contactAngles[1]/rad,112,166)
+ const reachAt=a=>.66*Math.sin(clamp(a,25,178)*rad*.5)
+ const contactLength=[reachAt(strike),reachAt(trail)]
+ // Interpolate elbow flexion, not reach. A few mm of reach noise near straight
+ // would otherwise bend the arm by tens of degrees in a single frame.
+ const arms=[[0,start,153],[3,start-1,144],[7,start-2,116],[11,(start+top)/2,94],[16,top,guide?82:clamp(observedBend(16,2),73,103)],[19,top+1,82],[21,top+2,89],[23,(strike+top)/2,102],[26,strike,trail],[27,170,(trail+161)*.5],[28,166,159],[29,157,161],[30,144,156],[31,129,149],[32,113,141],[33,97,134],[34,82,129],[36,61,122],[39,52,111],[47,50,105]]
  // Only use visible image landmarks to constrain the camera projection.
  const heights=(s.xy||[]).filter(Boolean).map(p=>(p[11][1]+p[12][1])*.5-p[0][1]).filter(x=>x>.12&&x<1.1)
  const scale=heights.length?1.49/median(heights):0
@@ -947,18 +958,35 @@ function buildRig(s,guide=false){
  // Hand path and shaft use separate splines so the wrists can release through impact.
  const path=[[0,.433,.82,-.02,0,0],[4,.47,.82,.198,14,6],[8,.36,1.01,.48,39,18],[12,.15,1.37,.59,71,33],[16,.06,1.59,.51,92,43],[18,.09,1.51,.51,79,26],[21,.28,1.25,.47,53,2],[24,.46,.92,.259,19,-19],[26,.433,.82,-.02,-17,-34],[29,.453,1.025,-.52,-51,-48],[33,.194,1.41,-.637,-83,-63],[38,-.09,1.622,-.474,-112,-76],[43,-.235,1.602,-.359,-128,-83],[47,-.25,1.572,-.334,-132,-85]]
  let down=clamp((.744-.036)/s.len,.4,.96),x=Math.sqrt(1-down*down)
- const finishAxis=t=>{
-  const [dx,dy,dz]=curve([[29,.08,.22,-.97],[31,-.28,.92,-.37],[33,-.54,.79,.39],[35,-.39,.26,.89],[37,.28,-.29,.92],[40,.82,-.4,.46],[43,.89,-.41,.24],[47,.9,-.42,.14]],t<=wrap?29+(t-29)*7/(wrap-29):36+(t-wrap)*11/(47-wrap))
-  const around=curve([[29,.08,.22,-.97],[31,-.28,.92,-.37],[33,-.55,.65,.52],[35,-.17,.04,.98],[36,.32,-.23,.91],[37,.63,-.35,.68],[39,.86,-.42,.34],[43,.89,-.41,.2],[47,.9,-.42,.14]],t<=settle?29+(t-29)*10/(settle-29):39+(t-settle)*8/(47-settle))
-  const guess=unit(mix([dx,dy,dz],around,highFinish*ease(30,33,t)))
-  const ray=s.shaftTrace?.[t]
-  if(!ray||guide)return guess
-  const z=clamp(dot3(guess,deep),-.86,.86)
-  const real=add(mul(add(mul(screen,ray[0]),mul(vertical,ray[1])),Math.sqrt(1-z*z)),mul(deep,z))
-  return unit(mix(guess,real,ray[2]))
+ // Estimate a single end orientation from the supported shaft observations.
+ // Do not chase noisy individual rays during the high-speed release.
+ const samples=guide?[]:(s.shaftTrace||[]).slice(36).filter(Boolean)
+ const slope=samples.length?median(samples.map(r=>Math.atan2(-r[1],Math.abs(r[0])))):.44
+ const inclination=clamp(.44+.7*(slope-.44),.22,.71)
+ const arc=t=>{
+  const u=clamp((t-26)/21,0,1),a=350*rad*(1-(1-u)**2.58)
+  const pitch=Math.asin(down)+(1.02-Math.asin(down))*ease(26,30,t)+(inclination-1.02)*ease(31,39,t)
+  return [Math.cos(a)*Math.cos(pitch),-Math.cos(a)*Math.sin(pitch),-Math.sin(a)]
  }
- const shaft=[[0,x,-down,0],[3,.48,-.64,.62],[7,.08,-.12,1],[10,-.25,.52,.82],[13,-.25,.89,.1],[16,-.18,.29,-.94],[18,-.24,.84,-.51],[21,-.22,.8,.56],[23,-.08,.32,.96],[24,.18,-.08,.99],[25,x*.76,-down*.76,.66],[26,x,-down,0],[27,x*.76,-down*.76,-.66],[28,.22,-.2,-.96],...Array.from({length:19},(_,i)=>[i+29,...finishAxis(i+29)])]
- const controls=observed.map((row,i)=>{
+ let addressDir
+ function shaftAt(t){
+  if(t>=26)return arc(t)
+  const d=addressDir||[x,-down,0]
+  // Continuous angle and zero speed at the top. Using a unit vector keeps
+  // shaft length exact and removes reversal at the old direction keyframes.
+  const startAngle=Math.asin(d[2]),startPitch=Math.atan2(-d[1],d[0])
+  const v=(t-16)/10,up=t<16,topAngle=250*rad
+  const theta=up?startAngle+(topAngle-startAngle)*ease(0,16,t):topAngle*(1-1.28*v*v+.28*v*v*v)
+  const p=up?startPitch+(1.08-startPitch)*ease(3,13,t):1.08+(Math.asin(down)-1.08)*ease(22,26,t)
+  return [Math.cos(theta)*Math.cos(p),-Math.cos(theta)*Math.sin(p),Math.sin(theta)]
+ }
+ function grip(P,d,aim,a,b){
+  const A=add(P[1],mul(d,.034)),B=sub(P[2],mul(d,.034)),ab=sub(B,A),n=unit(ab)
+  const L=len(ab),along=(a*a-b*b+L*L)/(2*L)
+  const middle=add(A,mul(n,along)),radius=Math.sqrt(Math.max(.0001,a*a-along*along))
+  return add(middle,mul(unit(reject(sub(aim,middle),n)),radius))
+ }
+ const rawControls=observed.map((row,i)=>{
   const [hx,hy,hz,sh,hp]=curve(path,i),obs=k=>row[s.left?(k%2?k+1:k-1):k]
   const finish=ease(26,41,i),rise=ease(27,43,i),load=ease(0,14,i),shift=ease(15,32,i)
   const contact=ease(21,26,i)*ease(31,26,i)
@@ -976,13 +1004,29 @@ function buildRig(s,guide=false){
   const elbows=[3,4].flatMap(k=>add(hip,obs(k)))
   return [i,...hip,...spine,...shoulder,...belt,...center,...elbows,...handsAt,...elbowAt]
  })
- let gripAtImpact
+ // Symmetric filtering avoids latency between the video and the grip.
+ const extension=guide||s.demo?176:clamp(observedBend(45,7)+9,150,176)
+ const controls=rawControls.map((row,i)=>row.map((x,k)=>{
+  if(!k)return x
+  const w=k===23||k===22?ease(28,36,i):.74*ease(2,10,i)
+  return x+w*([1,6,15,20,15,6,1].reduce((sum,n,j)=>sum+n*rawControls[clamp(i+j-3,0,47)][k],0)/64-x)
+ }))
+ let gripAtImpact,setupGrip,setupTrail
  function solve(frame,poles,init=false){
   const i=clamp(frame,0,47),c=curve(controls,i),P=[],v=j=>c.slice(j,j+3)
-  const hip=v(0),spine=unit(v(3)),chest=add(hip,mul(spine,.515)),up=[0,1,0]
+  const hip=v(0),spine=unit(v(3)),up=[0,1,0]
   const side=unit(reject(v(6),spine)),belt=unit(v(9)),front=unit(cross(side,spine))
   const finish=ease(25,42,i),turn=ease(26,40,i)
   const line=unit(add(side,mul(spine,.135*(1-ease(0,8,i))+.018*ease(17,26,i)*(1-turn))))
+  // Establish planted lead ankle first. Raise the pelvis by what is needed
+  // for extension without stretching either segment or moving the foot.
+  const ankle=add([.18,.072,-.291],rot(-.169,0,0,.205))
+  const fromAnkle=sub(add(hip,mul(belt,.136)),ankle)
+  const endReach=.962*Math.sin(.5*extension*rad)
+  const rise=Math.sqrt(Math.max(0,endReach**2-fromAnkle[0]**2-fromAnkle[2]**2))-fromAnkle[1]
+  const lift=(.044-.035*ease(1.04,.79,s.len))*ease(12,0,i)+.029*ease(20,26,i)
+  hip[1]+=lift+(rise-lift)*ease(25,39,i)
+  const chest=add(hip,mul(spine,.515))
   P[0]=add(chest,mul(unit(add(spine,[.23,0,0])),.212))
   // Head follows play toward -Z rather than continuing to look at the ball.
   const sweep=highFinish*ease(30,settle-2,i)
@@ -997,7 +1041,7 @@ function buildRig(s,guide=false){
    P[13+k]=add(P[11+k],mul(tilt,.23))
    P[9+k]=hinge(P[7+k],P[11+k],[1,0,k?.16-.77*ease(17,36,i):-.18-.28*finish],.481)
   }
-  let h=v(12),d=unit(curve(shaft,i))
+  let h=v(12),d=shaftAt(i)
   const reach=sub(h,P[1]),extend=ease(0,5,i)*(1-ease(21,26,i))
   h=add(h,mul(unit(reach),extend*Math.max(0,.642-len(reach))))
   // Use each frame's actual hand offset from the head, instead of predicting finish height by elapsed time.
@@ -1026,34 +1070,32 @@ function buildRig(s,guide=false){
    const away=r>.001?unit(delta):[-1,0,0]
    h=add(h,mul(away,Math.max(0,.212-r)*ease(31,34,i)))
   }
-  // Wrist separation is fixed along the shaft. The common grip must lie on the
-  // intersection of two shoulder reach spheres at the observed impact angles.
-  if(init){
-   if(!frame)return P
-   const A=add(P[1],mul(d,.034)),B=sub(P[2],mul(d,.034)),ab=sub(B,A),n=unit(ab)
-   const [a,b]=contactLength,L=len(ab),along=(a*a-b*b+L*L)/(2*L)
-   const middle=add(A,mul(n,along)),radius=Math.sqrt(Math.max(.01,a*a-along*along))
-   const base=add(middle,mul(unit(reject(sub([.48,.746,0],middle),n)),radius))
-   return {base,P}
+  if(init)return P
+  const startWeight=ease(6,0,i),impactWeight=ease(20,26,i)*ease(31,26,i)
+  let aim=mix(h,setupGrip,startWeight)
+  aim=mix(aim,gripAtImpact,impactWeight)
+  // Give the hands angular travel through impact even when wrist landmarks
+  // briefly vanish. The projection onto the shoulder plane maintains reach.
+  aim=add(aim,[0,0,-(i-26)*.148*impactWeight+i*.061*startWeight])
+  const [left,right]=curve(arms,i)
+  const release=ease(31.5,37.5,i)
+  if(release<1){
+   const guided=grip(P,d,aim,reachAt(left),reachAt(right))
+   h=mix(guided,h,release)
   }
-  const inContact=Math.max(ease(4,0,i),ease(22,26,i)*ease(30,26,i))
-  h=mix(h,gripAtImpact,inContact)
-  // During release the trail arm should lengthen as the chest turns.
-  // Blend from impact reach, allowing flexion again as the hands rise.
-  if(i>26&&i<35){
-   const a=sub(P[2],mul(d,.034)),axis=sub(h,a)
-   const release=ease(26,27.75,i)*ease(35,30,i)
-   const wanted=contactLength[1]+(.648-contactLength[1])*ease(26,28,i)
-   h=add(h,mul(unit(axis),Math.max(0,wanted-len(axis))*release))
-  }
-  // Two reach spheres constrain a common grip, including short wedges.
-  for(let j=0;j<6;j++)for(let k=0;k<2;k++){
+  for(let j=0;j<5;j++)for(let k=0;k<2;k++){
    const a=sub(P[1+k],mul(d,k?.034:-.034)),q=sub(h,a)
-   // Keep flexion in the trail elbow as the forearm wraps past the head.
-   const foldRange=k?highFinish*ease(29,34,i):0
-   const cap=.659-.075*foldRange,r=len(q),soft=.0025+.022*foldRange
-   if(!j&&r>cap-soft)h=add(a,mul(unit(q),cap-soft*Math.exp(-(r-cap+soft)/soft)))
+   const foldRange=k?highFinish*ease(32,36,i):0
+   const cap=.65997-.076*foldRange,r=len(q),soft=.020*foldRange
+   if(!j&&soft&&r>cap-soft)h=add(a,mul(unit(q),cap-soft*Math.exp(-(r-cap+soft)/soft)))
    else if(r>cap)h=add(a,mul(unit(q),cap))
+  }
+  if(i<31.5&&h[1]+s.len*d[1]<.036){
+   for(let j=0;j<6;j++){
+    const y=(.036-h[1])/s.len
+    d=add(mul(unit([d[0],0,d[2]]),Math.sqrt(Math.max(0,1-y*y))),[0,y,0])
+    h=grip(P,d,aim,reachAt(left),reachAt(right))
+   }
   }
   if(h[1]+s.len*d[1]<.036){
    const y=(.036-h[1])/s.len
@@ -1103,19 +1145,29 @@ function buildRig(s,guide=false){
  // Transport the elbow bend plane along the arm. Solving in order once avoids
  // pole flips and gives identical poses during forward playback and scrubbing.
  const address=solve(0,null,true),impact=solve(26,null,true)
- gripAtImpact=impact.base
- // Solve the two contact poses together. Hold the clubhead on the tee without
- // stretching either arm, and recompute the shaft pitch for this club length.
- for(let j=0;j<12;j++){
-  gripAtImpact[1]=Math.min(gripAtImpact[1],.036+.987*s.len)
-  down=(gripAtImpact[1]-.036)/s.len
+ // Pitch of the shaft at the tee, for this particular club.
+ for(let j=0;j<16;j++){
+  const aim=[.48,.746,0]
+  gripAtImpact=grip(impact,[x,-down,0],aim,...contactLength)
+  down=clamp((gripAtImpact[1]-.036)/s.len,.3,.999)
   x=Math.sqrt(1-down*down)
-  for(const a of [shaft[0],shaft.find(a=>a[0]===26)]){a[1]=x;a[2]=-down}
-  for(const P of [address,impact.P])for(let k=0;k<2;k++){
-   const center=sub(P[k+1],mul([x,-down,0],k?.034:-.034))
-   gripAtImpact=add(center,cut(sub(gripAtImpact,center),.656))
+ }
+ const tee=add(gripAtImpact,mul([x,-down,0],s.len))
+ const toBall=sub(tee,address[1]),ballAxis=unit(toBall),long=s.len+.034
+ const cosine=clamp((len(toBall)**2+long**2-reachAt(start)**2)/(2*len(toBall)*long),-1,1)
+ const wing=unit(reject([x,-down,0],ballAxis)),across=cross(ballAxis,wing)
+ // Select the reachable address pose nearest the impact shaft direction.
+ let best=Infinity
+ for(let j=-120;j<=120;j++){
+  const a=j*rad
+  const axis=add(mul(ballAxis,cosine),mul(add(mul(wing,Math.cos(a)),mul(across,Math.sin(a))),Math.sqrt(1-cosine*cosine)))
+  const h=sub(tee,mul(axis,s.len)),arm=len(sub(add(h,mul(axis,.034)),address[2]))
+  const score=Math.abs(arm-reachAt(153))+Math.abs(a)*.004+Math.max(0,arm-.657)*20
+  if(score<best){
+   best=score;setupGrip=h;addressDir=axis;setupTrail=Math.asin(clamp(arm/.66,0,1))*2/rad
   }
  }
+ arms[0][2]=setupTrail
  const planes=[[],[]]
  for(let j=0;j<=94;j++){
   const {axes,wishes}=solve(j/2)
@@ -1515,7 +1567,7 @@ function render3(){
  setTrail(trailGeo,s,f,true)
  if(gh>=0){const g=S[gh],gf=u2f(g,f2u(s,f));poseMan(GHOST,poseAt(g,gf),g.len);setTrail(gtrailGeo,g,gf,false)}
  for(let j of alertJoint)if(j.i===3||j.i===4)j.m.material.color.set(s.m.flag&&j.i===(s.left?4:3)&&after>=0&&after<6?0xff3311:j.c)
- $('#shaftNote').textContent=s.shaftTrace?.[Math.round(f)]?'แนวไม้จากเส้นในภาพ · ความลึกจำลอง':'แนวไม้ประมาณจากท่าทาง'
+ $('#shaftNote').textContent=f>=36&&s.shaftTrace?.some(Boolean)?'แนวไม้จำลองจากหลายเฟรม · ความลึกประมาณ':'แนวไม้ประมาณจากท่าทาง'
  $('#phaseNow').textContent=f<2?'ตั้งท่า':f<14?'ขึ้นไม้':f<18?'ยอดวง':f<25.5?'ลงไม้':f<27?'กระทบลูก':f<39?'ส่งไม้':'จบวง'
  const t=Math.max(0,after/21)
  ballS.position.copy(atBall);movePath.visible=t>0&&t<.38&&!!cur
