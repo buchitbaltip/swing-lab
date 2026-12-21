@@ -1766,7 +1766,12 @@ async function withStore(mode,fn){
   }
  }
 }
-function storeShot(method,data){return withStore(method==='getAll'?'readonly':'readwrite',s=>method==='getAll'?s.getAll():s[method](data))}
+function storeShot(method,data,quiet){
+ if(method==='put'&&data){const keep=data.keep29;data={...data,t29:keep?data.t29:Date.now()};delete data.keep29;quiet=quiet||keep}
+ const done=withStore(method==='getAll'?'readonly':'readwrite',s=>method==='getAll'?s.getAll():s[method](data))
+ if(method!=='getAll'&&!quiet)done.then(()=>push29(),()=>{})
+ return done
+}
 let persistent=false,gen=0,src="",locked=false;const DAILY=0,isFull=()=>false,used=()=>0
 
 
@@ -1777,7 +1782,7 @@ let persistent=false,gen=0,src="",locked=false;const DAILY=0,isFull=()=>false,us
 
 
 
-const info=()=>$('#info').textContent=(DAILY?'Free วันนี้อีก '+Math.max(0,DAILY-used())+' / '+DAILY+' clip':'ช่วงทดลอง upload ได้ไม่จำกัด')+' · '+(persistent?'บันทึกใน browser นี้':'เก็บเฉพาะหน้านี้')
+const info=()=>$('#info').textContent=(DAILY?'Free วันนี้อีก '+Math.max(0,DAILY-used())+' / '+DAILY+' clip':'ช่วงทดลอง upload ได้ไม่จำกัด')+' · '+(owner6&&state29==='ok'?'ซิงก์กับบัญชีแล้ว':persistent?'บันทึกใน browser นี้':'เก็บเฉพาะหน้านี้')
 const modal=$('#modal'),video=$('#clip')
 function show(str){$('#panel').innerHTML=str;if(!modal.open)modal.showModal()}
 $('#close').onclick=()=>{gen++;modal.close()}
@@ -1786,16 +1791,17 @@ const cloudConfig={apiKey:'AIzaSyCZsHNRBcneEcUot3ccgqvAIRTMWEDRcjA',authDomain:'
 let member=null,auth6=null,sdk6=null,owner6='',switching6=true,loginTask=null
 const localKey6=name=>owner6?'swing6.'+owner6+'.'+name:name
 function save6(key,obj){
- try{localStorage.setItem(localKey6(key),JSON.stringify(obj))}
+ try{localStorage.setItem(localKey6(key),JSON.stringify(obj));push29()}
  catch{$('#storage6').textContent='พื้นที่จัดเก็บไม่พร้อม ข้อมูลล่าสุดอาจหายเมื่อปิดหน้า'}
 }
 function get6(key,fallback={}){try{return JSON.parse(localStorage.getItem(localKey6(key))||'null')??fallback}catch{return fallback}}
 function accountPanel(msg=''){
  const signed=!!member
- show('<h3>'+(signed?'Profile Swing Lab':'สมัครหรือเข้าสู่ระบบ')+'</h3><p id="who6"></p><p>เปิดใช้ free ทุก feature ระหว่างทดสอบ</p><p>Clip และบทเรียนเก็บแยกตามบัญชีใน browser นี้เท่านั้น ล้างข้อมูล web แล้วประวัติจะหาย</p>'+
+ show('<h3>'+(signed?'Profile Swing Lab':'สมัครหรือเข้าสู่ระบบ')+'</h3><p id="who6"></p><p>เปิดใช้ free ทุก feature ระหว่างทดสอบ</p><p>'+(signed?'ผลวิเคราะห์ ถุงกอล์ฟ และ scorecard ซิงก์กับบัญชีนี้ เปิดได้ทุกเครื่อง ไฟล์ clip ต้นฉบับและรูปบัตรคะแนนอยู่เฉพาะเครื่องที่ upload':'Mode ผู้เยี่ยมชมเก็บข้อมูลใน browser นี้เท่านั้น ล้างข้อมูล web แล้วประวัติจะหาย เข้าสู่ระบบเพื่อซิงก์ข้ามเครื่อง')+'</p>'+
  (signed?'<label>เพศ (ไม่บังคับ)<select id="profile6"><option value="">ไม่ระบุ</option><option value="w">หญิง</option><option value="m">ชาย</option></select></label><p>ใช้เลือกกลุ่มเปรียบเทียบความเร็ว คุณเปลี่ยนกลุ่มเองได้</p><button class="btn s" id="exit6">ออกจากระบบ</button>':
  '<p>ครั้งแรก Google จะสร้างบัญชี Swing Lab ให้อัตโนมัติ ประวัติที่ลองก่อนเข้าสู่ระบบยังอยู่ใน mode ผู้เยี่ยมชม</p><button class="btn p" id="sign6">เข้าสู่ระบบด้วย Google</button>')+'<p id="authMsg6" role="status"></p>')
  $('#who6').textContent=member?.email||''
+ if(signed){$('#who6').insertAdjacentHTML('afterend','<p id="sync29"></p>');text29()}
  $('#authMsg6').textContent=msg
  if(signed){
   $('#profile6').value=get6('profile').sex||''
@@ -1846,6 +1852,7 @@ async function switch6(user){
  }
  saveModels();refreshModels('');info();pick(0);page6()
  switching6=false;$('#upload').disabled=false
+ if(!owner6)state29='';else if(token===epoch6)setTimeout(()=>sync29(),0)
  if(location.hash==='#tips')$('#tips').scrollIntoView()
  if(displayed.length&&['#detailsReport','#distance'].includes(location.hash)){
   const target=$(location.hash)
@@ -1864,12 +1871,119 @@ function connect6(){
   }catch{loginTask=null;if(switching6)await switch6(null)}
  })()
 }
+
+// v29 cloud sync (Firestore): every account key in localStorage plus each shot without its video file.
+// Three-way merge against the last synced copy, so edits and deletions on either device survive.
+const APP29='https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js',FS29='https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js'
+let apiP29=null,busy29=null,again29=false,timer29=0,state29='',last29=0,reload29=0
+const local29=/^(127\.0\.0\.1|localhost)$/.test(location.hostname)
+const wait29=(p,ms=25000)=>Promise.race([p,new Promise((_,no)=>setTimeout(()=>no(Error('timeout')),ms))])
+function api29(){
+ if(local29&&window.__fake29)return Promise.resolve(window.__fake29)
+ return apiP29||=(async()=>{
+  const [app,f]=await Promise.all([import(APP29),import(FS29)])
+  const db=f.getFirestore(app.getApp('swingLab'))
+  const shots=uid=>f.collection(db,'users',uid,'shots'),one=(uid,id)=>f.doc(db,'users',uid,'shots',String(id))
+  const part=(uid,id,i)=>f.doc(db,'users',uid,'shots',String(id),'p',String(i))
+  return {
+   async getKV(uid){const d=await f.getDoc(f.doc(db,'users',uid,'kv','main'));return d.exists()?d.data().v||{}:null},
+   async putKV(uid,v){await f.setDoc(f.doc(db,'users',uid,'kv','main'),{v,t:Date.now()})},
+   async list(uid){return (await f.getDocs(shots(uid))).docs.map(d=>({id:d.id,...d.data()}))},
+   async get(uid,id){const q=await f.getDocs(f.collection(db,'users',uid,'shots',String(id),'p'));return q.docs.map(d=>[+d.id,d.data().d]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]).join('')},
+   async put(uid,id,t,str,old=0){const b=f.writeBatch(db),n=Math.ceil(str.length/600000);for(let i=0;i<n;i++)b.set(part(uid,id,i),{d:str.slice(i*600000,(i+1)*600000)});for(let i=n;i<old;i++)b.delete(part(uid,id,i));b.set(one(uid,id),{t,n,del:false});await b.commit()},
+   async del(uid,id,t,old=0){const b=f.writeBatch(db);for(let i=0;i<old;i++)b.delete(part(uid,id,i));b.set(one(uid,id),{t,n:0,del:true});await b.commit()}
+  }
+ })().catch(e=>{apiP29=null;throw e})
+}
+const metaName29='sync29'
+function meta29(){try{const m=JSON.parse(localStorage.getItem(localKey6(metaName29))||'null');if(m&&m.kv&&m.shots)return m}catch{}return {kv:{},shots:{}}}
+function keepMeta29(m){try{localStorage.setItem(localKey6(metaName29),JSON.stringify(m))}catch{}}
+function keys29(){const pre=localKey6(''),out={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith(pre)){const n=k.slice(pre.length);if(n&&n!==metaName29)out[n]=localStorage.getItem(k)}}}catch{}return out}
+const read29=v=>{if(v==null)return undefined;try{return JSON.parse(v)}catch{return v}}
+const write29=(v,a,b)=>{if(v===undefined)return undefined;const t=JSON.stringify(v);if(a!=null&&JSON.stringify(read29(a))===t)return a;if(b!=null&&JSON.stringify(read29(b))===t)return b;return t}
+function merge29(l,r,b){
+ const S=x=>JSON.stringify(x),same=(x,y)=>S(x)===S(y)
+ if(same(l,b))return r;if(same(r,b)||same(l,r))return l
+ const id=x=>x&&typeof x==='object'?(x.id??x.k??x.n):undefined
+ if(Array.isArray(l)&&Array.isArray(r)&&[...l,...r].every(x=>id(x)!==undefined)){
+  const m=a=>new Map((Array.isArray(a)?a:[]).filter(x=>id(x)!==undefined).map(x=>[S(id(x)),x])),L=m(l),R=m(r),B=m(b),out=[]
+  for(const k of new Set([...L.keys(),...R.keys()])){const x=merge29(L.get(k),R.get(k),B.get(k));if(x!==undefined)out.push(x)}
+  return out
+ }
+ const obj=x=>x&&typeof x==='object'&&!Array.isArray(x)
+ if(obj(l)&&obj(r)){const bb=obj(b)?b:{},out={};for(const k of new Set([...Object.keys(l),...Object.keys(r)])){const x=merge29(l[k],r[k],bb[k]);if(x!==undefined)out[k]=x}return out}
+ return l
+}
+function text29(){
+ const t={ok:'ซิงก์กับบัญชีแล้ว ข้อมูลเปิดดูได้ทุกเครื่องที่เข้าสู่ระบบ (ไม่รวมไฟล์ clip ต้นฉบับ)',run:'กำลังซิงก์…',setup:'ยังซิงก์ไม่ได้ ระบบคลาวด์ยังไม่พร้อม ข้อมูลยังอยู่ในเครื่องนี้',off:'ซิงก์ไม่ได้ตอนนี้ (ไม่มี internet?) จะลองใหม่เอง'}[state29]||''
+ const p=document.getElementById('sync29');if(p)p.textContent=t
+ info()
+}
+function push29(){if(!owner6)return;clearTimeout(timer29);timer29=setTimeout(()=>sync29(),3000)}
+async function sync29(){
+ if(!owner6)return
+ if(busy29){again29=true;return busy29}
+ busy29=(async()=>{
+  const uid=owner6,token=epoch6,live=()=>owner6===uid&&epoch6===token
+  let changed=false
+  state29='run';text29()
+  try{
+   const api=await wait29(api29())
+   // 1. account keys
+   const m=meta29(),L=keys29(),R=await wait29(api.getKV(uid))||{}
+   if(!live())return
+   const next={};let up=false
+   for(const k of new Set([...Object.keys(L),...Object.keys(R),...Object.keys(m.kv)])){
+    const v=merge29(read29(L[k]),read29(R[k]),read29(m.kv[k])),raw=write29(v,L[k],R[k])
+    if(raw!==undefined)next[k]=raw
+    if(raw!==L[k]){changed=true;try{raw===undefined?localStorage.removeItem(localKey6(k)):localStorage.setItem(localKey6(k),raw)}catch{}}
+    if(raw!==R[k])up=true
+   }
+   if(up)await wait29(api.putKV(uid,next))
+   if(!live())return
+   m.kv=next;keepMeta29(m)
+   // 2. shots (video file stays on the device that uploaded it)
+   if(persistent){
+    const mine=new Map((await storeShot('getAll')).filter(x=>x&&x.id!=='quota').map(x=>[String(x.id),x]))
+    const theirs=new Map((await wait29(api.list(uid))).map(x=>[String(x.id),x]))
+    if(!live())return
+    for(const id of new Set([...mine.keys(),...theirs.keys(),...Object.keys(m.shots)])){
+     const a=mine.get(id),r=theirs.get(id),b=m.shots[id],l=a?(a.t29||0):undefined,rt=r&&!r.del?r.t:undefined,parts=r?.n||0
+     const upload=async()=>{const {file,...rest}=a;await wait29(api.put(uid,id,l,JSON.stringify(rest),parts),60000);m.shots[id]=l}
+     const download=async()=>{const str=await wait29(api.get(uid,id),60000);const x=JSON.parse(str);if(!live())return;x.file=null;x.keep29=true;x.t29=rt;await storeShot('put',x);m.shots[id]=rt;changed=true}
+     if(a&&b===undefined){if(rt===undefined)await upload();else if(rt>l)await download();else if(l>rt)await upload();else m.shots[id]=l}
+     else if(a&&l===b){if(rt===undefined&&r?.del){await storeShot('delete',a.id,true);delete m.shots[id];changed=true}else if(rt!==undefined&&rt!==b)await download();else if(rt===undefined)await upload()}
+     else if(a){if(rt!==undefined&&rt!==b&&rt>l)await download();else await upload()}
+     else if(b!==undefined){if(rt===b||rt===undefined){if(rt!==undefined)await wait29(api.del(uid,id,Date.now(),parts));delete m.shots[id]}else await download()}
+     else if(rt!==undefined)await download()
+     if(!live())return
+     keepMeta29(m)
+    }
+   }
+   state29='ok';last29=Date.now()
+  }catch(e){
+   if(live())state29=/permission|not-found|failed-precondition|NOT_FOUND|not exist|has not been used/i.test(String(e?.code||'')+' '+String(e?.message||''))?'setup':'off'
+  }finally{
+   if(live()){text29();if(changed)reshow29()}
+  }
+ })()
+ try{await busy29}finally{busy29=null;if(again29){again29=false;push29()}}
+}
+// Show downloaded data. Wait until no clip is being analysed and no dialog is open.
+function reshow29(){
+ clearTimeout(reload29)
+ if(locked||modal.open||switching6){reload29=setTimeout(reshow29,2000);return}
+ const uid=owner6;if(!uid)return
+ switching6=true;switch6(member)
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&owner6&&Date.now()-last29>20000)sync29()})
+if(local29)window.__t29={switch6:u=>switch6(u),sync29,merge29,meta29,keys29,get S(){return S},storeShot}
 $('#login').onclick=()=>accountPanel()
 
 $('#guide').onclick=()=>show('<h3>วิธีถ่าย clip</h3><ul class="tips23"><li>ถ่าย Slow-mo หรือ 60 fps ขึ้นไป จับจังหวะกระทบได้แม่นขึ้น ระบบตรวจ Slow-mo และปรับเวลาให้เอง</li><li>ตั้งกล้องนิ่ง สูงระดับมือ</li><li>ถ่ายหน้าตรง หรือจากด้านหลังตามแนวตี</li><li>ให้เห็นเท้า ศีรษะ และข้อมือตลอดวง</li><li>Clip 2–60 วินาที มีวงเดียว เว้นก่อนและหลังตีราว 1 วินาที</li><li>ใช้เน็ตโหลดตัวตรวจท่าครั้งแรก ประมวลผลบนเครื่อง</li></ul>')
 
 const sample=$('#demoMovie'),demoKey='sl-first-upload',listKey='sl-custom-clubs-v1'
-function remember(k,v){try{localStorage.setItem(localKey6(k),v)}catch{}}
+function remember(k,v){try{localStorage.setItem(localKey6(k),v);push29()}catch{}}
 function recall(k){try{return localStorage.getItem(localKey6(k))}catch{return null}}
 let playedOnce=!!recall(demoKey)
 function displaySample(){
@@ -2868,7 +2982,7 @@ function edit(s){
  const seek=()=>{v.currentTime=t[k];bar.value=t[k];$('#seconds').textContent=t[k].toFixed(3)+' วิ'}
  v.onloadedmetadata=()=>{bar.max=v.duration;seek()};$('#which').onchange=e=>{k=e.target.selectedIndex;seek()};bar.oninput=()=>{t[k]=+bar.value;seek()};$('#save').onclick=()=>run(s.file,s.ci,s.left,s,t)
 }
-$('#deleteShot').onclick=()=>{const s=displayed[sc];show('<h3>ลบ clip และสถิติ shot นี้?</h3><p>ประวัติบทฝึกของ clip นี้จะถูกลบด้วย</p><button class="btn p" id="confirm">ลบ shot นี้</button>');$('#confirm').onclick=async()=>{const account=epoch6;if(persistent)await storeShot('delete',s.id);if(epoch6!==account)return;try{localStorage.removeItem(localKey6(shotKey6(s)));localStorage.removeItem(localKey6(progressName6(false)))}catch{}S=S.filter(r=>r!==s);modal.close();pick(0)}}
+$('#deleteShot').onclick=()=>{const s=displayed[sc];show('<h3>ลบ clip และสถิติ shot นี้?</h3><p>ประวัติบทฝึกของ clip นี้จะถูกลบด้วย</p><button class="btn p" id="confirm">ลบ shot นี้</button>');$('#confirm').onclick=async()=>{const account=epoch6;if(persistent)await storeShot('delete',s.id);if(epoch6!==account)return;try{localStorage.removeItem(localKey6(shotKey6(s)));localStorage.removeItem(localKey6(progressName6(false)));push29()}catch{}S=S.filter(r=>r!==s);modal.close();pick(0)}}
 $('#upload').disabled=true;connect6();setTimeout(()=>{if(epoch6===0)switch6(null)},3500)
 
 
