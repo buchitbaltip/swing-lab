@@ -451,7 +451,7 @@ dialog{background:var(--bg);color:var(--ink);width:min(460px,94vw);padding:26px;
  <div class="wrap">
 <div class="hd"><h2>จำลองระยะตี</h2><p id="selection">ยังไม่มีช็อตที่อัปโหลด</p></div>  <div class="sim">
    <div>
-    <div class="sky" id="flightbox"><canvas id="fc" aria-label="วิถีลูกกอล์ฟ 3D บนแฟร์เวย์"></canvas><i id="target7" aria-hidden="true"></i><span id="offset7"></span><div id="unavailable">รอข้อมูลจากคลิป</div></div><div id="perspective7"></div><div class="chips" id="fview" style="margin-top:10px"><button data-fv="target" aria-pressed="true">แนวเป้า</button><button data-fv="angle" aria-pressed="false">มุมเฉียง</button><button data-fv="back">หลังผู้ตี</button><button data-fv="follow">ตามลูก</button><button data-fv="side">ข้างสนาม</button><button data-fv="land">จุดตก</button></div>
+    <div class="sky" id="flightbox"><canvas id="fc" aria-label="วิถีลูกกอล์ฟ 3D บนแฟร์เวย์"></canvas><i id="target7" aria-hidden="true"></i><span id="offset7"></span><div id="unavailable">รอข้อมูลจากคลิป</div></div><div class="chips" id="fview" style="margin-top:10px"><button data-fv="target" aria-pressed="true">แนวเป้า</button><button data-fv="angle" aria-pressed="false">มุมเฉียง</button><button data-fv="back">หลังผู้ตี</button><button data-fv="follow">ตามลูก</button><button data-fv="side">ข้างสนาม</button><button data-fv="land">จุดตก</button></div>
     <div class="read">
      <div><b id="rCarry">–</b><small>ลอย (หลา)</small><span class="up" id="dCarry"></span></div>
      <div><b id="rTotal">–</b><small>รวมกลิ้ง (หลา)</small><span class="up" id="dTotal"></span></div>
@@ -926,6 +926,7 @@ const FCTL = new T.OrbitControls(FCAM, fc);
 FCTL.enableZoom = true; FCTL.enablePan = false; FCTL.enableDamping = true; FCTL.maxPolarAngle = Math.PI * .49;
 FS.add(new T.HemisphereLight(0xcfe0ff, 0x1a3a24, .85));
 const fsun = new T.DirectionalLight(0xfff3df, .55); fsun.position.set(-40, 80, 30); FS.add(fsun);
+const sides9=[[],[]]
 { // course
   const rough = new T.Mesh(new T.PlaneGeometry(700, 900), new T.MeshLambertMaterial({color: 0x173d22}));
   rough.rotation.x = -Math.PI / 2; rough.position.set(0, -.05, -300); FS.add(rough);
@@ -951,12 +952,12 @@ const fsun = new T.DirectionalLight(0xfff3df, .55); fsun.position.set(-40, 80, 3
   for (let i = 0; i < 140; i++) {
     const side = i % 2 ? 1 : -1, x = side * (44 + rnd() * 60), z = 20 - rnd() * 420, h = 10 + rnd() * 12, r = 4 + rnd() * 4;
     const c = new T.Mesh(cone, treeM[i % 3]); c.scale.set(r, h, r); c.position.set(x, h / 2 + 3, z); FS.add(c);
-    const t = new T.Mesh(trunk, trunkM); t.scale.set(1, 4, 1); t.position.set(x, 2, z); FS.add(t);
+    const t = new T.Mesh(trunk, trunkM); t.scale.set(1, 4, 1); t.position.set(x, 2, z); FS.add(t);sides9[+(x>0)].push(c,t)
   }
   // floodlight poles
   for (const z of [-20, -140, -260]) for (const s of [-1, 1]) {
     const p = new T.Mesh(new T.CylinderGeometry(.3, .4, 26, 6), trunkM); p.position.set(s * 40, 13, z); FS.add(p);
-    const l = new T.Mesh(new T.SphereGeometry(1.2, 10, 8), new T.MeshBasicMaterial({color: 0xfff8e0})); l.position.set(s * 40, 26.5, z); FS.add(l);
+    const l = new T.Mesh(new T.SphereGeometry(1.2, 10, 8), new T.MeshBasicMaterial({color: 0xfff8e0})); l.position.set(s * 40, 26.5, z); FS.add(l);sides9[+(s>0)].push(p,l)
   }
 }
 const ballM = new T.MeshBasicMaterial({color: 0xffffff});
@@ -1029,9 +1030,16 @@ let touched9=false
 FCTL.addEventListener('start',()=>{
  if(st.view==='target')touched9=true
 })
+let hiddenSide9=-1
 function viewFrame9(){
  if(st.view==='target')center7()
  FCTL.update()
+ const x=FCAM.position.x
+ const side=st.view==='target'&&Math.abs(x)>33?+(x>0):-1
+ if(side!==hiddenSide9){
+  sides9.forEach((objects,i)=>{for(const o of objects)o.visible=i!==side})
+  hiddenSide9=side
+ }
  FR.render(FS,FCAM)
  if(st.view==='target')reticle9()
 }
@@ -1068,8 +1076,8 @@ function setFView(v){
  FCAM.clearViewOffset()
  lanes7.visible=centered
  $('#flightbox').classList.toggle('center7',centered)
- $('#perspective7').hidden=!centered
- FCTL.enabled=true
+ 
+ FCTL.enabled=true;FCTL.rotateSpeed=centered?.20:1
  touched9=false
  if(centered){
   FCTL.enableDamping=false
@@ -1086,7 +1094,7 @@ function setFView(v){
 }
 function offset7(f,x,final){
  const dx=side6(f,x),gap=Math.round(Math.abs(dx))
- const label=(final?'หยุดที่ ':'ผ่าน ')+Math.round(x)+' หลา · '+(gap?dir6(dx)+' '+gap+' หลา':'กลางแนว')
+ const label='จำลอง · '+(final?'หยุดที่ ':'ผ่าน ')+Math.round(x)+' หลา · '+(gap?dir6(dx)+' '+gap+' หลา':'กลางแนว')
  const el=$('#offset7')
  if(label!==el.textContent)el.textContent=label
 }
@@ -2080,20 +2088,12 @@ function start7(s){
  const diff=Math.atan2((u-x)*vp.aspect,y-v)-Math.atan2((vp.x-x)*vp.aspect,y-vp.y)
  return Math.abs(diff)<.078?0:Math.sign(diff)
 }
-function showView7(s){
- const vp=s.vp7,box=$('#perspective7')
- if(!vp){box.textContent=s.viewReady7?(back6(s)?'ใช้แนวเป้ากลางภาพ · พบเส้นขนานไม่พอ':'ใช้แนวเป้ากลางภาพ · คลิปนี้ถ่ายจากด้านหน้าหรือด้านข้าง'):'กำลังหาแนวสนามจากคลิป';return}
- const x=vp.x*100,y=vp.y*100
- box.innerHTML='<details><summary>ปรับมุมตามคลิปจาก '+vp.rays.length+' เส้น · ดูแนวที่พบ</summary><div class="preview7"><img alt="เฟรมตั้งท่า"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">'+vp.rays.map(([u,v])=>'<line x1="'+100*u+'" y1="'+100*v+'" x2="'+x+'" y2="'+y+'" stroke="#ffdf85" vector-effect="non-scaling-stroke" stroke-width="2"/>').join('')+'</svg><i style="left:'+x+'%;top:'+y+'%"></i></div></details>'
- box.querySelector('img').src=s.frames[0]
-}
 function resolve7(s){
- showView7(s)
  if(s.viewReady7)return
  autoView7(s).then(vp=>{
   s.viewReady7=true;s.vp7=vp
   if(displayed[sc]!==s)return
-  showView7(s)
+
   if(vp){renderReport(s);hit()}
  })
 }
