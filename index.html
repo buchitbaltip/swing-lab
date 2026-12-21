@@ -1416,9 +1416,6 @@ function buildRig(s,guide=false){
    h=add(h,mul(away,Math.max(0,.212-r)*ease(31,34,i)))
   }
   if(init===true)return P
-  // Let the hands clear the crown before wrapping behind the head.
-  const over=highFinish*ease(32.36,35.70,i)*ease(39.04,35.70,i)
-  h=add(h,mul([.207,.212,-.164],over))
   const startWeight=ease(6,0,i),impactWeight=ease(20,26,i)*ease(31,26,i)
   let aim=mix(h,setupGrip,startWeight)
   aim=mix(aim,gripAtImpact,impactWeight)
@@ -1493,26 +1490,19 @@ function buildRig(s,guide=false){
    const fold=(k?1:highFinish)*ease(28,settle-6,i)
    const aim=k?[-.085,-.265,-.285]:[-.47,-.11,-.065]
    pref=mix(pref,unit(reject(sub(add(P[0],aim),mid),axis)),fold)
-   // At a wrapped finish the back elbow stays on the trail-foot side of
-   // both hands. Work in the canonical golfer frame before handedness flips.
-   if(k===1 && i>30 && highFinish>0){
-    const trail=[0,0,1]
-    const zPole=reject(trail,axis),limit=len(zPole)
-    const arm=Math.sqrt(Math.max(0,.33**2-dot3(sub(b,a),sub(b,a))*.25))
-    const clearance=Math.max(P[5][2],b[2])-mid[2]
-    const span=arm*limit
-    if(span>1e-5){
-     const zAxis=unit(zPole),sideAxis=cross(axis,zAxis)
-     const excess=Math.acos(clamp((clearance+.023)/span,-1,1))
-     const bias=clamp(dot3(sub(target,mid),sideAxis)/arm,-.85,.85)
-     const turn=Math.min(excess,.035+.035*weight*bias)
-     const folded=add(mul(zAxis,Math.cos(turn)),mul(sideAxis,-Math.sin(turn)))
-     const w=highFinish*ease(30,36,i)*ease(.08,.30,limit)
-     const around=unit(reject([1.077,1,-.855],axis))
-     pref=mix(mix(pref,folded,w),around,highFinish*ease(31.58,33,i)*ease(36.65,34,i))
-    }
+   // Lead elbow wraps toward the trail foot. Solve in the right-handed
+   // golfer frame, before the final mirror; the other elbow stays across the chest.
+   if(k===0 && highFinish>0 && i>30.5){
+    const settleArm=ease(36,45,i)
+    const offset=mix([-.48,-.18,.30],[-.32,-.17,.46],settleArm)
+    const base=add(P[0],offset)
+    // Correct the visible plane only. The hidden dimension stays on the
+    // anatomical side of the grip even when the other elbow is occluded.
+    const err=reject(sub(target,base),deep)
+    const correction=mul(cut(err,.10),weight*ease(.70,.94,Math.abs(screen[0]))*.8)
+    const pole=unit(reject(sub(add(base,correction),mid),axis))
+    pref=mix(pref,pole,highFinish*ease(30.5,38,i))
    }
-
    const hit=ease(19,24,i)*ease(32,27,i)
    const behind=unit(add(mul(deep,(k?1:-1)*flip),mul(front,-.28)))
    if(hit&&!poles){
