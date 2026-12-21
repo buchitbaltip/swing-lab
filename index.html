@@ -743,7 +743,7 @@ function smoothShaft(a,left){
  })
 }
 
-async function scan(file,ci,c,left,progress,manual){
+async function scan(file,ci,c,left,progress,manual,slowHint=0){
  const video=document.createElement('video'),url=URL.createObjectURL(file)
  video.setAttribute('playsinline','');video.preload='auto';video.style.cssText='position:fixed;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none';document.body.appendChild(video)
  video.muted=true;video.playsInline=true
@@ -751,12 +751,34 @@ async function scan(file,ci,c,left,progress,manual){
  let netErr='',net=Promise.race([loadPose(),new Promise(ok=>setTimeout(()=>{netErr='timeout';ok(null)},120000))]).catch(e=>{netErr=(e&&e.message)||String(e);return null})
  await new Promise((ok,no)=>{video.onloadeddata=ok;video.onerror=()=>no(Error('ลองใช้คลิป MP4 แบบ H.264'));video.src=url;setTimeout(()=>no(Error('เปิดคลิปไม่ได้')),11000)})
  if(!(video.duration>=2&&video.duration<=60.1))throw Error('ใช้คลิปยาว 2–60 วินาทีที่มีวงเดียว')
+ let k=slowHint>1?slowHint:1
+ {const P=HTMLMediaElement.prototype,ct=Object.getOwnPropertyDescriptor(P,'currentTime'),du=Object.getOwnPropertyDescriptor(P,'duration')
+  Object.defineProperty(video,'currentTime',{configurable:true,get(){return ct.get.call(this)/k},set(t){ct.set.call(this,t*k)}})
+  Object.defineProperty(video,'duration',{configurable:true,get(){return du.get.call(this)/k}})}
  const audio=transients(file),cv=document.createElement('canvas'),ctx=cv.getContext('2d',{willReadFrequently:true})
  cv.width=72;cv.height=96
  progress(2,'โหลดตัวตรวจท่า MediaPipe')
  const tracker=await net
  if(!tracker)throw Error(netErr==='timeout'?'โหลดตัวตรวจท่า MediaPipe ไม่ทันใน 2 นาที ลองต่อ Wi-Fi ที่เร็วขึ้นแล้วลองใหม่ ยังไม่ใช้สิทธิ์':'โหลด MediaPipe ไม่ได้ ยังไม่ใช้สิทธิ์ · สาเหตุ: '+(netErr||'ไม่ทราบ')+(typeof WebAssembly!=='object'?' · เบราว์เซอร์นี้ไม่รองรับ WebAssembly':''))
- let found=manual||await poseSwing(video,tracker,await audio,progress)
+ const heard=await audio
+ let found=null
+ if(manual)found=manual.map(t=>t/k)
+ else if(slowHint>0)found=await poseSwing(video,tracker,k===1?heard:[],progress)
+ else{
+  // Auto: a real downswing (top to impact) lasts about 0.2-0.5 s. A much longer one means slow motion.
+  found=await poseSwing(video,tracker,heard,progress)
+  const down=f=>f?f[2]-f[1]:null
+  if(!found||down(found)>.6){
+   let best=null
+   for(const n of [4,8,2]){
+    if(best&&n===2)break
+    k=n;const f=await poseSwing(video,tracker,[],(p,m)=>progress(p,'ตรวจคลิป Slow-mo'))
+    const d=down(f)
+    if(d!=null&&d>=.16&&d<=.55&&(!best||Math.abs(d-.32)<Math.abs(best.d-.32)))best={k:n,f,d}
+   }
+   if(best){k=best.k;found=best.f}else k=1
+  }
+ }
  let prev,arr=[0]
  if(!found)for(let i=0;i<video.duration*12-1;i++){
  progress(32*i/(video.duration*12),'ค้นหาจังหวะกระทบลูก')
@@ -765,7 +787,7 @@ async function scan(file,ci,c,left,progress,manual){
  if(prev){let n=0;for(let j=1;j<a.length;j+=4)n+=Math.max(0,Math.abs(a[j]-prev[j])-15);arr.push(n/6912)}
  prev=a
  }
- const [start,top,hit]=found||detectSwing(arr,12,await audio).times
+ const [start,top,hit]=found||detectSwing(arr,12,k===1?heard:[]).times
  const end=Math.min(video.duration-.03,hit+.72)
  if(top-start<.18||hit-top<.1||end-hit<.22)throw Error('ช่วงก่อนหรือหลังตีสั้นไป ลองตัดคลิปให้เหลือวงเต็มพร้อมช่วงจบ')
  const dots6=[],xy=[],rays=[],rows=[],photos=[],frames=[],times=[start,top,hit,end],step=[16,10,21],phases={address:0,top:16,impact:26,finish:47}
@@ -822,7 +844,7 @@ async function scan(file,ci,c,left,progress,manual){
  m.cal=1
  const baseline=sub(w[0][1],w[0][2])
  const shaftTrace=Math.abs(baseline[0])<.55*len(baseline)?smoothShaft(rays,left):null
- return {id:Date.now(),launch:launch6(dots6,xy,left),ci,club:c.n,left,photos,frames,w,xy,shaftTrace,times,phases,m,sh,hp,file}
+ return {id:Date.now(),launch:launch6(dots6,xy,left),ci,club:c.n,left,photos,frames,w,xy,shaftTrace,times:times.map(t=>t*k),slow:k,phases,m,sh,hp,file}
  }finally{video.removeAttribute('src');video.load();video.remove();URL.revokeObjectURL(url)}
 }
 
@@ -1844,7 +1866,7 @@ function connect6(){
 }
 $('#login').onclick=()=>accountPanel()
 
-$('#guide').onclick=()=>show('<h3>วิธีถ่ายคลิป</h3><ul class="tips23"><li>ถ่าย 60 fps ขึ้นไป ยิ่งสูงยิ่งจับจังหวะกระทบได้แม่น · ถ้าใช้ Slow-mo ความเร็วและระยะจะต่ำกว่าจริง</li><li>ตั้งกล้องนิ่ง สูงระดับมือ</li><li>ถ่ายหน้าตรง หรือจากด้านหลังตามแนวตี</li><li>ให้เห็นเท้า ศีรษะ และข้อมือตลอดวง</li><li>คลิป 2–60 วินาที มีวงเดียว เว้นก่อนและหลังตีราว 1 วินาที</li><li>ใช้เน็ตโหลดตัวตรวจท่าครั้งแรก ประมวลผลบนเครื่อง</li></ul>')
+$('#guide').onclick=()=>show('<h3>วิธีถ่ายคลิป</h3><ul class="tips23"><li>ถ่าย Slow-mo หรือ 60 fps ขึ้นไป จับจังหวะกระทบได้แม่นขึ้น ระบบตรวจ Slow-mo และปรับเวลาให้เอง</li><li>ตั้งกล้องนิ่ง สูงระดับมือ</li><li>ถ่ายหน้าตรง หรือจากด้านหลังตามแนวตี</li><li>ให้เห็นเท้า ศีรษะ และข้อมือตลอดวง</li><li>คลิป 2–60 วินาที มีวงเดียว เว้นก่อนและหลังตีราว 1 วินาที</li><li>ใช้เน็ตโหลดตัวตรวจท่าครั้งแรก ประมวลผลบนเครื่อง</li></ul>')
 
 const sample=$('#demoMovie'),demoKey='sl-first-upload',listKey='sl-custom-clubs-v1'
 function remember(k,v){try{localStorage.setItem(localKey6(k),v)}catch{}}
@@ -1907,23 +1929,23 @@ $('#upload').onclick=()=>isFull()?fullToday():$('#file').click()
 $('#file').onchange=()=>{
  const file=$('#file').files[0];$('#file').value='';if(!file)return
  if(isFull())return fullToday()
- show('<h3>รายละเอียดช็อต</h3><p id="filename"></p><label>ไม้ที่ใช้<select id="pickclub" required><option value="">เลือกไม้</option>'+opts()+'</select></label><label>มือถนัด<select id="hand"><option value="r">ขวา</option><option value="l">ซ้าย</option></select></label><p>วิเคราะห์อัตโนมัติจากวงเต็มที่ความเร็วจริง คลิปจะเก็บ'+(persistent?'ในเบราว์เซอร์นี้จนกว่าจะลบ':'ชั่วคราวถึงตอนปิดหน้า')+'</p><button class="btn p" id="go">วิเคราะห์วงสวิง</button>')
+ show('<h3>รายละเอียดช็อต</h3><p id="filename"></p><label>ไม้ที่ใช้<select id="pickclub" required><option value="">เลือกไม้</option>'+opts()+'</select></label><label>มือถนัด<select id="hand"><option value="r">ขวา</option><option value="l">ซ้าย</option></select></label><label>ความเร็วคลิป<select id="slow24"><option value="0">ตรวจให้อัตโนมัติ</option><option value="1">ความเร็วจริง</option><option value="4">Slow-mo 120 fps (ช้า 4 เท่า)</option><option value="8">Slow-mo 240 fps (ช้า 8 เท่า)</option></select></label><p>วิเคราะห์อัตโนมัติจากวงเต็ม ใช้ได้ทั้งคลิปปกติและ Slow-mo คลิปจะเก็บ'+(persistent?'ในเบราว์เซอร์นี้จนกว่าจะลบ':'ชั่วคราวถึงตอนปิดหน้า')+'</p><button class="btn p" id="go">วิเคราะห์วงสวิง</button>')
  $('#filename').textContent=file.name;$('#pickclub').value=$('#club').value
  const pickClub=$('#pickclub')
  pickClub.onchange=()=>{
   $('#newClub')?.remove()
   if(pickClub.value==='add')pickClub.parentElement.insertAdjacentHTML('afterend',modelForm())
  }
- $('#go').onclick=()=>{if(!$('#pickclub').reportValidity())return;if(pickClub.value==='add'){if(!commitModel())return}else $('#club').value=pickClub.value;run(file,+$('#club').value,$('#hand').value==='l')}
+ $('#go').onclick=()=>{if(!$('#pickclub').reportValidity())return;if(pickClub.value==='add'){if(!commitModel())return}else $('#club').value=pickClub.value;run(file,+$('#club').value,$('#hand').value==='l',null,null,+$('#slow24').value)}
 }
-async function run(file,ci,left,old=null,times=null){
+async function run(file,ci,left,old=null,times=null,slow=0){
  if(locked)return
  if(!old&&isFull())return fullToday()
  const userEpoch=epoch6;locked=true;const id=++gen
  show('<h3>'+CL[ci].n+'</h3><p id="message">กำลังเปิดคลิป</p><progress id="progress" max="100"></progress><small>ปิดหน้าต่างเพื่อยกเลิก</small>')
  let saved=false
  try{
- const s=await scan(file,ci,CL[ci],left,(p,msg)=>{if(gen!==id)throw Error('ยกเลิก');$('#message').textContent=msg;$('#progress').value=p},times)
+ const s=await scan(file,ci,CL[ci],left,(p,msg)=>{if(gen!==id)throw Error('ยกเลิก');$('#message').textContent=msg;$('#progress').value=p},times,old?.slow||slow)
  if(id!==gen)return
  if(old){s.id=old.id;s.ballMph=old.ballMph;}if(ci>=baseCount)s.base=CL[ci].base
  const save=async()=>{
@@ -2791,7 +2813,7 @@ function pick(i){
  $('#ghost').innerHTML='<option value="">ไม่ซ้อนเทียบ</option>'+S.map((r,j)=>j===i?'':'<option value="'+j+'">'+r.club+' · '+stamp(r)+'</option>').join('')
  renderReport(s);resolve7(s);registerFrames18(s)
 
- $('#selection').textContent=s.club+' · ช็อตที่เลือก '+stamp(s)+(m.src==='rough'?' · ความเชื่อมั่นต่ำ ใช้จังหวะลงไม้แทนความเร็วข้อมือช่วงกระทบ':' · ค่าประมาณ')+(m.capped?' · ปรับความเร็วให้อยู่ในช่วงที่เป็นไปได้ของไม้นี้':'')
+ $('#selection').textContent=s.club+' · ช็อตที่เลือก '+stamp(s)+(s.slow>1?' · Slow-mo ×'+s.slow:'')+(m.src==='rough'?' · ความเชื่อมั่นต่ำ ใช้จังหวะลงไม้แทนความเร็วข้อมือช่วงกระทบ':' · ค่าประมาณ')+(m.capped?' · ปรับความเร็วให้อยู่ในช่วงที่เป็นไปได้ของไม้นี้':'')
  $('#summary').innerHTML=table(row('ที่เลือก',m.mph,s.carry,s.total)+row('ล่าสุด',a[0].m.mph,a[0].carry,a[0].total)+row('เฉลี่ย',mass(a,x=>x.m.mph),mass(a,x=>x.carry),mass(a,x=>x.total)))+'<p class="note">ประเมินได้ '+a.filter(r=>Number.isFinite(r.carry)).length+' จาก '+a.length+' ช็อต · ความเร็วหัวไม้ (mph) และระยะ (หลา) เป็นค่าทดลองจากกล้องเดียว'+(m.src==='rough'?' · ช็อตนี้คลาดเคลื่อนได้มากกว่าปกติ ถ่ายในที่สว่างจะวัดจากมือได้ตรงกว่า':'')+'</p>'
  if(demoMode){
   $('#notice').textContent='ตัวอย่างจากคลิป Driver · หมุนดูท่า 3D แล้วดูสิ่งที่ควรแก้ด้านล่าง'
@@ -2896,7 +2918,7 @@ function loop(t) {
     if (playing) {
       const s = displayed[sc], dt = last ? Math.min(.1, (t - last) / 1000) : 0; last = t;
       const old=f;let a=f<16?0:f<26?1:2,nn=[0,16,26,47]
-      let clock=s.times[a]+(f-nn[a])*(s.times[a+1]-s.times[a])/(nn[a+1]-nn[a])+dt*(+$("#spd").value)
+      let clock=s.times[a]+(f-nn[a])*(s.times[a+1]-s.times[a])/(nn[a+1]-nn[a])+dt*(+$("#spd").value)*(s.slow||1)
       if(clock>=s.times[3]){f=0}else{
        a=clock<s.times[1]?0:clock<s.times[2]?1:2
        f=nn[a]+(clock-s.times[a])*(nn[a+1]-nn[a])/(s.times[a+1]-s.times[a])
