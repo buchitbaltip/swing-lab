@@ -3833,6 +3833,7 @@ requestAnimationFrame(loop);
 /* ===================== v14: tabs, my bag, scorecards, notices ===================== */
 // Dev: write release notes here, newest first. A dot shows on the bell until the user opens it.
 const NOTICES14=[
+ {d:'2026-12-22',t:'ออกรอบ ซูมไปจุดตก',b:'ยืนนิ่ง 10 วินาที แผนที่จะซูมไปจุดตกของลูก บอกระยะถึงน้ำ และลากจุดเล็งซ้ายขวาตามเส้นโค้งได้'},
  {d:'2026-12-22',t:'Checklist และออกรอบ',b:'แตะเช็คของก่อนออกจากบ้าน เพิ่มของเองพร้อมรูปได้ และแท็บออกรอบแนะนำไม้ทีละ shot บนแผนที่ มี Nikanti Golf Club เป็นสนามแรก'},
  {d:'2026-12-22',t:'Golf bag แบบใหม่ มีได้หลายถุง',b:'ไม้ทุกแบบมีรูปให้แตะ แตะครั้งเดียวเข้าถุง ไม้ที่ยังไม่มีระยะจะให้กรอกก่อน แตะ ✓ เพื่อเอาออก เพิ่มไม้เองได้ และเลือกถุงก่อนเข้า mode ออกรอบ'},
  {d:'2026-12-21',t:'ถุงกอล์ฟของฉัน',b:'ใส่ไม้ที่พกจริง ติ๊กใช้งาน แล้วเปิด mode ออกรอบเพื่อดูระยะ Carry / Total ทุกไม้ในหน้าเดียว'},
@@ -4371,6 +4372,10 @@ function planner39(C,n,bag){
  function next(x,y,tee,r){
   const D=Math.hypot(gx-x,gy-y),k=G.at(x,y);if(k===GREEN39)return null
   const lie=tee?clean:lieAt(x,y),ok=q=>q&&(q.cl.part||G.good(x+Math.cos(q.an)*q.cl.total*lie.k,y+Math.sin(q.an)*q.cl.total*lie.k));let b=null;const reg=Math.max(1,r);for(let i=reg;i<8&&!b;i++){b=inReg(x,y,tee,lie,i);if(b&&(i>reg||r<1)){const z=best(x,y,tee,lie,fine,true);if(z&&z.e<b.e-.15)b=z}}if(!b)b=best(x,y,tee,lie,fine,true);if(b&&!ok(b)&&!b.cl.soft&&G.at(x+Math.cos(b.an)*b.cl.total*lie.k,y+Math.sin(b.an)*b.cl.total*lie.k)!==GREEN39){const w=best(x,y,tee,lie,Array.from({length:91},(_,i)=>i-45),true);if(ok(w))b=w}if(!b)return null
+  return tell(x,y,tee,b)
+ }
+ function tell(x,y,tee,b){
+  const D=Math.hypot(gx-x,gy-y),k=G.at(x,y),lie=tee?clean:lieAt(x,y)
   const dx=Math.cos(b.an),dy=Math.sin(b.an),tot=b.cl.total*lie.k,car=b.cl.carry*lie.k,to=[x+dx*tot,y+dy*tot]
   shot(x,y,b.cl,dx,dy,lie,true);const risk={...wet}
   // Water or sand on the line of play, within reach.
@@ -4381,7 +4386,15 @@ function planner39(C,n,bag){
   const longer=options(x,y,tee,lie).filter(q=>!q.part&&q.total>b.cl.total+8).pop();let why=null
   if(longer&&!b.cl.soft){let m=null;for(const o of fine){const q=at39(p,c,Math.min(L,near39(p,c,x,y).s+longer.total*lie.k)),an=(longer.total*lie.k>D-12?Math.atan2(gy-y,gx-x):Math.atan2(q[1]-y,q[0]-x))+o*Math.PI/180,e=shot(x,y,longer,Math.cos(an),Math.sin(an),lie);if(!m||e<m.e)m={e,an}}shot(x,y,longer,Math.cos(m.an),Math.sin(m.an),lie,true);why={n:longer.n,w:wet.w-risk.w,b:wet.b-risk.b}}
   const e=near39(p,c,...to)
-  return {x,y,to,club:b.cl,carry:car,total:tot,left:Math.hypot(gx-to[0],gy-to[1]),on:G.at(...to)===GREEN39,ground:G.at(...to),good:G.good(...to),side:e.side,D,risk,seen,why,lie:k}
+  return {x,y,an:b.an,tee,to,club:b.cl,carry:car,total:tot,left:Math.hypot(gx-to[0],gy-to[1]),on:G.at(...to)===GREEN39,ground:G.at(...to),good:G.good(...to),side:e.side,D,risk,seen,why,lie:k}
+ }
+ // The same club turned to another direction, and the distance from its landing point to water on each side.
+ const turn=(q,an)=>tell(q.x,q.y,q.tee,{cl:q.club,an})
+ function water(q){
+  const near={}
+  for(let a=0;a<360;a+=5){const c=Math.cos(q.an+a*Math.PI/180),s=Math.sin(q.an+a*Math.PI/180),k=a<=30||a>=330?'f':a<150?'l':a<=210?'b':'r'
+   for(let r=0;r<=60;r+=1.5)if(G.at(q.to[0]+c*r,q.to[1]+s*r)===WATER39){if(!near[k]||r<near[k].r)near[k]={r,x:q.to[0]+c*r,y:q.to[1]+s*r};break}}
+  return near
  }
  // played = shots already hit. Unknown when the map is tapped, so it is taken from the ground covered.
  function plan(x,y,tee,played){
@@ -4389,18 +4402,19 @@ function planner39(C,n,bag){
   const a=[];let q=[x,y];for(let i=0;i<7;i++){const s=next(q[0],q[1],tee&&!i,reg-n-i);if(!s)break;a.push(s);q=s.to;if(s.on)break;if(G.at(...q)===WATER39)break}
   a.on=n+a.length;a.reg=reg;a.late=a.length>Math.max(1,reg-n);return a
  }
- return {h,G,p,c,L,plan,at:G.at,green:G.green}
+ return {h,G,p,c,L,plan,turn,water,at:G.at,green:G.green}
 }
 /* ===================== v39: one hole as pixel art, drawn here from map shapes ===================== */
 const hash39=(a,b)=>{let h=Math.imul(a|0,374761393)+Math.imul(b|0,668265263);h=Math.imul(h^h>>>13,1274126177);return ((h^h>>>16)>>>0)/4294967296}
 const rgb39=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)]
 const PAL39=Object.fromEntries(Object.entries({bg:'#17332f',bg2:'#1b3a35',edge:'#0f2420',soil:'#7a5230',soil2:'#5c3b22',r1:'#4f9a3f',r2:'#478e39',r3:'#5daa49',f1:'#83cf56',f2:'#74c24a',fe:'#3f8433',g1:'#c4f07c',g2:'#b1e36a',ge:'#5aa63c',t1:'#9be06a',s1:'#f3dc9a',s2:'#e6c97d',se:'#b98f4c',w1:'#3b9be0',w2:'#56b3ee',w3:'#a9e0ff',we:'#23609c',c1:'#c9bfa6',c2:'#a89d84',sh:'#35702c',a1:'#2f7a38',a2:'#3f9546',a3:'#63b957',ao:'#1a4524',b1:'#24663f',b2:'#2f7f4b',b3:'#4a9d5f',y1:'#b98a1e',y2:'#dcae32',y3:'#f3d264',tk:'#6d4526',wh:'#ffffff',bk:'#10241a',rd:'#ee4a36',rd2:'#b92f20',ye:'#ffd23f',bl:'#1b6fe0'}).map(([k,v])=>[k,rgb39(v)]))
 // Turn the hole so the green is up, then choose what part to show and how many yards one pixel covers.
+// zoom = the planned shot: then its landing area fills the picture, with the shot going straight up.
 function view39(P,ball,W,H,zoom){
- const h=P.h,o=h.p[0],[gx,gy]=P.green,D=Math.hypot(gx-o[0],gy-o[1])||1,fx=(gx-o[0])/D,fy=(gy-o[1])/D,rot=(x,y)=>[(x-o[0])*fy-(y-o[1])*fx,-((x-o[0])*fx+(y-o[1])*fy)]
+ const h=P.h,o=h.p[0],[gx,gy]=zoom?[o[0]+Math.cos(zoom.an),o[1]+Math.sin(zoom.an)]:P.green,D=Math.hypot(gx-o[0],gy-o[1])||1,fx=(gx-o[0])/D,fy=(gy-o[1])/D,rot=(x,y)=>[(x-o[0])*fy-(y-o[1])*fx,-((x-o[0])*fx+(y-o[1])*fy)]
  const own=owner39(COURSE39),me=COURSE39.holes.indexOf(h),q=[]
  const put=(x,y,m)=>{const [a,b]=rot(x,y);q.push([a-m,b-m],[a+m,b+m])}
- if(zoom){put(...ball,16);for(let i=1;i<P.G.shape.length;i+=2)put(P.G.shape[i],P.G.shape[i+1],26)}
+ if(zoom){const [x,y]=zoom.to,b=(f,s)=>put(x+fx*f+fy*s,y+fy*f-fx*s,0),back=Math.min(75,zoom.total+9);b(42,-46);b(42,46);b(-back,-46);b(-back,46);if(zoom.left<40)for(let i=1;i<P.G.shape.length;i+=2)put(P.G.shape[i],P.G.shape[i+1],6)}
  else{COURSE39.f.forEach((f,i)=>{if(own[i]===me)for(let k=1;k<f.length;k+=2)put(f[k],f[k+1],f[0]==='t'?33:51)});h.p.forEach(p=>put(...p,33));put(...ball,12)}
  const x0=Math.min(...q.map(p=>p[0])),x1=Math.max(...q.map(p=>p[0])),y0=Math.min(...q.map(p=>p[1])),y1=Math.max(...q.map(p=>p[1]))
  const s=Math.max((x1-x0)/(W-6),(y1-y0)/(H-12),.55),ax=(x0+x1)/2-s*W/2,ay=(y0+y1)/2-s*(H-4)/2
@@ -4467,19 +4481,26 @@ function scene39(P,V){
 }
 const keep39=new Map()
 function base39(P,ball,W,H,zoom){
- const V=view39(P,ball,W,H,zoom),key=[P.h.n,W,H,zoom?V.from(0,0).map(Math.round)+'/'+V.s.toFixed(2):'all'].join();if(!keep39.has(key)){if(keep39.size>24)keep39.clear();keep39.set(key,scene39(P,V))}
+ const V=view39(P,ball,W,H,zoom),key=[P.h.n,W,H,zoom?V.from(0,0).map(Math.round)+'/'+V.from(W,H).map(Math.round):'all'].join();if(!keep39.has(key)){if(keep39.size>24)keep39.clear();keep39.set(key,scene39(P,V))}
  return {V,...keep39.get(key)}
 }
-function paint39(cv,P,s,ball){
- const W=cv.width,H=cv.height,D=Math.hypot(P.green[0]-ball[0],P.green[1]-ball[1]),{V,img,land}=base39(P,ball,W,H,D<130&&D<P.L*.55),g=cv.getContext('2d'),L=PAL39,box=(x,y,w,h,c)=>{g.fillStyle='rgb('+L[c]+')';g.fillRect(Math.round(x),Math.round(y),w,h)}
+// zoom = the shot as planned, so the picture stays put while the aim is moved. s[0] is the shot as aimed.
+function paint39(cv,P,s,ball,zoom,base){
+ const W=cv.width,H=cv.height,{V,img,land}=base39(P,ball,W,H,zoom),g=cv.getContext('2d'),L=PAL39,box=(x,y,w,h,c)=>{g.fillStyle='rgb('+L[c]+')';g.fillRect(Math.round(x),Math.round(y),w,h)}
  g.putImageData(img,0,0)
  const pts=[ball,...s.map(q=>q.to)].map(q=>V.to(...q)),run=[]
+ // How far the club goes, as an arc to move the aim along.
+ if(s[0]&&base){const R=s[0].total,n=Math.max(8,Math.round(R*(zoom?1.05:.75)/V.s/6)),dots=[];for(let k=-n;k<=n;k++){const a=base.an+k/n*(zoom?.52:.38),p=V.to(ball[0]+R*Math.cos(a),ball[1]+R*Math.sin(a)),i=Math.floor(p[1])*W+Math.floor(p[0]);if(p[0]<2||p[1]<2||p[0]>W-3||p[1]>H-3||!zoom&&!land[i])continue;dots.push(p)}
+  dots.forEach(p=>box(p[0]-2,p[1]-2,5,4,'bk'));dots.forEach(p=>box(p[0]-1,p[1]-1,3,2,'ye'))}
+ // Water next to the landing point, with a dashed line to its edge.
+ const wet=[];if(zoom&&s[0]){const N=P.water(s[0]);for(const k of ['l','r','f'])if(N[k]&&N[k].r>1){const a=V.to(...s[0].to),b=V.to(N[k].x,N[k].y);if(b[0]<4||b[1]<4||b[0]>W-4||b[1]>H-4)continue;const n=Math.max(2,Math.round(Math.hypot(b[0]-a[0],b[1]-a[1])/4));for(let i=2;i<=n;i++)box(a[0]+(b[0]-a[0])*i/n-1,a[1]+(b[1]-a[1])*i/n-1,2,2,'bk');wet.push({k,r:N[k].r,p:b})}}
  for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i],mx=(a[0]+b[0])/2+(b[1]-a[1])*.06,my=(a[1]+b[1])/2-(b[0]-a[0])*.06,n=Math.max(2,Math.round(Math.hypot(b[0]-a[0],b[1]-a[1])/5));for(let k=1;k<n;k++){const t=k/n;run.push([(1-t)*(1-t)*a[0]+2*t*(1-t)*mx+t*t*b[0],(1-t)*(1-t)*a[1]+2*t*(1-t)*my+t*t*b[1]])}}
  run.forEach(p=>box(p[0]-2,p[1]-2,4,4,'bk'));run.forEach(p=>box(p[0]-1,p[1]-1,2,2,'wh'))
  const [fx,fy]=V.to(...P.green).map(Math.round);box(fx-2,fy,5,2,'sh');box(fx,fy-13,1,14,'wh');box(fx+1,fy-13,7,5,'rd');box(fx+1,fy-9,5,1,'rd2');box(fx+6,fy-12,2,3,'rd')
  pts.slice(1).forEach((p,i)=>{const [x,y]=p.map(Math.round);if(s[i].on)return;box(x-3,y-3,7,7,'bk');box(x-2,y-2,5,5,i?'wh':'ye')})
  const [x,y]=pts[0].map(Math.round);box(x-3,y-4,7,9,'bl');box(x-4,y-3,9,7,'bl');box(x-2,y-3,5,7,'wh');box(x-3,y-2,7,5,'wh')
- return {V,pts,land}
+ if(s[0]&&base){const [a,b]=pts[1].map(Math.round);for(const d of [-1,1])for(let k=0;k<4;k++){box(a+d*(12-k)-1,b-k-1,3,2*k+3,'bk')}for(const d of [-1,1])for(let k=0;k<4;k++)box(a+d*(12-k),b-k,1,2*k+1,'wh')}
+ return {V,pts,land,wet}
 }
 /* ===================== v39: follow the round from GPS, no buttons ===================== */
 // Still for 3 s: a stop, plan from here. Still for 30 s or more, then on towards the green: that was a shot.
@@ -4562,7 +4583,17 @@ const HELP39=[
 ]
 // Used until the bag has distances.
 const BAG39=[['Driver','driver',188,205],['3 Wood','wood',167,180],['5 Hybrid','hybrid',150,160],['7 Iron','iron',132,140],['8 Iron','iron',121,128],['9 Iron','iron',109,115],['Pitching Wedge','wedge',98,102],['Sand Wedge','wedge',73,75]].map(a=>({n:a[0],kind:a[1],carry:a[2],total:a[3]}))
-var hole39=0,tee39=null,ball39=null,help39=null,gps39=null,auto39=null,say39=''
+var hole39=0,tee39=null,ball39=null,help39=null,gps39=null,auto39=null,say39='',zoom40=null,aim40=null,seen40=null
+const ZOOM40=10-STOP39 // ten seconds standing still, counting the three it takes to notice, before the map moves in on the landing area
+// The whole hole first. The map button wins until the player moves on.
+const zoomed40=A=>zoom40??!!(A&&A.mode!=='move'&&A.mode!=='green'&&A.stay>=ZOOM40)
+const fresh40=()=>{zoom40=null;aim40=null}
+// The plan with its first shot turned to where the player dragged it.
+function aimed40(P,plan,A){
+ const q=plan[0];if(!q||!aim40||aim40.n!==q.club.n||Math.abs(aim40.an-q.an)<.02)return plan
+ const t=P.turn(q,aim40.an),n=A?A.shot:q.tee?1:undefined,s=t.on||t.ground===WATER39?[]:P.plan(t.to[0],t.to[1],false,n),out=[{...t,moved:true},...s]
+ out.on=(n||1)-1+out.length;out.reg=plan.reg;out.late=plan.late;return out
+}
 const teeList39=tees39(COURSE39),cache39=new Map()
 function clubs39(){
  try{
@@ -4576,19 +4607,25 @@ function brain39(){const c=clubs39(),k=hole39+JSON.stringify(c.a);if(!cache39.ha
 const short39=n=>n.replace('Pitching Wedge','PW').replace('Sand Wedge','SW').replace(/^Wedge /,'')
 const r5=v=>Math.round(v/5)*5
 // Canvas pixels are whole device pixels, so the art stays sharp.
-function draw39(P,s,st){
+function draw39(P,s,st,zoom,base){
  const cv=$('#map39'),el=cv.parentElement,W=el.clientWidth,H=el.clientHeight,dp=window.devicePixelRatio||1,u=Math.max(1,Math.round(1.65*dp))/dp
  cv.width=Math.floor(W/u);cv.height=Math.floor(H/u);cv.style.width=cv.width*u+'px';cv.style.height=cv.height*u+'px'
- const {V,pts,land}=paint39(cv,P,s,st);cv.view39={V,u}
+ const {V,pts,land,wet}=paint39(cv,P,s,st,zoom&&base,base);cv.view39={V,u}
  let last=null
+ const inside=p=>p[0]>4&&p[1]>4&&p[0]<cv.width-4&&p[1]<cv.height-4
  $('#tags39').innerHTML=pts.slice(1).map((p,i)=>{
-  const z=s[i],x=p[0]*u,y=p[1]*u;if(z.on||z.club.part&&i||last&&Math.hypot(x-last[0],y-last[1])<26)return ''
+  const z=s[i],x=p[0]*u,y=p[1]*u;if(z.on&&!(zoom&&!i)||z.club.part&&i||!inside(p)||last&&Math.hypot(x-last[0],y-last[1])<26)return ''
+  if(zoom&&!i){last=[x,y];return '<span class="tag39 now39 up40" style="top:'+(y+30).toFixed(1)+'px;left:'+clamp(x,70,W-70).toFixed(1)+'px">'+esc14(short39(z.club.n))+' <b>'+r5(z.total)+'</b></span>'}
   last=[x,y];const left=x>W*.56
   return '<span class="tag39'+(i?'':' now39')+'" style="top:'+y.toFixed(1)+'px;'+(left?'right:'+(W-x+12).toFixed(1):'left:'+(x+12).toFixed(1))+'px">'+esc14(short39(z.club.n))+' <b>'+r5(z.total)+'</b></span>'
- }).join('')
+ }).join('')+wet.map(w=>{const x=w.p[0]*u,y=w.p[1]*u;return '<span class="tag39 wet40" style="top:'+clamp(w.k==='f'?y-16:y,16,H-16).toFixed(1)+'px;'+(w.k==='l'?'right:'+clamp(W-x+6,4,W-90).toFixed(1):w.k==='r'?'left:'+clamp(x+6,4,W-90).toFixed(1):'left:'+clamp(x-40,4,W-90).toFixed(1))+'px">น้ำ <b>'+Math.round(w.r)+'</b> หลา</span>'}).join('')
+ // Move a water label up or down until it is clear of the others.
+ {const rs=[...$('#tags39').children].map(t=>t.getBoundingClientRect()),n=rs.length-wet.length,B=el.getBoundingClientRect();for(let i=n;i<rs.length;i++){const t=$('#tags39').children[i],r=rs[i],hit=d=>r.top+d<B.top+2||r.bottom+d>B.bottom-2||rs.slice(0,i).some(q=>q.left<r.right+3&&q.right>r.left-3&&q.top<r.bottom+d+3&&q.bottom>r.top+d-3);const d=[0,-28,28,-56,56,-84,84].find(d=>!hit(d))??0;if(d)t.style.top=parseFloat(t.style.top)+d+'px';rs[i]=t.getBoundingClientRect()}}
+ const hd=$('#aimh40');if(hd){hd.style.left=pts[1][0]*u+'px';hd.style.top=pts[1][1]*u+'px';hd.hidden=!inside(pts[1])}
+ if(!base)return
  // Put the two boxes in the corners that cover the least of the hole and no label.
  const B=el.getBoundingClientRect(),busy=[...$('#tags39').children].map(t=>t.getBoundingClientRect()),used=[]
- for(const b of [el.querySelector('.left39'),el.querySelector('.back39'),el.querySelector('.next39')]){
+ for(const b of [el.querySelector('.left39'),el.querySelector('.zoom40'),el.querySelector('.back39'),el.querySelector('.next39')]){
   if(!b)continue
   const w=b.offsetWidth,h=b.offsetHeight;let best=null
   for(const [cx,cy] of [[0,0],[1,0],[0,1],[1,1]]){
@@ -4601,10 +4638,11 @@ function draw39(P,s,st){
   b.style.left=best.x+'px';b.style.top=best.y+'px';used.push(best.k)
  }
 }
-function wetSide39(P,q){const dx=(q.to[0]-q.x)/q.total,dy=(q.to[1]-q.y)/q.total;let l=0,r=0;for(let a=q.carry*.85;a<=q.total*1.12;a+=5)for(let o=6;o<=45;o+=5){if(P.at(q.x+dx*a-dy*o,q.y+dy*a+dx*o)===WATER39)l+=1/o;if(P.at(q.x+dx*a+dy*o,q.y+dy*a-dx*o)===WATER39)r+=1/o}return l+r?(l>r?'ซ้าย':'ขวา'):''}
 // Where to aim, told by what the player can see: the green, or a side of the fairway.
 function aim39(P,q){
  if(q.on)return 'เล็งกลาง green'
+ if(q.ground===WATER39)return 'จุดที่เล็งไว้ลงน้ำ'
+ if(!q.good&&q.moved)return 'จุดที่เล็งไว้อยู่นอก fairway'
  if(!q.good)return P.h.par===3?'ตีตรงไปทาง green ไม้ที่มียังไปไม่ถึง':'ตีตรงไปทาง fairway ไม้ที่มียังไปไม่ถึง'
  const dx=(q.to[0]-q.x)/q.total,dy=(q.to[1]-q.y)/q.total,k=o=>P.at(q.to[0]+dy*o,q.to[1]-dx*o)
  if(q.left<45){const o=(P.green[0]-q.to[0])*dy-(P.green[1]-q.to[1])*dx;return Math.abs(o)<9?'เล็งตรง green':'เล็ง'+(o>0?'ซ้าย':'ขวา')+'ของ green ราว '+r5(Math.abs(o))+' หลา'}
@@ -4614,8 +4652,8 @@ function aim39(P,q){
 function words39(P,q,next){
  const t=[],W=q.seen.filter(z=>z.k===WATER39),w=W[0],S=q.seen.find(z=>z.k===SAND39&&z.a>q.carry*.8)
  const aim=aim39(P,q)
- if(w&&w.a<q.total)t.push(['w','ต้องข้ามน้ำช่วง '+r5(w.a)+'–'+r5(w.b||w.a)+' หลา']);else if(w)t.push(['w','น้ำเริ่มที่ '+r5(w.a)+' หลา อย่าตีเลย'])
- else if(q.risk.w>.03){const z=wetSide39(P,q);if(z)t.push(['w','ระวังน้ำด้าน'+z])}
+ if(w&&w.a<q.total)t.push(['w',r5(w.b||w.a)>r5(w.a)?'ต้องข้ามน้ำช่วง '+r5(w.a)+'–'+r5(w.b)+' หลา':'ต้องข้ามน้ำที่ราว '+r5(w.a)+' หลา']);else if(w)t.push(['w','น้ำเริ่มที่ '+r5(w.a)+' หลา อย่าตีเลย'])
+ {const N=q.ground===WATER39?{}:P.water(q);for(const [k,n] of [['l','ซ้าย'],['r','ขวา']])if(N[k]&&N[k].r<=60)t.push(['w','น้ำด้าน'+n+' ห่างจุดตกราว '+Math.round(N[k].r)+' หลา'])}
  if(S)t.push(['s','ทรายอยู่ที่ '+r5(S.a)+' หลา'])
  let why=''
  if(q.club.part)why='swing ไม่เต็ม แค่ให้ถึงกลาง green'
@@ -4627,18 +4665,21 @@ function words39(P,q,next){
 }
 function play39(){
  const box=$('#playBody39');if(!box||page14!=='play')return
- const {P,own}=brain39(),h=P.h,T=teeList39[hole39],ti=tee39??mid39t(T,h.w),st=ball39||[T[ti].x,T[ti].y],A=auto39&&auto39.S.hole>=0?auto39.S:null,going=A&&A.mode==='move'&&!auto39.tap,s=going?[]:P.plan(st[0],st[1],!ball39,A?A.shot-1:undefined),q=s[0],D=Math.hypot(P.green[0]-st[0],P.green[1]-st[1]),lie=P.at(...st)
+ const {P,own}=brain39(),h=P.h,T=teeList39[hole39],ti=tee39??mid39t(T,h.w),st=ball39||[T[ti].x,T[ti].y],A=auto39&&auto39.S.hole>=0?auto39.S:null,going=A&&A.mode==='move'&&!auto39.tap,s0=going?[]:P.plan(st[0],st[1],!ball39,A?A.shot-1:undefined),s=aimed40(P,s0,A),q=s[0],zoom=!!q&&zoomed40(A),D=Math.hypot(P.green[0]-st[0],P.green[1]-st[1]),lie=P.at(...st)
  const H=Math.round(clamp(innerHeight-385,300,620)),k=q&&words39(P,q,s[1]),live=!!gps39
  const main=going?'<p class="club39">กำลังไปที่ลูก</p><p class="aim39">พอหยุดนิ่ง 3 วินาที แผนจะขึ้นเอง</p>':lie===WATER39?'<p class="club39">ลูกอยู่ในน้ำ</p><p class="aim39">ดูวิธี drop ข้างล่าง แล้วแตะจุดที่ drop บนแผนที่</p>':!q?'<p class="club39">Putter</p><p class="aim39">อยู่บน green แล้ว</p>':
   '<div class="nx39"><p class="club39">'+esc14(q.club.n)+'</p><p class="yd39"><b>'+r5(q.total)+'</b> หลา</p></div><p class="aim39">'+k.aim+'</p>'+k.t.map(([c,x])=>'<p class="wn39 '+c+'39">'+x+'</p>').join('')+(k.why?'<p class="why39">'+esc14(k.why)+'</p>':'')+(s.late&&!ball39?'<p class="why39">ไกลเกินไม้ในถุงสำหรับ '+s.reg+' on</p>':'')
  box.innerHTML='<div class="hd39"><button data-go39="-1" aria-label="หลุมก่อนหน้า">‹</button><div><b>หลุม '+h.n+'</b><span>Par '+h.par+' · '+T[ti].yd+' หลา</span></div><button data-go39="1" aria-label="หลุมถัดไป">›</button></div>'+
-  '<div class="mapbox39" style="height:'+H+'px"><canvas id="map39" role="img" aria-label="แผนที่หลุม '+h.n+'"></canvas><div id="tags39" aria-hidden="true"></div><p class="left39"><b>'+Math.round(D)+'</b><span>หลา ถึงกลาง green</span></p>'+(A&&P.at(...st)!==GREEN39?'<button class="next39" data-next39="1">Shot ต่อไป</button>':'')+(ball39&&!A?'<button class="back39" data-tee0="1">กลับไปที่ tee</button>':'')+'</div>'+
+  '<div class="mapbox39" style="height:'+H+'px"><canvas id="map39" role="img" aria-label="แผนที่หลุม '+h.n+'"></canvas><div id="tags39" aria-hidden="true"></div>'+(q&&lie!==WATER39?'<button id="aimh40" class="aimh40" role="slider" aria-label="เลื่อนจุดเล็งซ้ายขวา" aria-valuemin="-30" aria-valuemax="30" aria-valuenow="'+Math.round((s0[0].an-q.an)*180/Math.PI)+'"></button><button class="zoom40" data-zoom40="1">'+(zoom?'ดูทั้งหลุม':'ซูมจุดตก')+'</button>':'')+'<p class="left39"><b>'+Math.round(D)+'</b><span>หลา ถึงกลาง green</span></p>'+(A&&P.at(...st)!==GREEN39?'<button class="next39" data-next39="1">Shot ต่อไป</button>':'')+(ball39&&!A?'<button class="back39" data-tee0="1">กลับไปที่ tee</button>':'')+'</div>'+
   '<section class="card39" aria-live="polite"><p class="cap39">'+(A?'Shot '+A.shot+(A.wait&&A.mode!=='move'?' · น่าจะรอเพื่อน':A.mode==='hit'?' · กำลังตี':''):ball39?'Shot ถัดไป':'Shot แรก')+(q&&(A||!ball39)&&lie!==WATER39&&!(A&&A.wait)?' · แผน '+s.on+' on':'')+'</p>'+main+(s.length>1&&lie!==WATER39?'<ol class="steps39">'+s.slice(1).map((z,i)=>'<li><i>'+(i+2)+'</i>'+esc14(z.club.n)+(z.club.part?' ไม่เต็ม swing':'')+'<b>'+r5(z.total)+'</b></li>').join('')+'</ol>':'')+'</section>'+
   '<div class="row39"><button class="gps39'+(live?' on39':'')+'" data-gps39="1" aria-pressed="'+live+'">'+(live?'หยุดใช้ GPS':'ใช้ GPS ตามตัวฉัน')+'</button><p role="status">'+(say39||'หรือแตะบนแผนที่ตรงที่ลูกอยู่')+'</p></div>'+
   (ball39||A?'':'<div class="tees39" role="group" aria-label="ระยะ tee">'+T.map((t,i)=>'<button data-tee39="'+i+'" aria-pressed="'+(i===ti)+'">'+t.yd+'</button>').join('')+'<span>tee กี่หลา</span></div>')+
   '<h3 class="gt39">เจอแบบนี้ทำไง</h3><div class="help39">'+HELP39.map((a,i)=>'<button data-help39="'+i+'" aria-expanded="'+(help39===i)+'">'+a[0]+'</button>').join('')+'</div>'+(help39==null?'':'<div class="ans39" role="status"><b class="'+(help39===3?'free39':'')+'">'+HELP39[help39][1]+'</b><p>'+HELP39[help39][2]+'</p></div>')+
   '<p class="fine39">'+(own?'ใช้ระยะจากถุงของคุณ':'ใช้ระยะตัวอย่าง ใส่ระยะจริงได้ที่ <a href="#mybag">ถุงกอล์ฟของฉัน</a>')+' · แผนนี้ไม่รู้ลม เนิน OB และตำแหน่งธง ต้นไม้ในภาพวาดประมาณไว้ ไม่ใช่ตำแหน่งจริง ถ้าไม่ตรงกับ caddie ให้เชื่อ caddie · แผนที่ © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a></p>'
- draw39(P,lie===WATER39?[]:s,st)
+ const on=lie!==WATER39&&q,sw=seen40!==null&&seen40!==zoom;seen40=zoom
+ draw39(P,on?s:[],st,zoom,on?s0[0]:null)
+ if(sw)$('#map39').classList.add(zoom?'zin40':'zout40')
+ if(on)drag40($('#aimh40'),P,s0,st,zoom,A)
 }
 // Take over what the GPS follower worked out: hole, tee, ball and shot number.
 function sync39(){const S=auto39.S;if(S.hole>=0)hole39=S.hole;tee39=S.tee;ball39=S.tee!=null?null:dry39(S.x,S.y)}
@@ -4648,14 +4689,29 @@ const reach39=(h,x,y,tee)=>{const k=hole39;hole39=h;const s=brain39().P.plan(x,y
 // One reading. Redraw only when something the player sees has changed.
 function step39(t,x,y,acc){
  if(!auto39)return
- const S=auto39.feed(t,x,y,acc),k=[S.hole,S.shot,S.mode,S.tee,S.wait,S.mode==='move'?Math.round(S.x/12)+'/'+Math.round(S.y/12):S.x.toFixed(1)+S.y.toFixed(1)].join()
+ const S=auto39.feed(t,x,y,acc),k=[S.hole,S.shot,S.mode,S.tee,S.wait,S.stay>=ZOOM40,S.mode==='move'?Math.round(S.x/12)+'/'+Math.round(S.y/12):S.x.toFixed(1)+S.y.toFixed(1)].join()
  if(k===auto39.last)return
  if(auto39.tap&&S.mode!=='move'&&S.hole===hole39){auto39.last=k;return}
+ if(S.mode==='move'&&!auto39.tap)fresh40()
  auto39.tap=false;auto39.last=k;sync39();const Y=scrollY;play39();scrollTo(0,Y)
 }
 const wake39=async()=>{try{if(gps39&&document.visibilityState==='visible')gps39.lock=await navigator.wakeLock.request('screen')}catch{}}
 document.addEventListener('visibilitychange',wake39)
-function goHole39(n){hole39=(n+COURSE39.holes.length)%COURSE39.holes.length;tee39=null;ball39=null}
+// Drag the aim along the arc. Only the map follows the finger; the words are redone when it lifts.
+function drag40(h,P,s0,st,zoom,A){
+ const cv=$('#map39'),q=s0[0],set=an=>{let d=an-q.an;d=Math.atan2(Math.sin(d),Math.cos(d));aim40={n:q.club.n,an:q.an+(Math.abs(d)<.02?0:clamp(d,-.52,.52))}}
+ let id=null,off=[0,0],wait=0
+ const end=e=>{if(id!==e.pointerId)return;id=null;cancelAnimationFrame(wait);const Y=scrollY;play39();scrollTo(0,Y)}
+ h.onpointerdown=e=>{id=e.pointerId;const r=h.getBoundingClientRect();off=[e.clientX-r.left-r.width/2,e.clientY-r.top-r.height/2];try{h.setPointerCapture(id)}catch{}e.preventDefault()}
+ h.onpointermove=e=>{
+  if(id!==e.pointerId)return
+  const r=cv.getBoundingClientRect(),p=cv.view39.V.from((e.clientX-off[0]-r.left)/r.width*cv.width,(e.clientY-off[1]-r.top)/r.height*cv.height)
+  set(Math.atan2(p[1]-st[1],p[0]-st[0]));cancelAnimationFrame(wait);wait=requestAnimationFrame(()=>{if(cv.isConnected)draw39(P,aimed40(P,s0,A).slice(0,1),st,zoom,q)})
+ }
+ h.onpointerup=h.onpointercancel=end
+ h.onkeydown=e=>{const k={ArrowLeft:.035,ArrowRight:-.035}[e.key];if(!k)return;e.preventDefault();set((aim40&&aim40.n===q.club.n?aim40.an:q.an)+k);const Y=scrollY;play39();scrollTo(0,Y);$('#aimh40')?.focus({preventScroll:true})}
+}
+function goHole39(n){fresh40();hole39=(n+COURSE39.holes.length)%COURSE39.holes.length;tee39=null;ball39=null}
 function stopGps39(){if(gps39){navigator.geolocation.clearWatch(gps39.id);clearInterval(gps39.beat);gps39.lock?.release?.().catch(()=>{})}gps39=null;auto39=null}
 // The position is only used on this page. It is never stored or sent.
 function gotGps39(pos){
@@ -4670,20 +4726,22 @@ $('#oncourse').addEventListener('click',e=>{
  if(t){
   const d=t.dataset
   if(d.go39){stopGps39();say39='';goHole39(hole39+ +d.go39);help39=null}
-  else if(d.next39){if(auto39)auto39.next()}
-  else if(d.tee39)tee39=+d.tee39
-  else if(d.tee0){ball39=null;stopGps39();say39=''}
+  else if(d.zoom40)zoom40=!zoomed40(auto39&&auto39.S)
+  else if(d.next39){if(auto39)auto39.next();aim40=null}
+  else if(d.tee39){tee39=+d.tee39;aim40=null}
+  else if(d.tee0){fresh40();ball39=null;stopGps39();say39=''}
   else if(d.help39)help39=help39===+d.help39?null:+d.help39
   else if(d.gps39){
    if(gps39){stopGps39();say39=''}
    else if(!navigator.geolocation)say39='เครื่องนี้ใช้ GPS ไม่ได้ แตะบนแผนที่แทน'
-   else{say39='กำลังหาตำแหน่ง';gps39={};auto39=follow39(COURSE39,teeList39,reach39);wake39();gps39.beat=setInterval(()=>{const g=gps39;if(g?.at&&Date.now()/1e3-g.at[0]>1.4&&Date.now()/1e3-g.at[0]<9)step39(Date.now()/1e3,...g.at.slice(1))},1000);gps39.id=navigator.geolocation.watchPosition(gotGps39,()=>{stopGps39();say39='ใช้ GPS ไม่ได้ แตะบนแผนที่แทน';play39()},{enableHighAccuracy:true,maximumAge:3000,timeout:20000})}
+   else{say39='กำลังหาตำแหน่ง';gps39={};auto39=follow39(COURSE39,teeList39,reach39);wake39();gps39.beat=setInterval(()=>{const g=gps39;if(g?.at&&Date.now()/1e3-g.at[0]>1.4&&(Date.now()/1e3-g.at[0]<9||auto39&&auto39.S.mode!=='move'))step39(Date.now()/1e3,...g.at.slice(1))},1000);gps39.id=navigator.geolocation.watchPosition(gotGps39,()=>{stopGps39();say39='ใช้ GPS ไม่ได้ แตะบนแผนที่แทน';play39()},{enableHighAccuracy:true,maximumAge:3000,timeout:20000})}
   }else return
   const y=scrollY;play39();scrollTo(0,y);return
  }
  if(m){
   const r=m.getBoundingClientRect(),{V}=m.view39
   if(auto39)auto39.tap=true;else say39=''
+  aim40=null
   ball39=V.from((e.clientX-r.left)/r.width*m.width,(e.clientY-r.top)/r.height*m.height);play39()
  }
 })
@@ -5528,7 +5586,7 @@ html .tag39{position:absolute;transform:translateY(-50%);padding:2px 7px;backgro
 html .tag39.now39{background:#ffd23f;border-color:#10241a;color:#10241a;font-size:14px;font-weight:600}html .tag39 b{font-variant-numeric:tabular-nums}
 html .left39{position:absolute;left:10px;top:10px;margin:0;padding:4px 10px;background:#10241a;border:2px solid #fff;color:#fff;line-height:1.15;pointer-events:none}
 html .left39 b{display:block;font-size:28px;font-weight:750;font-variant-numeric:tabular-nums}html .left39 span{font-size:12px}
-html .back39,html .next39{position:absolute;min-height:44px;padding:0 12px;border:2px solid #fff;border-radius:0;background:#10241a;color:#fff;font:inherit;font-size:14px}
+html .back39,html .next39,html .zoom40{position:absolute;min-height:44px;padding:0 12px;border:2px solid #fff;border-radius:0;background:#10241a;color:#fff;font:inherit;font-size:14px}
 html .hd39 span{font-size:14px;color:var(--mute)}
 html .card39{margin:10px 0 0;padding:14px 16px;border-radius:20px;background:var(--soft);color:var(--ink)}
 html .card39 p{margin:0}html .cap39{font-size:13px;color:var(--mute)}
@@ -5553,6 +5611,11 @@ html .help39 button[aria-expanded=true]{border-color:var(--ink);background:var(-
 html .ans39{margin-top:8px;padding:14px 16px;border-radius:16px;background:var(--soft)}html .ans39 b{color:#c8402f}html .ans39 b.free39{color:#1f8a5b}html .ans39 p{margin:4px 0 0;font-size:15px;line-height:1.6}
 :root[data-theme=dark] .ans39 b{color:#ff9a8a}:root[data-theme=dark] .ans39 b.free39{color:#6fd6a5}
 html .fine39{margin:18px 0 0;font-size:12px;line-height:1.7;color:var(--mute)}html .fine39 a{color:inherit}
+html .tag39.up40{transform:translate(-50%,-50%)}html .tag39.wet40{background:#1b5f9e;border-color:#a9e0ff}
+html .aimh40{position:absolute;width:56px;height:48px;margin:-24px 0 0 -28px;padding:0;border:0;background:transparent;touch-action:none;cursor:ew-resize}
+@keyframes zin40{from{transform:scale(.55);opacity:.4}}@keyframes zout40{from{transform:scale(1.5);opacity:.4}}
+html #map39.zin40{animation:zin40 .4s steps(6)}html #map39.zout40{animation:zout40 .4s steps(6)}
+@media (prefers-reduced-motion:reduce){html #map39.zin40,html #map39.zout40{animation:none}}
 html .bar39{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px;margin:0 0 4px}
 html .bar39 p{margin:0;font-size:16px;color:var(--mute)}html .bar39 p b{font-size:26px;color:var(--ink);font-variant-numeric:tabular-nums}
 html .clr39{min-height:44px;padding:0 14px;border:1.5px solid var(--rule);border-radius:22px;background:transparent;color:var(--ink);font:inherit;font-size:14px}
