@@ -1806,6 +1806,19 @@ function accountPanel(msg=''){
  if(signed){
   $('#profile6').value=get6('profile').sex||''
   $('#profile6').onchange=e=>{const sex=e.target.value;save6('profile',{sex});save6('bench',sex==='w'?1:0);if(displayed[sc])bench6(displayed[sc])}
+  if(S.length&&new URLSearchParams(location.search).get('test')==='motion'){
+   const btn=document.createElement('button')
+   btn.className='btn s'
+   btn.textContent='Download พิกัดข้อต่อ 3 shot ล่าสุดลงเครื่อง (ไม่มีภาพหรือข้อมูลบัญชี)'
+   $('#exit6').before(btn)
+   btn.onclick=()=>{
+    const data=S.filter(s=>!s.demo&&s.w).slice(0,3).map(({ci,left,phases,w,xy,shaftTrace,times})=>({ci,left,phases,w,xy,shaftTrace,times}))
+    const url=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}))
+    const a=document.createElement('a')
+    a.href=url;a.download='swing-joints-test.json';a.click()
+    setTimeout(()=>URL.revokeObjectURL(url),30000)
+   }
+  }
   $('#exit6').onclick=async()=>{try{await sdk6.signOut(auth6)}catch{$('#authMsg6').textContent='ออกจากระบบไม่สำเร็จ ลองใหม่อีกครั้ง'}}
  }else $('#sign6').onclick=async e=>{
   if(!auth6){e.target.disabled=true;$('#authMsg6').textContent='กำลังเชื่อม Google…';await connect6();if(!auth6){accountPanel('เชื่อม Firebase ไม่ได้ ลองเปิดใน Chrome หรือ Safari แล้วตรวจ internet');return}if(!member)accountPanel('พร้อมแล้ว กดเข้าสู่ระบบอีกครั้ง');return}
