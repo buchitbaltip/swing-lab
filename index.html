@@ -1478,46 +1478,75 @@ function twist35(P,k,elbow){
  const ax=cross(down,u),c=dot3(down,u),turn=x=>add(add(mul(x,c),cross(ax,x)),mul(ax,dot3(ax,x)/(1.000001+c)))
  return Math.atan2(dot3(v,turn(mul(out,-1))),dot3(v,turn(front)))*180/Math.PI
 }
-// Turn the elbow about the shoulder-wrist line by the
-// smallest amount that returns to that range. Hands, club, arm lengths and flexion do not change.
-function limit35(planes,solve,left){
- const rad=Math.PI/180,N=planes[0].length,at=[[],[]],twist=[[],[]]
- const spin=(o,deg)=>add(mul(o.p,Math.cos(deg*rad)),mul(o.q,Math.sin(deg*rad)))
- const value=(o,k,deg)=>twist35(o.P,k,hinge(o.a,o.b,spin(o,deg),.33))
- // Gap between the arm and the neck line, so a correction never pushes the elbow into the neck.
- const gap=(o,deg)=>{
-  const c=mix(o.P[1],o.P[2],.5),v=sub(o.P[0],c),e=hinge(o.a,o.b,spin(o,deg),.33)
-  return Math.min(...[mix(o.a,e,.7),e,mix(e,o.b,.33),mix(e,o.b,.67)].map(x=>len(sub(x,add(c,mul(v,clamp(dot3(sub(x,c),v)/dot3(v,v),0,1)))))))
- }
- // Smallest turn whose rotation is closest to the wanted one.
- const reach=(o,k,want)=>{
-  const free=Math.min(.10,gap(o,0))
-  let best=0,least=Math.abs(value(o,k,0)-want)
-  for(let d=1;d<=70&&least>.6;d++)for(const x of [d,-d]){if(gap(o,x)<free)continue;const e=Math.abs(value(o,k,x)-want);if(e<least-.01){least=e;best=x}}
-  return best
- }
- const blur=(r,j,n,v)=>{let t=0,w=0;for(let d=-n;d<=n;d++){const g=Math.exp(-4.5*d*d/n/n);t+=g*r[clamp(j+d,0,N-1)];w+=g}return t/w}
- for(let j=0;j<N;j++){
-  let P=solve(j/2,planes.map(p=>p[j].slice(1))).points
-  if(left){P=P.map(v=>[v[0],v[1],-v[2]]);for(let i=1;i<17;i+=2)[P[i],P[i+1]]=[P[i+1],P[i]]}
-  for(let k=0;k<2;k++){
-   const a=P[1+k],b=P[5+k],n=unit(sub(b,a)),p=unit(reject(planes[k][j].slice(1),n)),o={P,a,b,p,q:cross(n,p)}
-   // A nearly straight arm has no meaningful bend direction.
-   o.flex=2*Math.asin(clamp(len(sub(b,a))/.66,0,1))/rad
-   const up=unit(sub(mix(P[1],P[2],.5),mix(P[7],P[8],.5))),front=unit(cross(sub(P[1],P[2]),up))
-   o.fwd=Math.max(0,dot3(unit(sub(hinge(a,b,p,.33),a)),front))
-   at[k].push(o);twist[k].push(value(o,k,0))
-  }
- }
+// A human elbow is a hinge. With the shoulder and the wrist fixed, the only freedom left is how far the upper arm is
+// rotated in the shoulder, and that also sets how far the forearm must be turned to hold the club. Both have limits.
+// Upper-arm rotation (twist35): 0 = forearm forward, + = internal, - = external.
+// Forearm rotation (turn36): 0 = thumb towards the biceps, 90 = palm fully up or down. The club leaves the hand on the thumb side.
+function turn36(a,e,b,d){
+ const f=unit(sub(b,e)),up=reject(sub(a,e),f),n=reject(d,f),size=len(up)
+ if(size<.004)return [0,0]
+ const u=mul(up,1/size)
+ return [Math.atan2(dot3(n,cross(f,u)),dot3(n,u))*180/Math.PI,len(n)]
+}
+// Range of the upper arm, by where it is raised: plane -90 = out to the side, 0 = in front, + = across the chest.
+// A forearm that points up is relaxed in every plane, so the range moves with the plane.
+function range36(P,k,elbow){
+ const up=unit(sub(mix(P[1],P[2],.5),mix(P[7],P[8],.5))),out=unit(reject(sub(P[1+k],P[2-k]),up))
+ const front=cross(k?mul(out,-1):out,up),u=unit(sub(elbow,P[1+k])),fwd=dot3(u,front)
+ const plane=clamp(Math.atan2(-dot3(u,out),fwd)*180/Math.PI,-100,75),w=ease(.3,.85,Math.sqrt(Math.max(0,1-dot3(u,up)**2)))
+ const lo=-45+plane*(plane<0?.6:.8),hi=120+plane*.55
+ return [-75+(lo+75)*w,95+(hi-95)*w,Math.max(0,-fwd-.6)]
+}
+// Choose the elbow for the whole swing at once: the smoothest path that stays inside both ranges, clears the body
+// and is closest to the photo. Hands, club, arm lengths and elbow angle do not change.
+function human36(planes,solve,left,see){
+ const rad=Math.PI/180,N=(planes[0].length+1)/2,STEP=10,M=360/STEP
+ const poses=Array.from({length:N},(_,j)=>solve(j,planes.map(p=>p[2*j].slice(1))))
  for(let k=0;k<2;k++){
-  // An arm raised in front can roll inwards further, and outwards less, than one at the side.
-  const held=twist[k].map((t,j)=>{const e=at[k][j].fwd;return clamp(t,-95+70*e,85+55*e)})
-  const fix=at[k].map((o,j)=>{
-   // After impact the trail arm rolls over progressively instead of flipping within a few frames.
-   const g=k?ease(27,30,j/2)*ease(44,40,j/2):0,want=held[j]+(blur(held,j,10)-held[j])*g
-   return Math.abs(want-twist[k][j])<.6?0:reach(o,k,want)*Math.max(g,ease(172,158,o.flex))
+  const rows=[];let ref=null
+  for(let j=0;j<N;j++){
+   let {points:P,d}=poses[j]
+   if(left){P=P.map(v=>[v[0],v[1],-v[2]]);d=[d[0],d[1],-d[2]];for(let i=1;i<17;i+=2)[P[i],P[i+1]]=[P[i+1],P[i]]}
+   const a=P[1+k],b=P[5+k],n=unit(sub(b,a)),wish=unit(reject(planes[k][2*j].slice(1),n))
+   const p=ref?unit(reject(ref,n)):wish,q=cross(n,p);ref=p
+   const flex=2*Math.asin(clamp(len(sub(b,a))/.66,0,1))/rad,bent=.04+.96*ease(176,150,flex)
+   const chest=mix(P[1],P[2],.5),hips=mix(P[7],P[8],.5)
+   const gap=(x,s,t)=>{const v=sub(t,s);return len(sub(x,add(s,mul(v,clamp(dot3(sub(x,s),v)/dot3(v,v),0,1)))))}
+   const want=Math.atan2(dot3(wish,q),dot3(wish,p))/rad,photo=see(j,k,a,b)
+   const cost=x=>{
+    const pole=add(mul(p,Math.cos(x*rad)),mul(q,Math.sin(x*rad))),e=hinge(a,b,pole,.33)
+    const tw=twist35(P,k,e),[lo,hi,back]=range36(P,k,e)
+    const over=Math.max(0,tw-hi,lo-tw),near=Math.max(0,tw-hi+18,lo+18-tw)
+    const [roll,grip]=turn36(a,e,b,d),wrist=Math.max(0,Math.abs(roll)-78)*Math.min(1,grip*1.6)
+    let v=(over/7)**2+(near/30)**2+(wrist/14)**2+(back/.08)**2
+    let dif=Math.abs(x-want)%360;if(dif>180)dif=360-dif
+    v+=(dif/45)**2*.6
+    for(const [at,w] of photo){const g=len(sub(at(e),[0,0]))/.07;v+=w*Math.min(6,g*g)}
+    v*=bent
+    for(const m of [e,mix(e,b,.33),mix(e,b,.67),mix(a,e,.75)]){
+     v+=(Math.max(0,.13-gap(m,hips,chest))/.02)**2+(Math.max(0,.115-gap(m,chest,P[0]))/.012)**2+(Math.max(0,.155-len(sub(m,P[0])))/.012)**2
+    }
+    return v
+   }
+   rows.push({p,q,cost:Array.from({length:M},(_,m)=>cost(m*STEP))})
+  }
+  // Cheapest path through all frames. A jump costs more than a slow roll, so the elbow can never flip.
+  const back=[];let sum=rows[0].cost.slice()
+  for(let j=1;j<N;j++){
+   const next=[],from=[]
+   for(let m=0;m<M;m++){
+    let best=Infinity,w=0
+    for(let t=-6;t<=6;t++){const c=sum[(m+t+M)%M]+t*t*.32;if(c<best){best=c;w=t}}
+    next.push(best+rows[j].cost[m]);from.push(w)
+   }
+   back[j]=from;sum=next
+  }
+  let m=sum.indexOf(Math.min(...sum)),x=m*STEP;const path=[];path[N-1]=x
+  for(let j=N-1;j>0;j--){const t=back[j][m];m=(m+t+M)%M;x+=t*STEP;path[j-1]=x}
+  planes[k]=rows.map((r,j)=>{
+   let s=0,w=0;for(let t=-3;t<=3;t++){const g=Math.exp(-t*t*4/7);s+=g*path[clamp(j+t,0,N-1)];w+=g}
+   const a=s/w*rad;return [j,...add(mul(r.p,Math.cos(a)),mul(r.q,Math.sin(a)))]
   })
-  planes[k]=planes[k].map((r,j)=>{const x=blur(fix,j,5);return Math.abs(x)<.01?r:[r[0],...spin(at[k][j],x)]})
  }
 }
 function buildRig(s,guide=false){
@@ -1544,14 +1573,19 @@ function buildRig(s,guide=false){
   return out.length>2?median(out):null
  }
  const start=full?176:clamp(photo35(0,10)??170,164,175)
- const top=guide?167:s.demo?172:clamp(photo35(10,20)??Math.max(162,observedBend(16,1)),full?158:152,173)
+ const bend36=(lo,hi)=>{
+  const a=index(1),all=[],seen=[]
+  for(let i=lo;i<=hi;i++){const v=bend(s.w[i],a)/rad,p=s.xy?.[i];all.push(v);if(p&&[a,a+2,a+4].every(j=>p[j]?.[2]>.5))seen.push(v)}
+  return seen.length>2?median(seen):.5*median(all)+.5*160
+ }
+ const top=guide?167:clamp(bend36(13,19),115,174),rising=guide?(start+top)/2:clamp(bend36(8,12),120,174)
  const strike=clamp(contactAngles[0]/rad,full?169:164,175)
  const trail=clamp(contactAngles[1]/rad,136,166)
  const reachAt=a=>.66*Math.sin(clamp(a,25,178)*rad*.5)
  const contactLength=[reachAt(strike),reachAt(trail)]
  // Interpolate elbow flexion, not reach. A few mm of reach noise near straight
  // would otherwise bend the arm by tens of degrees in a single frame.
- const arms=[[0,start,153],[3,start-1,144],[7,start-2,116],[11,(start+top)/2,94],[16,top,guide?82:clamp(observedBend(16,2),73,103)],[19,top+1,82],[21,top+2,89],[23,(strike+top)/2,102],[26,strike,trail],[27,170,(trail+161)*.5],[28,166,159],[29,157,161],[30,144,156],[31,129,149],[32,113,141],[33,97,134],[34,82,129],[36,61,122],[39,52,111],[47,50,105]]
+ const arms=[[0,start,153],[3,start-1,144],[7,start-2,116],[11,rising,94],[16,top,guide?82:clamp(observedBend(16,2),73,103)],[19,top+1,82],[21,top+2,89],[23,(strike+top)/2,102],[26,strike,trail],[27,170,(trail+161)*.5],[28,166,159],[29,157,161],[30,144,156],[31,129,149],[32,113,141],[33,97,134],[34,82,129],[36,61,122],[39,52,111],[47,50,105]]
  // Only use visible image landmarks to constrain the camera projection.
  const heights=(s.xy||[]).filter(Boolean).map(p=>(p[11][1]+p[12][1])*.5-p[0][1]).filter(x=>x>.12&&x<1.1)
  const scale=heights.length?1.49/median(heights):0
@@ -1896,7 +1930,17 @@ function buildRig(s,guide=false){
    planes[k].push([j/2,...add(mul(p,Math.cos(a)),mul(cross(n,p),Math.sin(a)))])
   })
  }
- limit35(planes,(frame,poles)=>solve(frame,poles),s.left)
+ // Where the photo shows the elbow, relative to the middle of the shoulder-wrist line. Hidden elbows do not count.
+ const see=(t,k,a,b)=>{
+  const i=Math.round(t),A=index(1+k),out=[],mid=mix(a,b,.5),p=s.xy?.[i]
+  if(guide)return out
+  if(p&&scale&&[A,A+2,A+4].every(j=>p[j]?.[2]>.5)){
+   const x=(p[A+2][0]-(p[A][0]+p[A+4][0])/2)*scale,y=-(p[A+2][1]-(p[A][1]+p[A+4][1])/2)*scale
+   out.push([e=>{const v=sub(e,mid);return [dot3(v,screen)-x,v[1]-y]},.8*ease(.5,.9,p[A+2][2])])
+  }
+  return out
+ }
+ human36(planes,(frame,poles)=>solve(frame,poles),s.left,see)
  const result=frame=>solve(frame,planes.map(ps=>curve(ps,frame)))
  result.angle=angle
  return result
