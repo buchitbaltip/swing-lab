@@ -586,31 +586,31 @@ const wristSample=(t,pts)=>{
 function handSpeed(samples,hit){
  const list=[...samples].sort((a,b)=>a.t-b.t)
  for(const key of ['mid','l','r']){
-  const pts=list.filter(s=>s[key]),speeds=[]
+  const pts=list.filter(s=>s[key]),speeds=[];let near=false
   for(const b of pts){
    const time=b.t-hit
    if(time<-.145||time>.015)continue
    const a=pts.filter(x=>b.t-x.t>=.05).at(-1)
    if(!a||b.t-a.t>.12)continue
    const v=len(sub(a[key],b[key]))/(b.t-a.t)
-   if(v>1.5&&v<14)speeds.push(v)
+   if(v>1.5&&v<14){speeds.push(v);near||=time>-.075}
   }
-  if(speeds.length>=2&&q(speeds,.9)/q(speeds,.25)<2.5){
+  if(near&&speeds.length>=2&&q(speeds,.9)/q(speeds,.25)<2.5){
    const w=q(speeds,.65)
    if(w>=2.4)return w
   }
  }
  return null
 }
-// Last resort: average hand speed over the downswing, scaled to the impact speed.
-// Factor 2.1 comes from the driver sample shot (5.8 m/s at impact, 2.7 m/s average).
+// Hand speed from the way down: average over the last three quarters of the path, scaled to the impact speed.
+// Hands start slowly, so leaving out the first quarter makes this almost independent of the exact top frame:
+// a top that is 2-3 frames off moved the old whole-path average by up to 50 %, and moves this by about 6 %.
+// Factor 1.45: median of the shots where the wrist was also measured near impact (1.32-1.85).
 function roughHandSpeed(rows,p){
- const dt=rows[p.impact].t-rows[p.top].t
- if(dt<.14||dt>.8)return null
- const mid=r=>mix(r.p[5],r.p[6],.5)
- let path=0
- for(let i=p.top;i<p.impact;i++)path+=len(sub(mid(rows[i]),mid(rows[i+1])))
- const w=2.1*path/dt
+ const mid=r=>mix(r.p[5],r.p[6],.5),L=[0],T=[rows[p.top].t]
+ for(let i=p.top;i<p.impact;i++){L.push(L.at(-1)+len(sub(mid(rows[i]),mid(rows[i+1]))));T.push(rows[i+1].t)}
+ const all=L.at(-1),dt=T.at(-1)-T[0],i=L.findIndex(x=>x>=.25*all);if(dt<.1||dt>.8||i<1)return null
+ const from=T[i-1]+(T[i]-T[i-1])*(.25*all-L[i-1])/(L[i]-L[i-1]||1),w=1.45*.75*all/(T.at(-1)-from)
  return w>=2.4&&w<12?w:null
 }
 // Scale from Nesbit 2005 (J Sports Sci Med 4:499): 85 amateurs, same driver, hands 7.75 m/s and clubhead 46.25 m/s (103.5 mph) at impact.
@@ -640,11 +640,21 @@ function seekOnce(v,t,ms){
 }
 async function frame(v,t){
  if(v.duration)t=Math.max(0,Math.min(t,v.duration-.05))
- if(Math.abs(v.currentTime-t)<.0001&&v.readyState>=2)return
- for(const [dt,ms] of [[0,4000],[1/120,4000],[-1/60,6000]]){
-  if(await seekOnce(v,Math.max(0,t+dt),ms)){v.misses=0;return}
+ const P=v.pts37,C=v.clock35;let moved=true
+ if(P&&C){
+  const i=index37(P,C.clip(t)),gap=(P[i+1]??P[i]+.03)-P[i]
+  v.at37=C.real(P[i])
+  if(v.frame37===i&&v.readyState>=2)return
+  v.frame37=i;t=C.real(P[i]+Math.min(gap*.5,.02))
+ }else{
+  if(Math.abs(v.currentTime-t)<.0001&&v.readyState>=2)return
+  moved=C?Math.abs(C.clip(t)-(v.seen37??-9))>.034:false;if(C)v.seen37=C.clip(t)
  }
- v.misses=(v.misses||0)+1
+ if(C&&!v.last37)await fresh37(v,false)
+ for(const [dt,ms] of [[0,4000],[1/120,4000],[-1/60,6000]]){
+  if(await seekOnce(v,Math.max(0,t+dt),ms)){v.misses=0;if(C)await fresh37(v,moved);return}
+ }
+ v.misses=(v.misses||0)+1;v.frame37=-1
  if(v.misses>=4)throw Error('Browser อ่าน frame จาก clip นี้ไม่ได้ ลองปิด mode ประหยัด battery ปิด app อื่น หรือเปิด link ใน Safari/Chrome แล้วลองใหม่')
 }
 // Finds the swing from the golfer's hands rather than from pixel motion, which lights, flashes and passing people can fool.
@@ -701,7 +711,7 @@ async function poseSwing(video,trk,hits,progress,step=.1){
  const fine=async(from,to)=>{const out=[];for(let t=Math.max(0,from);t<=Math.min(dur-.03,to);t+=1/30){const h=await at(t);if(h!=null)out.push({t,h})}return out}
  progress(32,'ค้นหา swing จากท่าทาง')
  const path=[]
- for(let t=Math.max(0,best.top-.1);t<=Math.min(dur-.03,best.top+.45,best.low-.12);t+=1/30){const q=await atXY(t);if(q)path.push({t,...q})}
+ for(let t=Math.max(0,best.top-.1);t<=Math.min(dur-.03,best.top+.45,best.low-.12);t+=1/30){const q=await atXY(t);if(!q||(q.c!=null&&q.c===path.at(-1)?.c))continue;path.push({...q,t:q.c!=null?C.real(q.c):t})}
  let top=best.top,slow=Infinity
  for(let i=1;i+1<path.length;i++){
   const a=path[i-1],c=path[i+1],sp=Math.hypot(c.x-a.x,c.h-a.h)/(c.t-a.t)
@@ -784,6 +794,84 @@ function smoothShaft(a,left){
  })
 }
 
+// ---- v37 frame clock: the real time of every frame, so speeds come from frames and not from requested seek times ----
+// Presentation time of each frame from the MP4/MOV index (stts + ctts + edit list), plus a short timing summary.
+async function frames37(file){
+ try{
+  const read=async(a,n)=>new DataView(await file.slice(a,a+n).arrayBuffer())
+  const name=(v,p)=>String.fromCharCode(v.getUint8(p),v.getUint8(p+1),v.getUint8(p+2),v.getUint8(p+3))
+  let pos=0,moov=null,brand=''
+  for(let n=0;n<200&&pos+8<=file.size;n++){
+   const v=await read(pos,16);let size=v.getUint32(0);const type=name(v,4)
+   if(type==='ftyp')brand=name(v,8)
+   if(size===1)size=Number(v.getBigUint64(8));if(!size)size=file.size-pos;if(size<8)return null
+   if(type==='moov'){if(size>4e7)return null;moov=await read(pos,size);break}
+   pos+=size
+  }
+  if(!moov)return null
+  const kids=(a,b)=>{const out=[];while(a+8<=b){const n=moov.getUint32(a);if(n<8||a+n>b)break;out.push({type:name(moov,a+4),a:a+8,b:a+n});a+=n}return out}
+  const down=(box,...path)=>{let x=box;for(const p of path){x=kids(x.a,x.b).find(y=>y.type===p);if(!x)return null}return x}
+  const top=kids(8,moov.byteLength),mv=top.find(x=>x.type==='mvhd'),mscale=mv?moov.getUint32(mv.a+(moov.getUint8(mv.a)?20:12)):1
+  for(const trak of top.filter(x=>x.type==='trak')){
+   const mdia=down(trak,'mdia'),h=mdia&&down(mdia,'hdlr');if(!h||name(moov,h.a+8)!=='vide')continue
+   const md=down(mdia,'mdhd'),scale=moov.getUint32(md.a+(moov.getUint8(md.a)?20:12)),stbl=down(mdia,'minf','stbl'),tt=stbl&&down(stbl,'stts'),ct=stbl&&down(stbl,'ctts')
+   if(!tt||!scale)return null
+   const pts=[];let t=0
+   for(let i=0,n=moov.getUint32(tt.a+4);i<n;i++){const c=moov.getUint32(tt.a+8+8*i),d=moov.getUint32(tt.a+12+8*i);for(let j=0;j<c&&pts.length<40000;j++){pts.push(t);t+=d}}
+   if(ct){let k=0;for(let i=0,n=moov.getUint32(ct.a+4);i<n;i++){const c=moov.getUint32(ct.a+8+8*i),d=moov.getInt32(ct.a+12+8*i);for(let j=0;j<c&&k<pts.length;j++)pts[k++]+=d}}
+   pts.sort((a,b)=>a-b)
+   const edits=[],el=down(trak,'edts','elst')
+   if(el){const v=moov.getUint8(el.a),n=Math.min(20,moov.getUint32(el.a+4));for(let i=0;i<n;i++){const p=el.a+8+i*(v?20:12);edits.push([(v?Number(moov.getBigUint64(p)):moov.getUint32(p))/mscale,v?Number(moov.getBigInt64(p+8)):moov.getInt32(p+4),moov.getInt16(p+(v?16:8))+moov.getUint16(p+(v?18:10))/65536])}}
+   const real=edits.filter(e=>e[1]>=0),wait=edits.filter(e=>e[1]<0).reduce((s,e)=>s+e[0],0)
+   // A plain edit list only trims the start. Anything more complex is left to the browser's own clock.
+   const simple=real.length<2&&(!real.length||Math.abs(real[0][2]-1)<.001),zero=real.length?real[0][1]:pts[0]
+   const list=pts.map(x=>(x-zero)/scale+wait).filter(x=>x>-1e-6);if(list.length<10)return null
+   const gaps=list.slice(1).map((x,i)=>x-list[i]),runs=[]
+   for(const g of gaps){const r=Math.round(g*1e4)/10;if(runs.at(-1)?.[0]===r)runs.at(-1)[1]++;else runs.push([r,1])}
+   return {pts:simple?list:null,gaps,info:{n:list.length,sec:+(list.at(-1)-list[0]).toFixed(3),brand,runs:runs.slice(0,24),more:Math.max(0,runs.length-24),edits:edits.map(e=>e.map(x=>+x.toFixed(4)))}}
+  }
+ }catch{}
+ return null
+}
+const RATES37=[24,25,30,50,60,120,240],near37=(x,list)=>list.reduce((a,b)=>Math.abs(Math.log(x/b))<Math.abs(Math.log(x/a))?b:a)
+const tidy37=k=>Math.abs(k-Math.round(k))<.04?Math.round(k):+k.toFixed(3)
+// A clip that holds both dense high-speed frames and frames spread out to 24-60 per second was slowed by exactly
+// (camera rate) / (rate of the slow part). Short drops in the camera rate, for example in low light, do not count.
+function byFrames37(gaps){
+ if(!gaps)return null
+ const dense=gaps.filter(g=>g<=.0105);if(dense.length<.02*gaps.length||dense.length<12)return null
+ const cam=near37(1/mid35(dense),[120,240]),local=gaps.map((_,i)=>mid35(gaps.slice(Math.max(0,i-4),i+5))),marks=[];let t=0,open=null,from=0
+ gaps.forEach((g,i)=>{const slow=local[i]>.0155;if(slow!==open){marks.push({t,slow,g:[]});open=slow}marks.at(-1).g.push(g);t+=g})
+ const kept=[];for(const m of marks){m.d=m.g.reduce((a,b)=>a+b,0);if(m.d<.12&&kept.length)kept.at(-1).d+=m.d;else if(kept.length&&kept.at(-1).slow===m.slow){kept.at(-1).d+=m.d;kept.at(-1).g.push(...m.g)}else kept.push(m)}
+ if(!kept.some(m=>m.slow))return {normal:true,cam}
+ if(kept.length>7)return null
+ return {marks:kept.map((m,i)=>[i?m.t:0,m.slow?tidy37(cam/near37(1/mid35(m.g),RATES37)):1]),src:'frames',cam}
+}
+// Index of the frame shown at clip second c.
+function index37(p,c){let a=0,b=p.length-1;while(a<b){const m=(a+b+1)>>1;if(p[m]<=c+1e-4)a=m;else b=m-1}return a}
+// Some browsers report a finished seek while the picture is still the previous frame. Wait until the picture changes.
+async function fresh37(v,moved){
+ const c=v.eye37||(v.eye37=Object.assign(document.createElement('canvas'),{width:36,height:64})),g=c.getContext('2d',{willReadFrequently:true})
+ const look=()=>{g.drawImage(v,0,0,36,64);return g.getImageData(0,0,36,64).data},old=v.last37
+ let now=look()
+ const same=()=>{if(!old)return false;for(let i=0;i<now.length;i+=1)if(now[i]!==old[i])return false;return true}
+ if(moved&&same()){
+  // Clips with repeated frames look the same too: after a few of those, stop waiting for long.
+  const patience=(v.twins37||0)>=5?1:8;let n=0
+  while(n<patience&&same()){await new Promise(r=>setTimeout(r,n<2?12:30));now=look();n++}
+  if(same())v.twins37=(v.twins37||0)+1;else{v.twins37=0;v.stale37=(v.stale37||0)+1}
+ }
+ v.last37=now
+}
+// Share of repeated frames while the club moves: a 60 per second file can hold only 30 different pictures.
+async function unique37(video,C,a,b){
+ const p=video.pts37;if(!p)return 1
+ const i=index37(p,a),n=Math.min(28,index37(p,b)-i);if(n<10)return 1
+ const from=i+Math.max(0,Math.floor((index37(p,b)-i-n)*.8)),c=Object.assign(document.createElement('canvas'),{width:72,height:128}),g=c.getContext('2d',{willReadFrequently:true}),d=[];let prev=null
+ for(let j=0;j<=n;j++){await frame(video,C.real(p[from+j]+1e-5));g.drawImage(video,0,0,72,128);const x=g.getImageData(0,0,72,128).data;if(prev){let s=0;for(let q=1;q<x.length;q+=4)s+=Math.abs(x[q]-prev[q]);d.push(s)}prev=x}
+ const big=mid35([...d].sort((x,y)=>y-x).slice(0,Math.max(3,Math.round(n*.2)))),one=d.filter(x=>x>.3*big).length/d.length
+ return [1,.8,.5,.4,.25,.2,.125].reduce((x,y)=>Math.abs(Math.log(one/y))<Math.abs(Math.log(one/x))?y:x)
+}
 // ---- v35 clip clock: which part of a clip is slow motion, and by how much ----
 // A clock is a list of [clip second, slow factor]. real() and clip() convert between the two times.
 function clock35(marks){
@@ -796,48 +884,6 @@ const mid35=a=>{const b=[...a].sort((x,y)=>x-y);return b.length?b[b.length>>1]:N
 // Current clock of a clip: one factor k for all of it, or a list of sections.
 function clip35(k,marks){
  return {k,clock:marks?clock35(marks):null,real(t){return this.clock?this.clock.real(t):t/this.k},clip(t){return this.clock?this.clock.clip(t):t*this.k}}
-}
-// Time of every frame, read from the MP4/MOV index without decoding anything.
-async function frames35(file){
- try{
-  const read=async(a,n)=>new DataView(await file.slice(a,a+n).arrayBuffer())
-  const name=(v,p)=>String.fromCharCode(v.getUint8(p),v.getUint8(p+1),v.getUint8(p+2),v.getUint8(p+3))
-  let pos=0,moov=null
-  for(let n=0;n<200&&pos+8<=file.size;n++){
-   const v=await read(pos,16);let size=v.getUint32(0);const type=name(v,4)
-   if(size===1)size=Number(v.getBigUint64(8));if(!size)size=file.size-pos;if(size<8)return null
-   if(type==='moov'){if(size>4e7)return null;moov=await read(pos,size);break}
-   pos+=size
-  }
-  if(!moov)return null
-  const kids=(a,b)=>{const out=[];while(a+8<=b){const n=moov.getUint32(a);if(n<8||a+n>b)break;out.push({type:name(moov,a+4),a:a+8,b:a+n});a+=n}return out}
-  const down=(box,...path)=>{let x=box;for(const p of path){x=kids(x.a,x.b).find(y=>y.type===p);if(!x)return null}return x}
-  for(const trak of kids(8,moov.byteLength).filter(x=>x.type==='trak')){
-   const mdia=down(trak,'mdia'),h=mdia&&down(mdia,'hdlr');if(!h||name(moov,h.a+8)!=='vide')continue
-   const md=down(mdia,'mdhd'),scale=moov.getUint32(md.a+(moov.getUint8(md.a)?20:12)),tt=down(mdia,'minf','stbl','stts')
-   if(!tt||!scale)return null
-   const gaps=[],n=moov.getUint32(tt.a+4)
-   for(let i=0;i<n&&gaps.length<40000;i++){const c=moov.getUint32(tt.a+8+8*i),d=moov.getUint32(tt.a+12+8*i)/scale;for(let j=0;j<c&&gaps.length<40000;j++)gaps.push(d)}
-   return gaps.length>10?gaps:null
-  }
- }catch{}
- return null
-}
-// Frames packed under 1/100 s are high-speed frames shown at normal speed. If the same clip also has stretches
-// where they are spread out, those stretches are slow by exactly that ratio.
-function byFrames35(gaps){
- if(!gaps)return null
- const fast=mid35(gaps.filter(g=>g<=.0105)),near=gaps.filter(g=>g<=.0105).length/gaps.length
- if(!near)return null
- if(near>.97)return {normal:true}
- const marks=[];let t=0,run=0,k0=0
- gaps.forEach((g,i)=>{
-  const k=[1,2,4,8].reduce((a,b)=>Math.abs(Math.log(g/fast/b))<Math.abs(Math.log(g/fast/a))?b:a)
-  if(k!==k0){run=t;k0=k}
-  if(t+g-run>=.12&&marks.at(-1)?.[1]!==k)marks.push([marks.length?run:0,k])
-  t+=g
- })
- return marks.length>1&&marks.length<=5&&marks.some(m=>m[1]>1)?{marks,src:'frames'}:null
 }
 // Slowed sound is stretched, so its highest frequency falls by the same factor.
 function bands35(p,rate){
@@ -918,10 +964,10 @@ async function drop35(read,top,hit){
  const d=at(.25)-at(.8);return d>0?d:0
 }
 // Finds the swing and the clip clock together. Leaves the chosen clock in C.
-async function findSwing35(video,C,length,heard,gaps,progress){
+async function findSwing35(video,C,length,heard,gaps,progress,fps=0,cam=0){
  const down=f=>f?f[2]-f[1]:null,fits=f=>f&&down(f)>=.12&&down(f)<=.6,read=video.read35
  // 1. Slow sections written in the frame times, or heard in the sound, checked against the swing itself.
- const exact=byFrames35(gaps)
+ const exact=byFrames37(gaps)
  for(const hint of exact?.normal?[]:[exact,bySound35(heard.bands,length)]){
   if(!hint)continue
   const own=Math.max(...hint.marks.map(m=>m[1]));let best=null
@@ -950,18 +996,27 @@ async function findSwing35(video,C,length,heard,gaps,progress){
   // The hands of a normal-speed swing cross the middle of the drop within a few frames.
   await weigh(1,first);if(exact?.normal||pick.miss<3)return {found:first,by:'normal'}
  }else await weigh(1,first)
- for(const k of [4,8,2]){C.k=k;const f=await poseSwing(video,null,[],(p,m)=>progress(p,'ตรวจ clip Slow-mo'),.05);if(f&&down(f)>=.1&&down(f)<=.75)await weigh(k,f)}
+ // The factor is camera rate / file rate, so only a few values are possible. If the owner gave the camera rate there is one.
+ const tried=new Set(),test=async ks=>{for(const k of ks){if(tried.has(k))continue;tried.add(k);C.k=k;const f=await poseSwing(video,null,[],(p,m)=>progress(p,'ตรวจ clip Slow-mo'),.05);if(f&&down(f)>=.1&&down(f)<=.75)await weigh(k,f)}}
+ const could=(cams,share=1)=>fps>20?[...new Set(cams.map(c=>tidy37(c/near37(fps,RATES37)/share)))].filter(k=>k>1.4&&k<11):[4,8,2]
+ let known=0
+ if(cam){await test(could([cam]));known=pick?.k>1&&pick.miss<7?pick.k:0}
+ if(!known){
+  await test(could([120,240,60]))
+  if(pick?.k>1){const raw=[...pick.f].map(t=>t*pick.k);C.k=pick.k;const share=await unique37(video,C,raw[1],raw[2]);if(share<1){await test(could(cam?[cam]:[240,120],share));if(cam&&could([cam],share).includes(pick.k))known=pick.k}}
+ }
+ const odd=!!cam&&pick?.k>1&&pick.k!==known
  C.k=pick?.k||1
  if(!pick)return {found:first,by:'normal'}
  if(C.k===1)return {found:pick.f,by:'normal'}
  // 3. Slow motion that starts or ends during the swing shows as a sudden jump in hand speed.
  progress(33,'ตรวจความเร็ว clip ทีละช่วง')
  const raw=[...pick.f].map(t=>C.clip(t)),hint=await byHands35(read,raw,C.k,length)
- if(!hint)return {found:pick.f,by:'uniform'}
+ if(!hint)return {found:pick.f,by:known?'fps':'uniform',odd}
  C.clock=clock35(hint.marks)
- return {found:Object.assign([hint.start,raw[1],raw[2]].map(t=>C.real(t)),{sure:pick.f.sure}),by:'hands'}
+ return {found:Object.assign([hint.start,raw[1],raw[2]].map(t=>C.real(t)),{sure:pick.f.sure}),by:known?'fps':'hands',odd}
 }
-async function scan(file,ci,c,left,progress,manual,slowHint=0,marks0=null){
+async function scan(file,ci,c,left,progress,manual,slowHint=0,marks0=null,cam37=0){
  const video=document.createElement('video'),url=URL.createObjectURL(file)
  video.setAttribute('playsinline','');video.preload='auto';video.style.cssText='position:fixed;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none';document.body.appendChild(video)
  video.muted=true;video.playsInline=true
@@ -969,16 +1024,17 @@ async function scan(file,ci,c,left,progress,manual,slowHint=0,marks0=null){
  let netErr='',net=Promise.race([loadPose(),new Promise(ok=>setTimeout(()=>{netErr='timeout';ok(null)},120000))]).catch(e=>{netErr=(e&&e.message)||String(e);return null})
  await new Promise((ok,no)=>{video.onloadeddata=ok;video.onerror=()=>no(Error('ลองใช้ clip MP4 แบบ H.264'));video.src=url;setTimeout(()=>no(Error('เปิด clip ไม่ได้')),11000)})
  if(!(video.duration>=2&&video.duration<=60.1))throw Error('ใช้ clip ยาว 2–60 วินาทีที่มีวงเดียว')
- const length35=video.duration,free35=manual&&manual[2]-manual[1]
+ const length35=video.duration,free35=manual&&manual[2]-manual[1],times37=await frames37(file)
+ const fps37=times37?1/mid35(times37.gaps):0
  // Corrected by hand: choose the factor again from the corrected downswing.
- const C=clip35(manual&&!marks0?(free35<=.55?1:[2,4,8].reduce((a,b)=>Math.abs(Math.log(free35/b/.28))<Math.abs(Math.log(free35/a/.28))?b:a)):slowHint>1?slowHint:1,marks0)
- const real=t=>C.real(t),clip=t=>C.clip(t);let timing=manual?(marks0?'sound':C.k>1?'uniform':'normal'):'normal'
+ const C=clip35(manual&&!marks0?(free35<=.55?1:cam37&&slowHint>1?slowHint:[2,4,8].reduce((a,b)=>Math.abs(Math.log(free35/b/.28))<Math.abs(Math.log(free35/a/.28))?b:a)):slowHint>1?slowHint:1,marks0)
+ const real=t=>C.real(t),clip=t=>C.clip(t);let timing=manual?(marks0?'sound':C.k>1?(cam37&&fps37>20&&tidy37(cam37/near37(fps37,RATES37))===C.k?'fps':'uniform'):'normal'):'normal'
  // Read each video frame once: every pass shares the same hand track, keyed by clip time.
  const hands=new Map()
- video.clock35=C
+ video.clock35=C;video.pts37=times37?.pts&&Math.abs(times37.pts.at(-1)-length35)<.5?times37.pts:null
  video.read35=async c=>{
   const key=Math.round(c*60)
-  if(!hands.has(key)){await frame(video,real(c));hands.set(key,handXY(tracker.detect(video).landmarks[0]))}
+  if(!hands.has(key)){await frame(video,real(c));const p=handXY(tracker.detect(video).landmarks[0]);hands.set(key,p&&{...p,c:video.pts37?.[video.frame37]})}
   return hands.get(key)
  }
  {const P=HTMLMediaElement.prototype,ct=Object.getOwnPropertyDescriptor(P,'currentTime'),du=Object.getOwnPropertyDescriptor(P,'duration')
@@ -990,11 +1046,11 @@ async function scan(file,ci,c,left,progress,manual,slowHint=0,marks0=null){
  const tracker=await net
  if(!tracker)throw Error(netErr==='timeout'?'โหลดตัวตรวจท่า MediaPipe ไม่ทันใน 2 นาที ลองต่อ Wi-Fi ที่เร็วขึ้นแล้วลองใหม่ ยังไม่ใช้สิทธิ์':'โหลด MediaPipe ไม่ได้ ยังไม่ใช้สิทธิ์ · สาเหตุ: '+(netErr||'ไม่ทราบ')+(typeof WebAssembly!=='object'?' · browser นี้ไม่รองรับ WebAssembly':''))
  const heard=await audio
- let found=null
+ let found=null,odd37=false
  if(manual)found=manual.map(real)
  else{
-  const auto=await findSwing35(video,C,length35,heard,await frames35(file),progress)
-  found=auto.found;timing=auto.by
+  const auto=await findSwing35(video,C,length35,heard,times37?.gaps,progress,fps37,cam37)
+  found=auto.found;timing=auto.by;odd37=auto.odd
  }
  let prev,arr=[0]
  if(!found)for(let i=0;i<video.duration*12-1;i++){
@@ -1023,7 +1079,7 @@ async function scan(file,ci,c,left,progress,manual,slowHint=0,marks0=null){
  const ok=a=>points&&a.every(k=>points[k].visibility>.55)
  if(!ok([11,12,23,24])||!points||Math.max(points[15].visibility,points[16].visibility)<.4){rows.push({t});continue}
  let p=ids.map(k=>[points[k].x,points[k].y,points[k].z]),s=sub(p[1],p[2])
- rows.push({t,p,h:mix(p[5],p[6],.5),good:ok([15,16]),okArm:ok(left?[12,14,16]:[11,13,15]),front:Math.abs(s[0])/(len(s)||1),s:wristSample(t,points)})
+ rows.push({t,p,h:mix(p[5],p[6],.5),good:ok([15,16]),okArm:ok(left?[12,14,16]:[11,13,15]),front:Math.abs(s[0])/(len(s)||1),s:wristSample(video.at37??t,points)})
  }
  let good=rows.filter(x=>x.p)
  if(good.length<28||good.some((x,i)=>i&&x.t-good[i-1].t>.3))throw Error('เห็นข้อต่อไม่ครบ ลองถ่ายให้เห็นเท้า มือ และไหล่ตลอดวง')
@@ -1034,11 +1090,15 @@ async function scan(file,ci,c,left,progress,manual,slowHint=0,marks0=null){
  // Every frame from 0.2 s before impact to just after it (60 per second), for the hand speed only.
  const dense=async(trk,label)=>{
   const out=[],from=Math.max(0,hit-.2),to=Math.min(video.duration-.02,hit+.03)
-  for(let t=from,n=0;t<=to;t+=1/60,n++){
-   progress(96+3*n/14,label)
+  const P=video.pts37,list=[]
+  if(P){const a=index37(P,clip(from)),b=index37(P,clip(to)),n=Math.max(1,Math.ceil((b-a)/44));for(let i=a;i<=b;i+=n)list.push(real(P[i])+1e-5)}
+  else for(let t=from;t<=to;t+=1/60)list.push(t)
+  for(let n=0;n<list.length;n++){
+   const t=list[n]
+   progress(96+3*n/list.length,label)
    await frame(video,t)
    const pts=trk.detect(video).worldLandmarks[0]
-   if(pts)out.push(wristSample(t,pts))
+   if(pts)out.push(wristSample(video.at37??t,pts))
   }
   return out
  }
@@ -1055,7 +1115,9 @@ async function scan(file,ci,c,left,progress,manual,slowHint=0,marks0=null){
  // Without proof from the sound or the frame times, the speed during the backswing is not known: show no tempo.
  if((C.clock||C.k>1)&&(!/sound|frames/.test(timing)||m.up<.5||m.up>1.8||m.tempo<1.6||m.tempo>6.5)){m.tempo=null;m.tempo35=true}
  const roughW=roughHandSpeed(rows,phases),roughMph=roughW?toMph(roughW,c):null
- if(roughMph&&(!m.mph||m.mph<.8*roughMph)){m.mph=roughMph;m.src='rough'}
+ m.raw37=[m.mph||0,roughMph||0]
+ // Two separate estimates: the wrist near impact and the whole way down. Together they scatter less than either one.
+ if(roughMph){if(m.mph)m.mph=Math.round(Math.sqrt(m.mph*roughMph));else{m.mph=roughMph;m.src='rough'}}
  // Keep the result inside what golfers really swing: TrackMan puts slow amateurs near 60 mph and tour drivers near 115-125 mph; other clubs scale by their ratio.
  if(m.mph){const lo=Math.round(55*c.r),hi=Math.round(125*c.r);if(m.mph<lo||m.mph>hi){m.mph=Math.min(hi,Math.max(lo,m.mph));m.capped=true}}
  const w=rows.map((r,i)=>r.p.map((v,j)=>i&&i<47?mix(v,mix(rows[i-1].p[j],rows[i+1].p[j],.5),.32):v))
@@ -1064,7 +1126,7 @@ async function scan(file,ci,c,left,progress,manual,slowHint=0,marks0=null){
  m.cal=1
  const baseline=sub(w[0][1],w[0][2])
  const shaftTrace=Math.abs(baseline[0])<.55*len(baseline)?smoothShaft(rays,left):null
- return {id:Date.now(),launch:launch6(dots6,xy,left),ci,club:c.n,left,photos,frames,w,xy,shaftTrace,times:times.map(clip),real35:times.map(t=>t-times[0]),marks35:C.clock?C.clock.marks:null,timing35:timing,slow:C.clock?C.clock.rate(clip(hit)-.05):C.k,phases,m,sh,hp,file,unsure35}
+ return {id:Date.now(),launch:launch6(dots6,xy,left),ci,club:c.n,left,photos,frames,w,xy,shaftTrace,times:times.map(clip),real35:times.map(t=>t-times[0]),marks35:C.clock?C.clock.marks:null,timing35:timing,slow:C.clock?C.clock.rate(clip(hit)-.05):C.k,phases,m,sh,hp,file,unsure35,cam37,odd37,fps37:+fps37.toFixed(2),clip37:times37?.info||null,stale37:video.stale37||0}
  }finally{video.removeAttribute('src');video.load();video.remove();URL.revokeObjectURL(url)}
 }
 
@@ -2385,14 +2447,23 @@ $('#file').onchange=()=>{
  }
  $('#go').onclick=()=>{if(!$('#pickclub').reportValidity())return;if(pickClub.value==='add'){if(!commitModel())return}else $('#club').value=pickClub.value;run(file,+$('#club').value,$('#hand').value==='l',null,null,0)}
 }
-async function run(file,ci,left,old=null,times=null,slow=0){
+const saved37=()=>{try{const n=+localStorage.getItem('swinglab.fps37');return n===120||n===240?n:0}catch{return 0}}
+const proven37=s=>!(s.slow>1)||/sound|frames|fps/.test(s.timing35||'')
+function ask37(s){
+ show('<h3>Clip นี้ถ่าย slow-mo กี่ FPS</h3><p>ไฟล์นี้ไม่บอกว่าช้ากี่เท่า ถ้ารู้ FPS จะคำนวณความเร็วหัวไม้กับระยะได้ตรงกว่า ดูได้ใน iPhone: Settings > Camera > Record Slo-mo</p><button class="btn p" data-fps="240">240 FPS</button> <button class="btn p" data-fps="120">120 FPS</button> <button class="btn" data-fps="0">ไม่รู้</button>')
+ for(const b of document.querySelectorAll('[data-fps]'))b.onclick=()=>{const n=+b.dataset.fps;modal.close();if(!n)return;try{localStorage.setItem('swinglab.fps37',n)}catch{}
+  // The answer agrees with the factor already found: keep the result, now confirmed.
+  if(s.fps37>20&&tidy37(n/near37(s.fps37,RATES37))===s.slow){s.cam37=n;s.timing35='fps';pick(S.indexOf(s));const data={...s};for(const k of ['rig','V','H','carry','total','fit','len'])delete data[k];if(persistent)storeShot('put',data).catch(()=>{});return}
+  run(s.file,s.ci,s.left,s,null,0,n)}
+}
+async function run(file,ci,left,old=null,times=null,slow=0,cam=null){
  if(locked)return
  if(!old&&isFull())return fullToday()
  const userEpoch=epoch6;locked=true;const id=++gen
  show('<h3>'+CL[ci].n+'</h3><p id="message">กำลังเปิด clip</p><progress id="progress" max="100"></progress><small>ปิดหน้าต่างเพื่อยกเลิก</small>')
  let saved=false
  try{
- const s=await scan(file,ci,CL[ci],left,(p,msg)=>{if(gen!==id)throw Error('ยกเลิก');$('#message').textContent=msg;$('#progress').value=p},times,old?.slow||slow,times&&/sound|frames/.test(old?.timing35||'')?old.marks35:null)
+ const s=await scan(file,ci,CL[ci],left,(p,msg)=>{if(gen!==id)throw Error('ยกเลิก');$('#message').textContent=msg;$('#progress').value=p},times,old?.slow||slow,times&&/sound|frames/.test(old?.timing35||'')?old.marks35:null,cam??old?.cam37??saved37())
  if(id!==gen)return
  if(old){s.id=old.id;s.ballMph=old.ballMph;}if(ci>=baseCount)s.base=CL[ci].base
  const save=async()=>{
@@ -2406,7 +2477,7 @@ async function run(file,ci,left,old=null,times=null,slow=0){
 
  }
  if(navigator.locks)await navigator.locks.request('swinglab.dailylimit',save);else await save()
- if(userEpoch!==epoch6)return;saved=true;if(s.unsaved27)setTimeout(()=>{$('#storage6').textContent='ผลนี้ดูได้จนกว่าจะปิดหน้า · เครื่องนี้บันทึก clip ไม่ได้ ลองเพิ่มพื้นที่ว่างหรือใช้ Chrome'},0);S=S.filter(x=>x.id!==s.id);S.push(s);S.sort((a,b)=>b.id-a.id);prepare(s);info();modal.close();pick(S.indexOf(s));$('#swing').scrollIntoView();if(s.unsure35&&s.file)check35(s)
+ if(userEpoch!==epoch6)return;saved=true;if(s.unsaved27)setTimeout(()=>{$('#storage6').textContent='ผลนี้ดูได้จนกว่าจะปิดหน้า · เครื่องนี้บันทึก clip ไม่ได้ ลองเพิ่มพื้นที่ว่างหรือใช้ Chrome'},0);S=S.filter(x=>x.id!==s.id);S.push(s);S.sort((a,b)=>b.id-a.id);prepare(s);info();modal.close();pick(S.indexOf(s));$('#swing').scrollIntoView();if(s.unsure35&&s.file)check35(s);else if(s.file&&!s.cam37&&!proven37(s))ask37(s)
  }catch(err){if(id===gen){show('<h3>'+(saved?'แสดงผลไม่สำเร็จ':'ยังไม่ใช้สิทธิ์')+'</h3><p id="problem"></p>');$('#problem').textContent=err.message}}
  finally{if(userEpoch===epoch6)locked=false}
 }
@@ -2420,6 +2491,10 @@ function check35(s){
 function prepare(s){
  s.len=1.12*CL[s.ci].r
  prep(s)
+ if(s.m.src==='rough'&&!s.m.raw37&&s.w&&s.phases&&s.times?.length>3){
+  const T=s.real35||s.times,step=[16,10,21],at=[0,16,26],t=i=>{const k=i<16?0:i<26?1:2;return T[k]+(T[k+1]-T[k])*(i-at[k])/step[k]},w=roughHandSpeed(s.w.map((p,i)=>({p,t:t(i)})),s.phases)
+  if(w){s.m.mph=Math.min(Math.round(125*CL[s.ci].r),Math.max(Math.round(55*CL[s.ci].r),toMph(w,CL[s.ci])));s.m.cal=1;s.m.raw37=[0,s.m.mph]}
+ }
  if(s.m.mph&&!s.m.cal){s.m.mph=Math.round(s.m.mph*SPEED_CAL);s.m.cal=1}
  if(s.m.mph||s.ballMph){let b=shot(s.ci,(s.m.mph||0)/CL[s.ci].r,false,s.ballMph);s.carry=b.carry;s.total=b.total;s.fit=b.weight}
 }
@@ -3272,7 +3347,7 @@ function pick(i){
  $('#ghost').innerHTML='<option value="">ไม่ซ้อนเทียบ</option>'+S.map((r,j)=>j===i?'':'<option value="'+j+'">'+r.club+' · '+stamp(r)+' · '+fm(r.carry)+' yd</option>').join('')
  renderReport(s);resolve7(s);registerFrames18(s)
 
- $('#selection').textContent=s.club+' · Shot ที่เลือก '+stamp(s)+(s.slow>1?' · Slow-mo ×'+s.slow+span35(s):'')+(s.unsure35?' · ยังไม่ยืนยันจังหวะ ไม่นับในสถิติ':'')+(m.src==='rough'?' · ความเชื่อมั่นต่ำ ใช้จังหวะลงไม้แทนความเร็วข้อมือช่วงกระทบ':' · ค่าประมาณ')+(m.capped?' · ปรับความเร็วให้อยู่ในช่วงที่เป็นไปได้ของไม้นี้':'')
+ $('#selection').textContent=s.club+' · Shot ที่เลือก '+stamp(s)+(s.slow>1?' · Slow-mo ×'+s.slow+span35(s):'')+(s.odd37?' · FPS ที่เลือกไม่ตรงกับความเร็วมือใน clip ใช้ค่าจาก clip แทน':!proven37(s)?' · ยังไม่ยืนยันว่าช้ากี่เท่า ความเร็วกับระยะอาจคลาด':'')+(s.unsure35?' · ยังไม่ยืนยันจังหวะ ไม่นับในสถิติ':'')+(m.src==='rough'?' · ความเชื่อมั่นต่ำ ใช้จังหวะลงไม้แทนความเร็วข้อมือช่วงกระทบ':' · ค่าประมาณ')+(m.capped?' · ปรับความเร็วให้อยู่ในช่วงที่เป็นไปได้ของไม้นี้':'')
  $('#summary').innerHTML=table(row('ที่เลือก',m.mph,s.carry,s.total)+row('ล่าสุด',a[0].m.mph,a[0].carry,a[0].total)+row('เฉลี่ย',mass(a,x=>x.m.mph),mass(a,x=>x.carry),mass(a,x=>x.total)))+'<p class="note">ประเมินได้ '+a.filter(r=>Number.isFinite(r.carry)).length+' จาก '+a.length+' shot · ความเร็วหัวไม้ (mph) และระยะ (หลา) เป็นค่าทดลองจากกล้องเดียว'+(m.src==='rough'?' · Shot นี้คลาดเคลื่อนได้มากกว่าปกติ ถ่ายในที่สว่างจะวัดจากมือได้ตรงกว่า':'')+'</p>'
  if(demoMode){
   $('#notice').textContent='ตัวอย่างจาก clip Driver · หมุนดูท่า 3D แล้วดูสิ่งที่ควรแก้ด้านล่าง'
