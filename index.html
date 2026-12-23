@@ -4868,10 +4868,10 @@ function drag40(h,P,s0,st,zoom,num,aim){
   set(Math.atan2(p[1]-st[1],p[0]-st[0]));cancelAnimationFrame(wait);wait=requestAnimationFrame(()=>{if(cv.isConnected)draw39(P,aimed40(P,s0,aim.get(),num).slice(0,1),st,zoom,q,true)})
  }
  h.onpointerup=h.onpointercancel=end
- // Moved in, a sideways swipe anywhere on the map turns the aim too. Up and down still scrolls the page, a tap still sets the ball.
+ // Moved in, a sideways swipe anywhere on the map turns the aim too. Up and down moves the map (pinch39).
  if(zoom){
   let w=null
-  cv.style.touchAction='pan-y'
+  cv.style.touchAction='none'
   cv.onpointerdown=e=>{if(e.isPrimary&&!e.button&&e.pointerType!=='mouse'){const a=aim.get();w={id:e.pointerId,x:e.clientX,y:e.clientY,an:a&&a.n===q.club.n?a.an:q.an,on:false}}}
   cv.onpointermove=e=>{
    if(pinch45)w=null
@@ -4884,8 +4884,8 @@ function drag40(h,P,s0,st,zoom,num,aim){
  }
  h.onkeydown=e=>{const k={ArrowLeft:.035,ArrowRight:-.035}[e.key];if(!k)return;e.preventDefault();{const a=aim.get();set((a&&a.n===q.club.n?a.an:q.an)+k)};const Y=scrollY;play39();scrollTo(0,Y);$('#aimh40')?.focus({preventScroll:true})}
 }
-// Two fingers on the map: closer, further, and along. On a computer the mouse wheel zooms at the pointer
-// and holding the button down moves the map.
+// Two fingers on the map: closer, further, and along. One finger moves it. On a computer the mouse wheel zooms at the
+// pointer and holding the button down moves the map.
 var pinch45=null,key45=''
 function pinch39(P,s,st,zoom,base){
  const cv=$('#map39'),box=cv.parentElement,W=cv.width,H=cv.height,near=view39(P,st,W,H,zoom&&base),all=view39(P,st,W,H,null)
@@ -4897,16 +4897,16 @@ function pinch39(P,s,st,zoom,base){
  }
  let wait=0;const show=()=>{cancelAnimationFrame(wait);wait=requestAnimationFrame(()=>{if(cv.isConnected)draw39(P,s,st,zoom,base,true)})}
  const mid=t=>{const a=spot(t[0].clientX,t[0].clientY),b=spot(t[1].clientX,t[1].clientY);return {m:[(a[0]+b[0])/2,(a[1]+b[1])/2],d:Math.max(8,Math.hypot(a[0]-b[0],a[1]-b[1]))}}
- box.addEventListener('touchstart',e=>{if(e.touches.length!==2)return;e.preventDefault();const {m,d}=mid(e.touches);pinch45={g:cv.view39.V.from(...m),d,z:cam45?cam45.z:1}},{passive:false})
+ box.addEventListener('touchstart',e=>{if(e.touches.length!==2)return;e.preventDefault();hold=null;const {m,d}=mid(e.touches);pinch45={g:cv.view39.V.from(...m),d,z:cam45?cam45.z:1}},{passive:false})
  box.addEventListener('touchmove',e=>{if(!pinch45||e.touches.length<2)return;e.preventDefault();const {m,d}=mid(e.touches);go(pinch45.g,m,pinch45.z*d/pinch45.d);show()},{passive:false})
  const end=e=>{if(!pinch45||e.touches.length>1)return;pinch45=null;swipe43=performance.now();cancelAnimationFrame(wait);const Y=scrollY;play39();scrollTo(0,Y)}
  box.addEventListener('touchend',end);box.addEventListener('touchcancel',end)
  let rest=0,hold=null;box.addEventListener('wheel',e=>{if(!e.deltaY||e.shiftKey)return;e.preventDefault();if(hold)return;const m=spot(e.clientX,e.clientY);go(cv.view39.V.from(...m),m,(cam45?cam45.z:1)*Math.exp(-clamp(e.deltaY*(e.deltaMode?33:1),-60,60)/(e.ctrlKey?120:220)));show();clearTimeout(rest);rest=setTimeout(()=>{if(cv.isConnected){const Y=scrollY;play39();scrollTo(0,Y)}},200)},{passive:false})
- cv.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&!e.button){clearTimeout(rest);hold={id:e.pointerId,x:e.clientX,y:e.clientY,g:cv.view39.V.from(...spot(e.clientX,e.clientY)),z:cam45?cam45.z:1};try{cv.setPointerCapture(e.pointerId)}catch{}}})
+ cv.addEventListener('pointerdown',e=>{if(e.isPrimary&&!e.button&&!pinch45){clearTimeout(rest);hold={id:e.pointerId,mouse:e.pointerType==='mouse',x:e.clientX,y:e.clientY,g:cv.view39.V.from(...spot(e.clientX,e.clientY)),z:cam45?cam45.z:1};try{cv.setPointerCapture(e.pointerId)}catch{}}})
  cv.addEventListener('pointermove',e=>{
   if(!hold||e.pointerId!==hold.id)return
   if(!(e.buttons&1))return drop(e) // let go where the page could not see it
-  if(!pinch45){if(Math.hypot(e.clientX-hold.x,e.clientY-hold.y)<5)return;pinch45={};cv.style.cursor='grabbing'}
+  if(!pinch45){const dx=Math.abs(e.clientX-hold.x),dy=Math.abs(e.clientY-hold.y);if(Math.hypot(dx,dy)<(hold.mouse?5:8))return;if(zoom&&!hold.mouse&&dx>=dy){hold=null;return}pinch45={};cv.style.cursor='grabbing'}
   go(hold.g,spot(e.clientX,e.clientY),hold.z);show()
  })
  const drop=e=>{if(!hold||e.pointerId!==hold.id)return;hold=null;if(!pinch45){if(cam45)rest=setTimeout(()=>{if(cv.isConnected){const Y=scrollY;play39();scrollTo(0,Y)}},200);return}pinch45=null;swipe43=performance.now();cancelAnimationFrame(wait);const Y=scrollY;play39();scrollTo(0,Y)}
@@ -5990,7 +5990,7 @@ html .top43{display:flex;align-items:center;justify-content:space-between;gap:10
 html .voice43{display:inline-flex;align-items:center;gap:6px;flex:none;min-height:44px;padding:0 12px;border:1.5px solid var(--rule);border-radius:22px;background:var(--bg);color:var(--ink);font:inherit;font-size:14px}
 html .voice43.on43{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 @media (max-width:350px){html .left39{padding:3px 7px}html .left39 b{font-size:20px}html .left39 span{font-size:11px}html .map42{right:8px;padding:0 6px}html .red41{min-width:124px;padding:0 10px}html .undo43{right:calc(50% + 72px)}}
-html #map39{touch-action:pan-x pan-y}
+html #map39{touch-action:none}
 html .card39 .wn39.ok39:before{background:#3fa75a}
 html .chg45{min-height:44px;margin:-10px 0 -10px 4px;padding:0 8px;border:0;background:transparent;color:inherit;font:inherit;text-decoration:underline;text-underline-offset:3px}
 html .set45 h3{margin:22px 0 10px;font-size:17px;font-weight:600;color:var(--ink)}html .set45 h3:first-child{margin-top:4px}
