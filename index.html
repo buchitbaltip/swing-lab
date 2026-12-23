@@ -2204,7 +2204,7 @@ function save6(key,obj){
 function get6(key,fallback={}){try{return JSON.parse(localStorage.getItem(localKey6(key))||'null')??fallback}catch{return fallback}}
 function accountPanel(msg=''){
  const signed=!!member
- show('<h3>'+(signed?'Profile Swing Lab':'สมัครหรือเข้าสู่ระบบ')+'</h3><p id="who6"></p><p>เปิดใช้ free ทุก feature ระหว่างทดสอบ</p><p>'+(signed?'ผลวิเคราะห์ ถุงกอล์ฟ และ scorecard ซิงก์กับบัญชีนี้ เปิดได้ทุกเครื่อง ไฟล์ clip ต้นฉบับและรูปบัตรคะแนนอยู่เฉพาะเครื่องที่ upload':'Mode ผู้เยี่ยมชมเก็บข้อมูลใน browser นี้เท่านั้น ล้างข้อมูล web แล้วประวัติจะหาย เข้าสู่ระบบเพื่อซิงก์ข้ามเครื่อง')+'</p>'+
+ show('<h3>'+(signed?'Profile Swing Lab':'สมัครหรือเข้าสู่ระบบ')+'</h3><p id="who6"></p><p>เปิดใช้ free ทุก feature ระหว่างทดสอบ</p><p>'+(signed?'ผลวิเคราะห์ ถุงกอล์ฟ scorecard และรูปบัตรคะแนน ซิงก์กับบัญชีนี้ เปิดได้ทุกเครื่อง ไฟล์ clip ต้นฉบับอยู่เฉพาะเครื่องที่ upload':'Mode ผู้เยี่ยมชมเก็บข้อมูลใน browser นี้เท่านั้น ล้างข้อมูล web แล้วประวัติจะหาย เข้าสู่ระบบเพื่อซิงก์ข้ามเครื่อง')+'</p>'+
  (signed?'<label>เพศ (ไม่บังคับ)<select id="profile6"><option value="">ไม่ระบุ</option><option value="w">หญิง</option><option value="m">ชาย</option></select></label><p>ใช้เลือกกลุ่มเปรียบเทียบความเร็ว คุณเปลี่ยนกลุ่มเองได้</p><button class="btn s" id="exit6">ออกจากระบบ</button>':
  '<p>ครั้งแรก Google จะสร้างบัญชี Swing Lab ให้อัตโนมัติ ประวัติที่ลองก่อนเข้าสู่ระบบยังอยู่ใน mode ผู้เยี่ยมชม</p><button class="btn p" id="sign6">เข้าสู่ระบบด้วย Google</button>')+'<p id="authMsg6" role="status"></p>')
  $('#who6').textContent=member?.email||''
@@ -2303,15 +2303,19 @@ function api29(){
  return apiP29||=(async()=>{
   const [app,f]=await Promise.all([import(APP29),import(FS29)])
   const db=f.getFirestore(app.getApp('swingLab'))
-  const shots=uid=>f.collection(db,'users',uid,'shots'),one=(uid,id)=>f.doc(db,'users',uid,'shots',String(id))
-  const part=(uid,id,i)=>f.doc(db,'users',uid,'shots',String(id),'p',String(i))
+  const box=name=>{
+  const shots=uid=>f.collection(db,'users',uid,name),one=(uid,id)=>f.doc(db,'users',uid,name,String(id))
+  const part=(uid,id,i)=>f.doc(db,'users',uid,name,String(id),'p',String(i))
+  return {
+   async list(uid){return (await f.getDocs(shots(uid))).docs.map(d=>({id:d.id,...d.data()}))},
+   async get(uid,id){const q=await f.getDocs(f.collection(db,'users',uid,name,String(id),'p'));return q.docs.map(d=>[+d.id,d.data().d]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]).join('')},
+   async put(uid,id,t,str,old=0){const b=f.writeBatch(db),n=Math.ceil(str.length/600000);for(let i=0;i<n;i++)b.set(part(uid,id,i),{d:str.slice(i*600000,(i+1)*600000)});for(let i=n;i<old;i++)b.delete(part(uid,id,i));b.set(one(uid,id),{t,n,del:false});await b.commit()},
+   async del(uid,id,t,old=0){const b=f.writeBatch(db);for(let i=0;i<old;i++)b.delete(part(uid,id,i));b.set(one(uid,id),{t,n:0,del:true});await b.commit()}
+  }}
   return {
    async getKV(uid){const d=await f.getDoc(f.doc(db,'users',uid,'kv','main'));return d.exists()?d.data().v||{}:null},
    async putKV(uid,v){await f.setDoc(f.doc(db,'users',uid,'kv','main'),{v,t:Date.now()})},
-   async list(uid){return (await f.getDocs(shots(uid))).docs.map(d=>({id:d.id,...d.data()}))},
-   async get(uid,id){const q=await f.getDocs(f.collection(db,'users',uid,'shots',String(id),'p'));return q.docs.map(d=>[+d.id,d.data().d]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]).join('')},
-   async put(uid,id,t,str,old=0){const b=f.writeBatch(db),n=Math.ceil(str.length/600000);for(let i=0;i<n;i++)b.set(part(uid,id,i),{d:str.slice(i*600000,(i+1)*600000)});for(let i=n;i<old;i++)b.delete(part(uid,id,i));b.set(one(uid,id),{t,n,del:false});await b.commit()},
-   async del(uid,id,t,old=0){const b=f.writeBatch(db);for(let i=0;i<old;i++)b.delete(part(uid,id,i));b.set(one(uid,id),{t,n:0,del:true});await b.commit()}
+   ...box('shots'),cards:box('cards')
   }
  })().catch(e=>{apiP29=null;throw e})
 }
@@ -2345,7 +2349,7 @@ async function sync29(){
  if(busy29){again29=true;return busy29}
  busy29=(async()=>{
   const uid=owner6,token=epoch6,live=()=>owner6===uid&&epoch6===token
-  let changed=false
+  let changed=false,photos=false
   state29='run';text29()
   try{
    const api=await wait29(api29())
@@ -2380,14 +2384,47 @@ async function sync29(){
      keepMeta29(m)
     }
    }
+   // 3. scorecard photos
+   if(api.cards&&await cards64(api.cards,uid,m,live))photos=true
+   if(!live())return
    state29='ok';last29=Date.now()
   }catch(e){
    if(live())state29=/permission|not-found|failed-precondition|NOT_FOUND|not exist|has not been used/i.test(String(e?.code||'')+' '+String(e?.message||''))?'setup':'off'
   }finally{
-   if(live()){text29();if(changed)reshow29()}
+   if(live()){text29();if(changed)reshow29();else if(photos&&!draft14)rounds14()}
   }
  })()
  try{await busy29}finally{busy29=null;if(again29){again29=false;push29()}}
+}
+// v64: each round with a photo has a photo version (pv; 1 for photos saved before v64). The device holding that version uploads it, the others download it.
+// A photo is removed only for a round this device has synced before and that is now gone.
+async function cardStore64(mode,key,data){
+ const db=await photoDB14()
+ return new Promise((ok,no)=>{const t=db.transaction('p',mode==='get'?'readonly':'readwrite'),st=t.objectStore('p')
+  let a,b
+  if(mode==='get'){a=st.get(key);b=st.get(key+'.v')}else if(mode==='put'){st.put(data.d,key);st.put(data.v,key+'.v')}else{st.delete(key);st.delete(key+'.v')}
+  t.oncomplete=()=>ok(mode==='get'&&a.result?{d:a.result,v:b.result||1}:null);t.onerror=t.onabort=()=>no(t.error)})
+}
+async function cards64(api,uid,m,live){
+ const key=id=>'swing6.'+uid+'.round.'+id,rounds=new Map(roundsGet14().map(r=>[String(r.id),r])),had=m.cards||(m.cards={})
+ if(![...rounds.values()].some(r=>r.photo)&&!Object.keys(had).length)return false
+ const theirs=new Map((await wait29(api.list(uid))).map(x=>[String(x.id),x]));let got=false
+ for(const [id,r] of rounds){
+  if(!live())return got
+  if(!r.photo)continue
+  const v=r.pv||1,t=theirs.get(id),rt=t&&!t.del?t.t:0,mine=await cardStore64('get',key(id))
+  if(mine?.v===v){if(rt<v)await wait29(api.put(uid,id,v,mine.d,t?.n||0),60000);else if(rt>v)continue}
+  else if(rt===v){const d=await wait29(api.get(uid,id),60000);if(!live())return got;if(!/^data:image\//.test(d))continue;await cardStore64('put',key(id),{d,v});got=true}
+  else continue
+  had[id]=v;if(live())keepMeta29(m)
+ }
+ for(const id of Object.keys(had)){
+  if(!live())return got
+  if(rounds.has(id))continue
+  const t=theirs.get(id);if(t&&!t.del)await wait29(api.del(uid,id,Date.now(),t.n||0))
+  await cardStore64('del',key(id));delete had[id];if(live())keepMeta29(m)
+ }
+ return got
 }
 // Show downloaded data. Wait until no clip is being analysed and no dialog is open.
 function reshow29(){
@@ -4498,7 +4535,7 @@ $('#rCard14').addEventListener('change',e=>{
 })
 $('#rPhoto14').onchange=async e=>{
  const f=e.target.files[0];e.target.value='';if(!f)return
- try{photoData14=await shrink14(f);drawForm14()}catch(err){$('#rMsg14').textContent=err.message}
+ try{photoData14=await shrink14(f);draft14.pv=Date.now();drawForm14()}catch(err){$('#rMsg14').textContent=err.message}
 }
 $('#roundForm14').onsubmit=async e=>{
  e.preventDefault()
@@ -4508,7 +4545,7 @@ $('#roundForm14').onsubmit=async e=>{
  if(blank&&!photoData14&&!draft14.photo){$('#rMsg14').textContent='ใส่รูปบัตรคะแนน หรือกรอก score อย่างน้อย 1 หลุม';return}
  $('#rMsg14').textContent=''
  const r=draft14
- if(photoData14){try{await photo14('put',r.id,photoData14);r.photo=true}catch{if(blank){$('#rMsg14').textContent='บันทึกรูปไม่ได้ ลองอีกครั้ง';return}$('#rMsg14').textContent='บันทึกรูปไม่ได้ เก็บเฉพาะ score';r.photo=false}}
+ if(photoData14){try{await cardStore64('put',localKey6('round.'+r.id),{d:photoData14,v:r.pv||1});r.photo=true}catch{if(blank){$('#rMsg14').textContent='บันทึกรูปไม่ได้ ลองอีกครั้ง';return}$('#rMsg14').textContent='บันทึกรูปไม่ได้ เก็บเฉพาะ score';r.photo=false}}
  const list=roundsGet14().filter(x=>x.id!==r.id);list.push(r);save6('rounds14',list)
  draft14=null;photoData14=null;open14=r.id;rounds14()
 }
@@ -4516,7 +4553,7 @@ $('#roundList14').addEventListener('click',async e=>{
  const t=e.target.closest('button');if(!t)return
  if(t.dataset.open){const id=+t.dataset.open;open14=open14===id?null:id;rounds14();return}
  if(t.dataset.edit){const r=roundsGet14().find(x=>x.id===+t.dataset.edit);if(r){newDraft14(r);rounds14();scrollTo({top:$('#roundForm14').getBoundingClientRect().top+scrollY-80})}return}
- if(t.dataset.del){const id=+t.dataset.del;if(!confirm('ลบรอบนี้และรูปบัตรคะแนน? กู้คืนไม่ได้'))return;save6('rounds14',roundsGet14().filter(x=>x.id!==id));photo14('del',id).catch(()=>{});open14=null;rounds14()}
+ if(t.dataset.del){const id=+t.dataset.del;if(!confirm('ลบรอบนี้และรูปบัตรคะแนน? กู้คืนไม่ได้'))return;save6('rounds14',roundsGet14().filter(x=>x.id!==id));cardStore64('del',localKey6('round.'+id)).catch(()=>{});open14=null;rounds14()}
 })
 
 /* ---------- small illustrations (drawn here, free to use) ---------- */
