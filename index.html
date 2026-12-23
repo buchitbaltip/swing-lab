@@ -5675,9 +5675,39 @@ function pinch39(P,s,st,zoom,base){
  for(const t of ['pointerup','pointercancel','lostpointercapture'])cv.addEventListener(t,drop)
 }
 // Before the round: which course, and which colour of tee. Asked once, not on every hole.
+// The course list: a button with the course that is chosen, and under it a search box and the list. Search words in both languages.
+const SAY77={nikanti:'นิกันติ',panya:'ปัญญา อินทรา รามอินทรา',rajpruek:'ราชพฤกษ์ หลักสี่',alpinept:'อัลไพน์ คลองหลวง',gvbangna:'กรีนวัลเลย์ บางพลี samut prakan',dhupa:'ธูปะเตมีย์ ทูปะเตมีย์ ลำลูกกา ทหารอากาศ',amata:'อมตะ สปริง ชลบุรี',huahin:'หลวงหัวหิน รอยัล',seapine:'ซีไพน์ สวนสนประดิพัทธ์ หัวหิน hua hin',singha:'สิงห์ปาร์ค',gassan:'กัซซัน เลกาซี่',alpinecm:'อัลไพน์ สันกำแพง',santiburi:'สันติบุรี เกาะสมุย',gvcm:'ซัมมิท กรีนวัลเลย์ แม่ริม',unico:'ยูนิโก้ แกรนด์ กรุงเทพกรีฑา',phoenix:'ฟีนิกซ์ โกลด์ เมาน์เทน โอเชียน',royalhills:'รอยัลฮิลส์ รอยัล ฮิลล์',srinagarind:'เขื่อนศรีนครินทร์',blackmtn:'แบล็คเมาน์เทน แบล็ค เมาเท่น',watermill:'วอเตอร์มิลล์ วอเตอร์มิล',kantarat:'กานตรัตน์ ทหารอากาศ สนามบิน',royalsamui:'รอยัลสมุย',lakeview:'เลควิว เลค วิว อิมพีเรียล'}
+const CITY77={'นครปฐม':'nakhon pathom','กรุงเทพมหานคร':'bangkok กทม','ปทุมธานี':'pathum thani','สมุทรปราการ':'samut prakan','ชลบุรี':'chonburi','ประจวบคีรีขันธ์':'prachuap khiri khan','ขอนแก่น':'khon kaen','ลำพูน':'lamphun','เชียงใหม่':'chiang mai','สุราษฎร์ธานี':'surat thani','พัทยา':'pattaya','นครนายก':'nakhon nayok','กาญจนบุรี':'kanchanaburi','หัวหิน':'hua hin','เพชรบุรี':'phetchaburi','ชะอำ':'cha-am','เกาะสมุย':'koh samui','ดอนเมือง':'don mueang','บางนา':'bang na'}
+const key77=t=>t.toLowerCase().normalize('NFC').replace(/[^\p{L}\p{M}\p{N}]+/gu,''),words77=m=>key77([m.name,m.at,SAY77[m.id]||'',...Object.keys(CITY77).filter(k=>m.at.includes(k)).map(k=>CITY77[k])].join(' '))
+const about77=m=>esc14(m.at)+' · '+m.holes.length+' หลุม'+(m.note?' · '+esc14(m.note):'')
+function pick77(){
+ return '<div class="pick77"><button class="pick45 cur77" data-open77="1" aria-expanded="false" aria-controls="drop77" aria-describedby="where45"><b>'+esc14(COURSE39.name)+'</b><span>'+about77(COURSE39)+'</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>'+
+  '<div class="drop77" id="drop77" hidden><input id="find77" type="search" placeholder="ค้นหาชื่อสนามหรือจังหวัด" aria-label="ค้นหาชื่อสนามหรือจังหวัด" aria-controls="list77" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">'+
+  '<p class="none77" role="status"></p><div class="list77" id="list77" role="group" aria-label="สนาม">'+[...MAPS69].sort((a,b)=>a.name.localeCompare(b.name,'en')).map(m=>'<button data-course69="'+m.id+'" data-w77="'+esc14(words77(m))+'" aria-pressed="'+(m===COURSE39)+'"><b>'+esc14(m.name)+'</b><span>'+about77(m)+'</span></button>').join('')+'</div></div></div>'
+}
+function open77(on){
+ const d=$('#drop77'),b=$('.cur77');if(!d||d.hidden===!on)return
+ d.hidden=!on;b.setAttribute('aria-expanded',on)
+ if(on){$('#find77').value='';find77();const l=$('#list77'),c=l.querySelector('[aria-pressed=true]');if(c)l.scrollTop=c.offsetTop-l.offsetTop-60;if(matchMedia('(pointer:fine)').matches)$('#find77').focus({preventScroll:true})}
+}
+function find77(){
+ const w=$('#find77').value.split(/\s+/).map(key77).filter(Boolean);let n=0
+ for(const b of $('#list77').children){b.hidden=!w.every(k=>b.dataset.w77.includes(k));n+=!b.hidden}
+ $('.none77').textContent=n?'':'ไม่พบสนามนี้ ตอนนี้มี '+MAPS69.length+' สนาม'
+}
+$('#oncourse').addEventListener('input',e=>{if(e.target.id==='find77'){find77();$('#list77').scrollTop=0}})
+$('#oncourse').addEventListener('keydown',e=>{
+ if(!e.target.closest('.pick77')||$('#drop77').hidden||e.isComposing)return
+ const v=[...$('#list77').children].filter(b=>!b.hidden),i=v.indexOf(e.target)
+ if(e.key==='Escape'){e.preventDefault();open77(false);$('.cur77').focus()}
+ else if(e.key==='ArrowDown'){e.preventDefault();v[Math.min(v.length-1,i+1)]?.focus()}
+ else if(e.key==='ArrowUp'){e.preventDefault();(i>0?v[i-1]:$('#find77')).focus()}
+ else if(e.key==='Enter'&&e.target.id==='find77'){e.preventDefault();if(v.length===1)v[0].click();else e.target.blur()}
+})
+document.addEventListener('pointerdown',e=>{if(!e.target.closest?.('.pick77'))open77(false)})
 function setup45(box){
  $('#roundAt45').textContent='เลือกสนามกับ tee ก่อนเริ่ม'
- box.innerHTML='<div class="set45"><h3 id="where45">ออกรอบที่ไหน</h3><div class="cols45 maps69" role="group" aria-labelledby="where45">'+MAPS69.map(m=>'<button class="pick45" data-course69="'+m.id+'" aria-pressed="'+(m===COURSE39)+'"><b>'+esc14(m.name)+'</b><span>'+esc14(m.at)+' · '+m.holes.length+' หลุม'+(m.note?' · '+esc14(m.note):'')+'</span></button>').join('')+'</div>'+
+ box.innerHTML='<div class="set45"><h3 id="where45">ออกรอบที่ไหน</h3>'+pick77()+
   '<h3 id="col45">'+(COURSE39.card?'tee หมุดสีอะไร':'ตีจาก tee ไหน')+'</h3><div class="cols45" role="group" aria-labelledby="col45">'+Object.entries(card69()).map(([k,[n,c,y]])=>{return '<button class="pick45" data-tee45="'+k+'" aria-pressed="'+(k===color45)+'">'+(c?'<i style="background:'+c+'"></i>':'')+'<b>'+n+'</b><span>'+y.reduce((a,b)=>a+b).toLocaleString('en-US')+' หลา</span></button>'}).join('')+'</div>'+
   (COURSE39.card?'':'<p class="fine39">ระยะของสนามนี้วัดจากแผนที่ อาจไม่ตรงกับใบ score ของสนาม</p>')+
   (COURSE39.approx?'<p class="fine39">'+(COURSE39.approx===1?'fairway กับจุด tee ':COURSE39.approx)+'ของสนามนี้วาดประมาณจากแนวหลุม ไม่ใช่ตำแหน่งจริง</p>':'')+
@@ -5710,6 +5740,7 @@ $('#oncourse').addEventListener('click',e=>{
   else if(d.tee56){cam45=null;fix55={at:true};if(auto39&&auto39.S.hole>=0){auto39.tap=true;aim40=null;ball39=null}else tap41(teeAt41(),'tee')}
   else if(d.back41){cam45=null;if(auto39&&auto39.S.hole>=0){auto39.back();aim40=null}else{ask41++;delete man41.msg[man41.n];man41.n=Math.max(0,man41.n-1);man41.map=false}}
   else if(d.next39){cam45=null;if(auto39)auto39.next();aim40=null}
+  else if(d.open77){open77($('#drop77').hidden);return}
   else if(d.course69)setCourse69(d.course69)
   else if(d.tee45){color45=d.tee45;try{localStorage.setItem(TEE45,color45)}catch{}}
   else if(d.start45){going45=true;newMan41();open44='';play39();scrollTo(0,Math.max(0,scrollY+$('#oncourse').getBoundingClientRect().top-70));return}
@@ -5723,7 +5754,7 @@ $('#oncourse').addEventListener('click',e=>{
    else if(!navigator.geolocation)say39='เครื่องนี้ใช้ GPS ไม่ได้ กด Shot 1 แล้วใช้ปุ่มรูปลูกกอล์ฟแทน'
    else{fix55=null;say39='กำลังหาตำแหน่ง';gps39={};auto39=follow39(COURSE39,teeList39,reach39);said43='';wake43();wake39();gps39.beat=setInterval(()=>{const g=gps39;if(g?.at&&Date.now()/1e3-g.at[0]>1.4&&(Date.now()/1e3-g.at[0]<9||auto39&&auto39.S.mode!=='move'))step39(Date.now()/1e3,...g.at.slice(1))},1000);gps39.id=navigator.geolocation.watchPosition(gotGps39,()=>{stopGps39();say39='ใช้ GPS ไม่ได้ กด Shot 1 แล้วใช้ปุ่มรูปลูกกอล์ฟแทน';play39()},{enableHighAccuracy:true,maximumAge:3000,timeout:20000})}
   }else return
-  const y=scrollY;play39();scrollTo(0,y);if(d.course69)$('[data-course69="'+d.course69+'"]')?.focus({preventScroll:true});if(d.tee45)$('[data-tee45="'+color45+'"]')?.focus({preventScroll:true});for(const c of ['.red41','.map42','.undo43','.fix55'])if(t.matches(c))$(c)?.focus({preventScroll:true});return
+  const y=scrollY;play39();scrollTo(0,y);if(d.course69)$('.cur77')?.focus({preventScroll:true});if(d.tee45)$('[data-tee45="'+color45+'"]')?.focus({preventScroll:true});for(const c of ['.red41','.map42','.undo43','.fix55'])if(t.matches(c))$(c)?.focus({preventScroll:true});return
  }
  if(m){
   if(!fix55||performance.now()-swipe43<350)return // the end of a swipe is not a tap
@@ -5995,7 +6026,7 @@ $('#pack').addEventListener('change',async ev=>{
  if(edit39===e)redo39()
 })
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&drag49?.box)drop49(false);else if(e.key==='Escape'&&(edit39||trim47)&&page14==='pack'){if(edit39)edit39=edit39.from||null;else trim47=false;pack39()}})
-addEventListener('resize',()=>play39())
+addEventListener('resize',()=>{if($('#drop77')?.hidden!==false)play39()}) // the keyboard of a phone resizes the page: keep the open list
 $('#bagArt14').innerHTML=ART14.bag;$('#roundArt14').innerHTML=ART14.card
 route14()
 
@@ -6775,7 +6806,13 @@ html .card39 .wn39.ok39:before{background:#3fa75a}
 html .chg45{min-height:44px;margin:-10px 0 -10px 4px;padding:0 8px;border:0;background:transparent;color:inherit;font:inherit;text-decoration:underline;text-underline-offset:3px}
 html .set45 h3{margin:22px 0 10px;font-size:17px;font-weight:600;color:var(--ink)}html .set45 h3:first-child{margin-top:4px}
 html .cols45{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-html .maps69 .pick45{align-content:start}html .maps69 .pick45 b,html .maps69 .pick45[aria-pressed=true] b{font-size:15px;line-height:1.3;text-wrap:balance}
+html .pick77{position:relative}html .pick45.cur77{padding-right:48px}html .cur77 svg{position:absolute;right:16px;top:50%;width:22px;height:22px;margin-top:-11px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}html .cur77[aria-expanded=true] svg{transform:rotate(180deg)}
+html .drop77{margin-top:8px;border:1.5px solid var(--rule);border-radius:16px;overflow:hidden}html .drop77[hidden],html .list77 button[hidden]{display:none}
+html .drop77 input{display:block;box-sizing:border-box;width:calc(100% - 20px);height:48px;margin:10px;padding:0 14px;border:1.5px solid var(--rule);border-radius:12px;background:transparent;color:var(--ink);font:inherit;font-size:16px}html .drop77 input::placeholder{color:var(--mute);opacity:1}
+html .none77{margin:0;padding:4px 16px 16px;color:var(--mute);font-size:15px}html .none77:empty{display:none}
+html .list77{max-height:min(360px,46vh);overflow-y:auto;overscroll-behavior:contain}
+html .list77 button{display:grid;justify-items:start;gap:2px;width:100%;min-height:56px;padding:9px 16px;border:0;border-top:1px solid var(--rule);border-radius:0;background:transparent;color:var(--ink);font:inherit;text-align:left}
+html .list77 b,html .list77 button[aria-pressed=true] b{font-size:16px;font-weight:600;line-height:1.3;color:var(--ink)}html .list77 span{font-size:13px;color:var(--mute)}html .list77 button[aria-pressed=true],html .list77 button:hover{background:var(--soft);border-color:var(--rule);box-shadow:none}html .list77 button:focus-visible{outline:2px solid var(--ink);outline-offset:-3px}
 html .pick45{position:relative;display:grid;justify-items:start;gap:2px;width:100%;min-height:64px;padding:12px 16px;border:1.5px solid var(--rule);border-radius:16px;background:transparent;color:var(--ink);font:inherit;text-align:left}
 html .pick45 b,html .pick45[aria-pressed=true] b{font-size:17px;font-weight:600;color:var(--ink)}html .pick45 span{font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
 html .pick45 i{position:absolute;right:14px;top:14px;width:22px;height:22px;border-radius:50%;box-shadow:inset 0 0 0 1.5px rgba(120,130,125,.7)}
