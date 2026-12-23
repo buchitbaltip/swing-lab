@@ -522,7 +522,7 @@ html #shotTable33 .del33:hover{border-color:currentColor}
 
 <section class="band page14" id="mybag" aria-labelledby="bagTitle14"><div class="wrap narrow14"><div class="head14"><div><p class="cap14">MY BAG</p><h2 id="bagTitle14">ถุงกอล์ฟของฉัน</h2><p>เลือกไม้และใส่ระยะไว้ เปิดดูได้ตอนออกรอบ</p></div><div id="bagArt14"></div></div><div class="seg14 seg15" id="bagSeg14"><button data-bagview="bag"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg>จัดถุง</button><button data-bagview="play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 21V3"/><path d="M7.5 3.5l10 3.5-10 3.5z" fill="currentColor"/><ellipse cx="12" cy="20.5" rx="7" ry="1.6"/></svg>ออกรอบ</button></div><div id="bagBody14"></div></div></section><section class="band page14" id="pack" aria-labelledby="packTitle39"><div class="wrap narrow14"><div class="head14"><div><h2 id="packTitle39">Checklist</h2><p>แตะของที่หยิบใส่รถแล้ว · <span class="hold50">กดค้างแล้ว</span>ลากเพื่อย้าย</p></div></div><div id="packBody39"></div></div></section>
 <section class="band page14" id="oncourse" aria-labelledby="oncourseTitle39"><div class="wrap narrow14"><div class="head14"><div><h2 id="oncourseTitle39">ออกรอบ</h2><p id="roundAt45"></p></div></div><div id="playBody39"></div></div></section>
-<section class="band page14" id="rounds" aria-labelledby="roundTitle14"><div class="wrap narrow14"><div class="head14"><div><p class="cap14">SCORECARD</p><h2 id="roundTitle14">Scorecard</h2><p>ถ่ายรูปบัตรคะแนนเก็บไว้ แล้วกรอก score ทีละหลุมเหมือนบัตรจริง ระบบสรุป score สนาม และหลุมที่คุณตีดีที่สุด</p></div><div id="roundArt14"></div></div><div id="roundStats14"></div><button class="btn p" id="newRound14">＋ บันทึกรอบใหม่</button><form id="roundForm14" hidden novalidate><div class="grid14"><label>สนาม<input id="rCourse14" list="courses14" autocomplete="off" placeholder="พิมพ์ชื่อสนาม" maxlength="80"></label><label>วันที่<input type="date" id="rDate14"></label><label>จำนวนหลุม<select id="rHoles14"><option value="18">18 หลุม</option><option value="9">9 หลุม</option></select></label></div><datalist id="courses14"></datalist><p class="hint14">เลือกจากรายชื่อสนามในไทย หรือพิมพ์ชื่อสนามอื่นได้</p><label class="photo14"><input type="file" id="rPhoto14" accept="image/*" capture="environment"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l1.5-2h7L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><b id="rPhotoTx14">ถ่ายรูป / เลือกรูปบัตรคะแนน</b></span></label><img id="rPrev14" alt="รูปบัตรคะแนนที่เลือก" hidden><div id="rCard14"></div><p id="rTotal14" class="total14"></p><p id="rMsg14" role="status" class="msg14"></p><div class="row14"><button type="submit" class="btn p">บันทึกรอบ</button><button type="button" id="rCancel14">ยกเลิก</button></div></form><div id="roundList14"></div></div></section>
+<section class="band page14" id="rounds" aria-labelledby="roundTitle14"><div class="wrap narrow14"><div class="head14"><div><p class="cap14">SCORECARD</p><h2 id="roundTitle14">Scorecard</h2><p>ถ่ายรูปบัตรคะแนนเก็บไว้ แล้วกรอก score ทีละหลุมเหมือนบัตรจริง ระบบสรุป score สนาม และหลุมที่คุณตีดีที่สุด</p></div><div id="roundArt14"></div></div><div id="roundStats14"></div><button class="btn p" id="newRound14">＋ บันทึกรอบใหม่</button><form id="roundForm14" hidden novalidate><div class="grid14"><label>สนาม<input id="rCourse14" list="courses14" autocomplete="off" placeholder="พิมพ์ชื่อสนาม" maxlength="80"></label><label>วันที่<input type="date" id="rDate14"></label><label>จำนวนหลุม<select id="rHoles14"><option value="18">18 หลุม</option><option value="9">9 หลุม</option></select></label></div><div class="loops62" id="rLoops62" hidden></div><datalist id="courses14"></datalist><p class="hint14">เลือกจากรายชื่อสนามในไทย หรือพิมพ์ชื่อสนามอื่นได้</p><label class="photo14"><input type="file" id="rPhoto14" accept="image/*" capture="environment"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l1.5-2h7L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><b id="rPhotoTx14">ถ่ายรูป / เลือกรูปบัตรคะแนน</b></span></label><img id="rPrev14" alt="รูปบัตรคะแนนที่เลือก" hidden><div id="rCard14"></div><p id="rTotal14" class="total14"></p><p id="rMsg14" role="status" class="msg14"></p><div class="row14"><button type="submit" class="btn p">บันทึกรอบ</button><button type="button" id="rCancel14">ยกเลิก</button></div></form><div id="roundList14"></div></div></section>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 <script>
@@ -4372,6 +4372,15 @@ $('#courses14').innerHTML=COURSES14.map(([n,p])=>'<option value="'+esc14(n)+'">'
  tog.addEventListener('pointerdown',e=>e.preventDefault());box.addEventListener('pointerdown',e=>e.preventDefault())
  tog.onclick=e=>{e.preventDefault();if(box.hidden){draw();inp.focus()}else box.hidden=true}
  box.onclick=e=>{e.preventDefault();const b=e.target.closest('[data-c]');if(!b)return;inp.value=b.dataset.c;box.hidden=true;inp.dispatchEvent(new Event('change'));inp.blur()}}
+// Courses with more than one layout. '=' first: each is a full 18; otherwise each is a nine.
+const LOOPS62={"Pinehurst Golf & Country Club":"North|South|West","Bangsai Country Club":"A|B|C","Bangna Navy Golf Course":"=A|B","Phoenix Gold Golf Bangkok":"North|East|South|West","Royal Thai Army Golf Club":"=New|Old","Windsor Park Golf Club":"A|B|C|D","Panya Indra Golf Club":"A|B|C","Alpine Golf Resort Chiang Mai":"A|B|C","Chiang Mai Highlands Golf":"A|B|C","Lanna Golf Club":"1|2|3","Happy City Golf Resort":"Lakeside|Mountain Breeze|River","Burapha Golf Club":"Augusta|Belfry|Cypress|Dune","Crystal Bay Golf Club":"A|B|C","Greenwood Golf Club":"A|B|C","Phoenix Gold Golf & Country Club":"Lakes|Mountain|Ocean","Plutaluang Navy Golf Course":"East|North|South|West","Siam Country Club Plantation":"Pineapple|Sugar Cane|Tapioca","Khao Kheow Country Club":"A|B|C","Laem Chabang International Country Club":"Lake|Mountain|Valley","Pattana Golf Club & Resort":"Andreas|Brookei|Calypso","Artitaya Golf Resort Kanchanaburi":"Lake|Mountain|River|Valley","Blue Sapphire Golf Resort":"=Canyon|Ocean","Artitaya Chiang Mai Golf Resort":"Canyon|Gold|Mugunghwa","Gassan Khuntan Golf & Resort":"Mountain|River|White Bridge","Narai Hill Golf Resort":"A|B|C","Artitaya Golf Resort":"Arirang|Eucalyptus|Friend|Mango","Cascata Golf Club":"A|B|C|D","Uniland Golf & Country Club":"A|B|C","Mountain Creek Golf Resort":"Creek|Highland|Valley","Lam Luk Ka Country Club":"A|B|C|D","Thanya Golf Club":"A|B|C","Imperial Lake View Golf Club":"Desert|Lake|Link|Mountain","Springfield Royal Country Club":"Lake|Mountain|Valley","Sawang Resort Golf Club":"North|South|West","Blue Canyon Country Club":"=Canyon|Lakes","Black Mountain Golf Club":"East|North|West","Majestic Creek Country Club":"A|B|C","Wangjuntr Golf Park":"=Highland|Jungle|Valley","Lakewood Country Club":"Lake|Rock|Wood","Ekachai Golf & Country Club":"A|B|C"}
+const loopText62=r=>(r.loops||[]).slice(0,r.n===18?2:1).filter(Boolean).join(' + ')
+function drawLoops62(r){
+ const v=LOOPS62[r.course],el=$('#rLoops62');el.hidden=!v;if(!v){el.innerHTML='';return}
+ const full=v[0]==='=',opts=v.replace('=','').split('|'),sel=r.loops||[]
+ const one=(i,label)=>'<label>'+label+'<select data-loop="'+i+'"><option value="">เลือก course</option>'+opts.map(o=>'<option'+(sel[i]===o?' selected':'')+'>'+o+'</option>').join('')+'</select></label>'
+ el.innerHTML=full||r.n===9?one(0,'Course'):one(0,'Course หลุม 1–9')+one(1,'Course หลุม 10–18')
+}
 const roundsGet14=()=>{const v=get6('rounds14',[]);return Array.isArray(v)?v:[]}
 let pdb14=null
 function photoDB14(){
@@ -4427,7 +4436,7 @@ function rounds14(){
  $('#roundStats14').innerHTML=stats||(draft14?'':'<div class="empty14">'+ART14.card+'<p>ยังไม่มีรอบที่บันทึก ถ่ายรูปบัตรคะแนนแล้วกรอก score ระบบจะสรุปสนามและหลุมที่คุณตีดีที่สุด</p></div>')
  $('#roundList14').innerHTML=list.length?'<h3 class="sub14">รอบที่บันทึก</h3>'+list.map(r=>{
   const s=roundSum14(r)
-  return '<article class="round14"><button class="roundTop14" data-open="'+r.id+'" aria-expanded="'+(open14===r.id)+'"><span><b>'+esc14(r.course)+'</b><small>'+dateTH14(r.date)+' · '+r.n+' หลุม'+(s.done?'':' · กรอก '+s.played+'/'+r.n)+(r.photo?' · มีรูป':'')+'</small></span><strong>'+(s.played?s.total:'—')+'<i>'+(s.played?vs14(s.total-s.parPlayed):'')+'</i></strong></button>'+
+  return '<article class="round14"><button class="roundTop14" data-open="'+r.id+'" aria-expanded="'+(open14===r.id)+'"><span><b>'+esc14(r.course)+'</b><small>'+(loopText62(r)?esc14(loopText62(r))+' · ':'')+dateTH14(r.date)+' · '+r.n+' หลุม'+(s.done?'':' · กรอก '+s.played+'/'+r.n)+(r.photo?' · มีรูป':'')+'</small></span><strong>'+(s.played?s.total:'—')+'<i>'+(s.played?vs14(s.total-s.parPlayed):'')+'</i></strong></button>'+
   (open14===r.id?'<div class="roundBody14">'+cardTable14(r,false)+'<div class="pic14" id="pic14-'+r.id+'"></div><div class="row14"><button data-edit="'+r.id+'">แก้ไข</button><button data-del="'+r.id+'" class="del14">ลบรอบนี้</button></div></div>':'')+'</article>'}).join(''):''
  if(open14){const r=list.find(x=>x.id===open14);if(r?.photo)photo14('get',r.id).then(d=>{const el=$('#pic14-'+r.id);if(el&&d)el.innerHTML='<img alt="รูปบัตรคะแนน '+esc14(r.course)+'" src="'+d+'">'}).catch(()=>{})}
 }
@@ -4447,7 +4456,7 @@ function cardTable14(r,edit){
 }
 function drawForm14(){
  const r=draft14,s=roundSum14(r)
- $('#rHoles14').value=r.n;$('#rCourse14').value=r.course;$('#rDate14').value=r.date
+ $('#rHoles14').value=r.n;$('#rCourse14').value=r.course;$('#rDate14').value=r.date;drawLoops62(r)
  $('#rCard14').innerHTML=cardTable14(r,true)
  $('#rTotal14').innerHTML=s.played?'รวม <b>'+s.total+'</b> · '+vs14(s.total-s.parPlayed)+(s.done?'':' · กรอกแล้ว '+s.played+'/'+r.n+' หลุม'):'กรอก score ทีละหลุม'
  $('#rPrev14').hidden=!photoData14;if(photoData14)$('#rPrev14').src=photoData14
@@ -4462,9 +4471,20 @@ function newDraft14(base){
 $('#newRound14').onclick=()=>{newDraft14();rounds14();$('#rCourse14').focus()}
 $('#rCancel14').onclick=()=>{draft14=null;photoData14=null;rounds14()}
 $('#rHoles14').onchange=e=>{draft14.n=+e.target.value;drawForm14()}
+$('#rLoops62').onchange=e=>{
+ const i=+e.target.dataset.loop,v=e.target.value,full=LOOPS62[draft14.course][0]==='=',len=full?18:9,L=draft14.loops=[draft14.loops?.[0]||'',draft14.loops?.[1]||''];L[i]=v
+ // Reuse the pars from the last card on the same nine (or the same 18).
+ if(v&&draft14.par.slice(i*9,i*9+len).every(p=>p===4)){
+  const prev=roundsGet14().filter(r=>r.course===draft14.course&&r.id!==draft14.id&&(r.loops||[]).slice(0,r.n===18&&!full?2:1).includes(v)&&(!full||r.n===18)).sort((a,b)=>b.date.localeCompare(a.date))[0]
+  if(prev){const k=full?0:prev.loops.indexOf(v)*9;draft14.par.splice(i*9,len,...prev.par.slice(k,k+len));drawForm14()}
+ }
+}
 $('#rDate14').onchange=e=>{draft14.date=e.target.value||draft14.date}
 $('#rCourse14').onchange=e=>{
- draft14.course=e.target.value.trim().slice(0,80)
+ const was=draft14.course;draft14.course=e.target.value.trim().slice(0,80)
+ if(draft14.course!==was)delete draft14.loops
+ drawLoops62(draft14)
+ if(LOOPS62[draft14.course])return
  // Reuse the pars from the last card at this course.
  const prev=roundsGet14().filter(r=>r.course===draft14.course&&r.id!==draft14.id).sort((a,b)=>b.date.localeCompare(a.date))[0]
  if(prev&&draft14.par.every(p=>p===4)){draft14.par=prev.par.slice();draft14.n=prev.n;drawForm14()}
@@ -4484,10 +4504,11 @@ $('#roundForm14').onsubmit=async e=>{
  e.preventDefault()
  draft14.course=$('#rCourse14').value.trim().slice(0,80)
  if(!draft14.course){$('#rMsg14').textContent='ใส่ชื่อสนามก่อน';$('#rCourse14').focus();return}
- if(!roundSum14(draft14).played){$('#rMsg14').textContent='กรอก score อย่างน้อย 1 หลุม';return}
+ const blank=!roundSum14(draft14).played
+ if(blank&&!photoData14&&!draft14.photo){$('#rMsg14').textContent='ใส่รูปบัตรคะแนน หรือกรอก score อย่างน้อย 1 หลุม';return}
  $('#rMsg14').textContent=''
  const r=draft14
- if(photoData14){try{await photo14('put',r.id,photoData14);r.photo=true}catch{$('#rMsg14').textContent='บันทึกรูปไม่ได้ เก็บเฉพาะ score';r.photo=false}}
+ if(photoData14){try{await photo14('put',r.id,photoData14);r.photo=true}catch{if(blank){$('#rMsg14').textContent='บันทึกรูปไม่ได้ ลองอีกครั้ง';return}$('#rMsg14').textContent='บันทึกรูปไม่ได้ เก็บเฉพาะ score';r.photo=false}}
  const list=roundsGet14().filter(x=>x.id!==r.id);list.push(r);save6('rounds14',list)
  draft14=null;photoData14=null;open14=r.id;rounds14()
 }
@@ -6186,6 +6207,7 @@ html .hero select#club:hover,html .hero #upload:hover{background-color:rgba(255,
 html .grid14 label{min-width:0}
 html .grid14 input[type=date]{-webkit-appearance:none;appearance:none;min-width:0;max-width:100%;display:block;text-align:left}
 html .grid14 input[type=date]::-webkit-date-and-time-value{text-align:left}
+html .loops62{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}html .loops62[hidden]{display:none}html .loops62 label{display:grid;gap:4px;min-width:0;font-size:13px;color:var(--mute)}html .loops62 select{min-height:40px;padding:6px 10px;font:inherit;font-size:15px;color:var(--ink);background:transparent;border:1px solid var(--rule);border-radius:8px;width:100%;box-sizing:border-box}
 html .cwrap26{position:relative}
 html .cwrap26 input{padding-right:42px}
 html .ctog26{position:absolute;right:1px;bottom:1px;width:40px;height:38px;border:0;background:transparent;color:var(--mute);cursor:pointer}
