@@ -1463,9 +1463,9 @@ function showFlight(prog) { // prog 0..1 flight, 1..1.35 roll
 let lastShot9=null
 function hit() {
   optic7=displayed[sc]?.vp7||null;const prev = null; cur = shot(st.club, st.chs, false,st.ballMph,displayed[sc]?.ci===st.club?displayed[sc].fly96||rise88(displayed[sc]):null); const b38=path38(displayed[sc]);cur.seen38=b38.seen;cur.start6=Math.tan(b38.start*Math.PI/180)/.053;cur.curve6=b38.curve/.062
-  $('#ball38').textContent=note38(displayed[sc],cur.carry);{const q=displayed[sc],go=$('#find38');const n=S.filter(lost86).length;go.hidden=!lost86(q);go.textContent=n>1?'วัดลูกจาก clip ทั้ง '+n+' shot':'วัดลูกจาก clip นี้';go.onclick=()=>find38(q)}
+  $('#ball38').textContent=note38(displayed[sc],cur.carry)+(near99(displayed[sc])?' · ไม่เห็นลูก ระยะ ≈ จึงเดาจากความเร็วมือ ลูกที่ตีเบาหรือไม่เต็มหน้าไม้อาจต่างจากจริงมาก':'');{const q=displayed[sc],go=$('#find38');const n=S.filter(lost86).length;go.hidden=!lost86(q);go.textContent=n>1?'วัดลูกจาก clip ทั้ง '+n+' shot':'วัดลูกจาก clip นี้';go.onclick=()=>find38(q)}
   const base = shot(st.club, st.chs, false);
-  $("#rCarry").textContent = Math.round(cur.carry); $("#rTotal").textContent = Math.round(cur.total);
+  {const g=near99(displayed[sc]);$("#rCarry").textContent=g+Math.round(cur.carry);$("#rTotal").textContent=g+Math.round(cur.total)}
   $("#rApex").textContent = Math.round(cur.apex); $("#rHang").textContent = cur.hang.toFixed(1);
   $("#dCarry").textContent = st.fix ? `+${Math.round(cur.carry - base.carry)} จากปัจจุบัน` : "";
   $("#dTotal").textContent = st.fix ? `+${Math.round(cur.total - base.total)} จากปัจจุบัน` : "";
@@ -2646,10 +2646,10 @@ const table=body=>'<table class="statTable"><thead><tr><th>Shot</th><th>mph</th>
 const day90=d=>{const t=new Date(d);return t.getDate()+' '+['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][t.getMonth()]+' '+t.getFullYear()}
 const stamp=s=>s.demo?'ตัวอย่าง':day90(s.id)
 function bag(){
- const gs=groups(),max=Math.max(1,...gs.map(g=>mass(g.a,x=>x.total)||0))
+ const gs=groups(),max=Math.max(1,...gs.map(g=>mass(real99(g.a),x=>x.total)||0))
  const w=v=>Number.isFinite(v)?Math.max(0,100*v/max):0
  $('#bagl').innerHTML=gs.length?'<div class="dist14"><div class="distHead14"><span>ไม้</span><span></span><span>เฉลี่ย<small><em class="c25">Carry</em> / <strong class="t25">Total</strong></small></span></div>'+gs.map(({c,a})=>{
-  const ca=mass(a,x=>x.carry),to=mass(a,x=>x.total)
+  const ca=mass(real99(a),x=>x.carry),to=mass(real99(a),x=>x.total)
   return '<div class="distRow14"><b>'+(()=>{try{return clubIcon14(c)}catch(e){return ''}})()+'<span>'+c.n+'</span></b><span class="distBar14" aria-hidden="true"><i style="width:'+w(to)+'%"></i><i style="width:'+w(ca)+'%"></i></span><span class="last14"><em class="c25">'+fm(ca)+'</em> / <strong class="t25">'+fm(to)+'</strong></span></div>'
  }).join('')+'</div>':'<p>จะแสดงเฉพาะไม้ที่คุณ upload</p>'
  $('#history').innerHTML=''
@@ -2925,7 +2925,12 @@ function ball38(imgs,clock,w,h,zone){
  }
  if(!balls.length)return {why:'noball'}
  const k=clock.map((_,i)=>i).filter(i=>clock[i]>-.12),im=k.map(i=>imgs[i]),t=k.map(i=>clock[i]),scale=Math.max(w,h)/960
- return track38(im,t,w,h,balls,scale)||track38(im,t,w,h,balls,scale,true)||(zone[5]?track38(im,t,w,h,balls,scale,false,{pace:zone[5],lo:zone[6],hi:zone[7]}):null)||{why:'lost'}
+ return track38(im,t,w,h,balls,scale)||track38(im,t,w,h,balls,scale,true)||(zone[5]?track38(im,t,w,h,balls,scale,false,{pace:zone[5],lo:zone[6],hi:zone[7]}):null)||dark()||{why:'lost'}
+ // Against a bright sky the ball is the darker one: look for any change, lighter or darker, under the same rules.
+ function dark(){
+  const bg=median38(im.length>17?Array.from({length:17},(_,i)=>im[Math.round(i*(im.length-1)/16)]):im),any=im.map(L=>{const o=new Uint8Array(L.length);for(let i=0;i<o.length;i++)o[i]=Math.abs(L[i]-bg[i]);return o})
+  return track38(any,t,w,h,balls,scale)||track38(any,t,w,h,balls,scale,true)
+ }
 }
 // Reads the frames around impact from the clip and looks for the ball in them.
 async function flight38(s,tell=()=>{},eye=null){
@@ -3291,28 +3296,27 @@ function rough86(s){
 // Every shot's speed, in log units of a Driver-equivalent club speed. Hands from behind read low and scatter by about 12 %;
 // shots with a tracked ball show how far off this golfer's hands read. Without a ball the golfer's other shots steady the value.
 function fuse86(){
- const join=(...a)=>{let w=0,x=0;for(const [v,sd] of a){const q=1/(sd*sd);w+=q;x+=q*v}return [x/w,Math.sqrt(1/w)]}
- const L=[]
+ const join=(...a)=>{let w=0,x=0;for(const [v,sd] of a){const q=1/(sd*sd);w+=q;x+=q*v}return x/w}
+ // v99: other shots no longer move this one. An account holds different people, and every upload used to shift the old distances.
+ // Against 7 tracked balls the hands read 12 % low and miss by about 20 %, so alone they lean on an ordinary 90 mph Driver swing.
+ const gain=.12,usual=[Math.log(90),.15]
  for(const s of S){
   if(s.demo||!s.m)continue
-  const c=CL[s.ci],hand=s.m.hand86,H=hand>0?Math.log(hand/c.r):null,v=speed86(s);let B=v&&Math.log(v.mph/c.r/c.sm)
+  const c=CL[s.ci],hand=s.m.hand86,H=hand>0?Math.log(hand/c.r)+gain:null,v=speed86(s);let B=v&&Math.log(v.mph/c.r/c.sm)
   if(B!=null&&(B<3.6||B>5||H!=null&&Math.abs(B-H)>.6))B=null
-  if(H!=null||B!=null)L.push({s,c,H,B,sd:v?.sd})
- }
- let a=.04/.0064,w=1/.0064;for(const x of L)if(x.B!=null&&x.H!=null&&!x.s.unsure35){const q=1/(x.sd**2+.01);a+=q*(x.B-x.H);w+=q}
- const gain=a/w
- for(const x of L)[x.x,x.e]=x.B==null?[x.H+gain,.12]:x.H==null?[x.B,Math.hypot(x.sd,.05)]:join([x.H+gain,.12],[x.B,Math.hypot(x.sd,.05)])
- for(const x of L){
-  let v=x.x;const {s,c}=x
-  if(x.B==null){
-   const o=L.filter(y=>y!==x&&!y.s.unsure35);if(o.length>1){const [m,se]=join(...o.map(y=>[y.x,Math.hypot(y.e,.06)]));if(Math.abs(v-m)<.3)v=join([v,.12],[m,Math.hypot(.06,se)])[0]}
-  }
-  s.m.mph=Math.round(Math.exp(v)*c.r);s.m.capped=false
-  s.fly96=null;s.ball86=x.B==null?null:Math.round(Math.exp(x.H==null?x.B:join([x.B,x.sd],[x.H+gain,.14])[0])*c.r*c.sm)
+  if(H==null&&B==null)continue
+  const a=[];if(B!=null)a.push([B,Math.max(.05,v.sd)]);if(H!=null)a.push([H,.2]);if(B==null||v.sd>=.1)a.push(usual)
+  // A soft swing is never lifted towards the usual one when no ball was seen.
+  const x=B==null&&H!=null?Math.min(H,join(...a)):join(...a)
+  s.m.mph=Math.round(Math.exp(x)*c.r);s.m.capped=false
+  s.fly96=null;s.ball86=B==null?null:Math.round(Math.exp(x)*c.r*c.sm)
   if(s.ball86){const r=whole96(s,s.ballMph||s.ball86);s.fly96=r?{la:r.la,sp:r.sp}:null}
   far86(s)
  }
 }
+// No ball speed from the clip: the distance is only a guess from the hands. Averages use measured shots when a club has any.
+const guess99=s=>!!s&&!s.demo&&!s.ballMph&&!s.ball86,near99=s=>guess99(s)&&Number.isFinite(s.carry)?'≈':''
+const real99=a=>{const m=a.filter(s=>!guess99(s));return m.length?m:a}
 function far86(s){if(s.m.mph||s.ballMph){const b=shot(s.ci,(s.m.mph||0)/CL[s.ci].r,false,s.ballMph||s.ball86,s.fly96||rise88(s));s.carry=b.carry;s.total=b.total;s.fit=b.weight}}
 // Real time of still i, seconds from impact.
 function clock86(s){
@@ -4469,7 +4473,7 @@ function pick(i){
  const known=$('#knownSpeed')
  known.hidden=demoMode
  known.textContent=s.ballMph?'แก้ความเร็วลูกจากเครื่องวัด':'เพิ่มความเร็วลูกจากเครื่องวัด (ถ้ามี)'
- $('#modelNote').textContent=demoMode?'':(s.ballMph?'ใช้ความเร็วลูก '+s.ballMph+' mph จากเครื่องวัด · ':s.ball86?'ความเร็วลูก '+s.ball86+' mph วัดจากลูกใน clip · ':m.mph?'ความเร็วลูกคำนวณจากความเร็วหัวไม้โดยประมาณ · ':'')+
+ $('#modelNote').textContent=demoMode?'':(s.ballMph?'ใช้ความเร็วลูก '+s.ballMph+' mph จากเครื่องวัด · ':s.ball86?'ความเร็วลูก '+s.ball86+' mph วัดจากลูกใน clip · ':m.mph?'ไม่ได้วัดความเร็วลูก ระยะเดาจากความเร็วมือ · ':'')+
  (s.fly96?'เวลาลอยและจุดตกคำนวณจากเส้นทางลูกใน clip':s.fit>0?'ใช้ model CaddieSet ร่วมกับวิถีจำลองสำหรับ '+(CL[s.ci].id==='D'?'Carry และ Total':'Carry ส่วน Total ใช้สูตรเดิม')+' · สมมติหน่วยชุดฝึกเป็น meter และ meter ต่อวินาที ยังไม่ยืนยันความแม่นจาก clip มือถือ':s.carry?'ใช้สูตรวิถีจำลอง เนื่องจากไม้หรือความเร็วอยู่นอกช่วง model':'')
  known.onclick=()=>{
   if(demoMode)return
@@ -4517,7 +4521,7 @@ function shots33(s,demo){
  const strip=$('#shots'),on=strip.querySelector('[aria-pressed=true]'),A=strip.getBoundingClientRect(),B=on.getBoundingClientRect();if(B.left<A.left||B.right>A.right)strip.scrollLeft+=B.left-A.left-20
  $('#shotTable33').innerHTML='<table><thead><tr><th scope="col">ไม้</th><th scope="col">วันที่</th><th scope="col">Carry</th><th scope="col">Total</th><th scope="col"><span class="sr33">ลบ</span></th></tr></thead><tbody>'+rows.map(r=>{
   const i=S.indexOf(r),name=r.club+' '+stamp(r)
-  return '<tr data-row="'+i+'"'+(r===s?' class="on33"':'')+'><td><button class="open33"'+(r===s?' aria-current="true"':'')+' aria-label="ดู '+name+' Carry '+fm(r.carry)+' yd">'+r.club+'</button></td><td>'+stamp(r)+'</td><td>'+fm(r.carry)+'</td><td>'+fm(r.total)+'</td><td><button class="del33" data-del="'+i+'" aria-label="ลบ '+name+'">ลบ</button></td></tr>'
+  return '<tr data-row="'+i+'"'+(r===s?' class="on33"':'')+'><td><button class="open33"'+(r===s?' aria-current="true"':'')+' aria-label="ดู '+name+' Carry '+fm(r.carry)+' yd">'+r.club+'</button></td><td>'+stamp(r)+'</td><td>'+near99(r)+fm(r.carry)+'</td><td>'+near99(r)+fm(r.total)+'</td><td><button class="del33" data-del="'+i+'" aria-label="ลบ '+name+'">ลบ</button></td></tr>'
  }).join('')+'</tbody></table>'+(cut?'<button class="more33">ดูทั้งหมด</button>':'')
  $('#shots').onclick=e=>{
   const b=e.target.closest('button');if(!b)return
@@ -4697,7 +4701,7 @@ function clubIcon14(c){return pic16(club16(clubKey14(c)))}
 function bagArt15(ci,cls){return '<img class="pack18 '+(cls||'art14')+'" alt="" aria-hidden="true" src="'+(art18.bag[ci|0]||art18.bag[0])+'">'}
 /* distances: one set per player, shared by every bag */
 function shotsByClub14(){const m=new Map();for(const s of S){if(s.demo||!Number.isFinite(s.carry))continue;const a=m.get(s.ci)||[];a.push(s);m.set(s.ci,a)}return m}
-function vid15(k,stats){const i=clubIndex14(k),a=i<0?[]:stats.get(i)||[];return a.length?{n:a.length,carry:Math.round(mass(a,x=>x.carry)),total:Math.round(mass(a,x=>x.total))}:null}
+function vid15(k,stats){const i=clubIndex14(k),a=real99(i<0?[]:stats.get(i)||[]);return a.length?{n:a.length,carry:Math.round(mass(a,x=>x.carry)),total:Math.round(mass(a,x=>x.total))}:null}
 const dmap16=()=>{const v=get6('dist16',{});return v&&typeof v==='object'?v:{}}
 function dist14(item,stats,dm){
  const k=item.k||item,o=(dm||dmap16())[k]||{},v=vid15(k,stats),mc=Number.isFinite(o.mc)?o.mc:null,mt=Number.isFinite(o.mt)?o.mt:null
