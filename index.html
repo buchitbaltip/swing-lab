@@ -2145,6 +2145,7 @@ const gtrailGeo = new T.BufferGeometry(), gtrail = new T.Line(gtrailGeo, new T.L
 const PH = [["address","ตั้งท่า"],["top","ขึ้นไม้สุด"],["impact","กระทบ"],["finish","จบวง"]];
 const VIEWS = {cam: [[2.12, 1.44, 4.56], [.37, 1.14, 0]], face: [[5.12, 1.34, 0], [0, 1.15, 0]], top: [[.2, 6.2, .01], [.2, 0, 0]]};
 let S = [], sc = 0, gh = -1, f = 0, playing = false, last = 0, sOn = false;
+const last101 = s => s.w.length - 1 + (s.tail101?.length || 0);
 const keys = s => { const p = s.phases; return [0, p.address, p.top, p.impact, p.finish, s.w.length - 1]; };
 const u2f = (s, u) => { const k = keys(s), i = Math.max(0, Math.min(4, Math.floor(u))); return k[i] + (k[i + 1] - k[i]) * (u - i); };
 const f2u = (s, fr) => { const k = keys(s); for (let i = 0; i < 5; i++) if (fr <= k[i + 1]) return i + (k[i + 1] === k[i] ? 0 : (fr - k[i]) / (k[i + 1] - k[i])); return 5; };
@@ -2196,7 +2197,7 @@ sizer(R, CAM, cv); visible(document.querySelector('.stage'), v => sOn = v);
     CAM.position.set(...eye);CTL.target.set(...target);CTL.update()
   }).observe(cv)
   $("#seek").oninput = e => { setPlay(false); f = +e.target.value; sync(); };
-  $("#play").onclick = () => {setPlay(!playing);if(!playing){f=Math.round(f);sync()}};
+  $("#play").onclick = () => {setPlay(!playing);if(playing)later101(displayed[sc]);if(!playing){f=Math.round(f);sync()}};
   $("#ghost").onchange = e => { gh = e.target.value === "" ? -1 : +e.target.value; GHOST.g.visible = gtrail.visible = gh >= 0; $("#glg").hidden = gh < 0; render3(); };
   $$("[data-v]").forEach(b => b.onclick = () => setView(b.dataset.v));
   $("#zin").onclick = () => dolly(.85); $("#zout").onclick = () => dolly(1.18);
@@ -2614,7 +2615,7 @@ async function run(file,ci,left,old=null,times=null,slow=0,cam=null){
  const step86=(p,msg)=>{if(gen!==id)throw Error('ยกเลิก');$('#message').textContent=msg;$('#progress').value=p}
  const look86=async()=>{
   s.ball38=await flight38(s,step86,eye).catch(e=>({why:'error',msg:String(e?.message||e).slice(0,90)}))
-  if(gen===id&&!/front|body/.test(s.ball38?.why||'')){const b=await still86(s,true).catch(()=>null);if(b?.n)s.ball38=b;s.try88=s.try89=1}
+  if(gen===id&&!/front|body/.test(s.ball38?.why||'')){const b=await still86(s,true).catch(()=>null);if(b?.n)s.ball38=b;s.try88=s.try89=s.try101=1}
  }
  await look86()
  if(id!==gen)return
@@ -2626,6 +2627,8 @@ async function run(file,ci,left,old=null,times=null,slow=0,cam=null){
    if(again){again.cam37=0;again.timing35='ball';s=again;await look86();if(id!==gen)return}
   }
  }
+ s.tail101=await tail101(s,step86,eye).catch(e=>{if(e.message==='ยกเลิก')throw e;return []})
+ if(id!==gen)return
  $('#message').textContent='วัดการหมุนไหล่และสะโพก';s.turn38=await turns38(s).catch(()=>null)
  if(id!==gen)return
  if(old){s.id=old.id;s.ballMph=old.ballMph;}if(ci>=baseCount)s.base=CL[ci].base
@@ -2874,11 +2877,13 @@ function fit38(pts,p,q0,f,sig,bent=true,pace=0){
 function rest38(pre,post,w,h,zone){
  return blobs38(pre,post,w,h,38,4000).filter(b=>b.top>60&&b.x>zone[0]&&b.x<zone[2]&&b.y>zone[1]&&b.y<zone[3]&&b.w<zone[4]&&b.h<zone[4]&&b.n>=6&&b.w/b.h<2.4&&b.h/b.w<2.4&&b.n>.42*b.w*b.h).sort((a,b)=>b.top*Math.sqrt(b.n)-a.top*Math.sqrt(a.n)).slice(0,3)
 }
-function track38(imgs,clock,w,h,balls,scale=1,faint=false,early=null){
+// cover: for every picture the circles [x,y,r] the golfer's head fills. With it, a ball may vanish there and be linked to where it comes out.
+function track38(imgs,clock,w,h,balls,scale=1,faint=false,early=null,cover=null){
  if(!balls.length||imgs.length<8)return null
  const f=.76*Math.max(w,h),keep=imgs.length>17?Array.from({length:17},(_,i)=>imgs[Math.round(i*(imgs.length-1)/16)]):imgs
  const bg=median38(keep),all=imgs.map(L=>blobs38(L,bg,w,h,faint?7:15,700).filter(b=>b.top>(faint?11:24)&&(!early||b.x>early.lo&&b.x<early.hi)).sort((a,b)=>b.top*Math.min(b.n,9)-a.top*Math.min(a.n,9)).slice(0,170))
  let win=null
+ const hid=(j,x,y)=>!!cover&&cover[j].some(c=>Math.hypot(x-c[0],y-c[1])<c[2])
  for(const p of balls){
   // Times count from the moment this ball left its place.
   const size=Math.max(p.w,p.h),hyp=[],times=clock.map(t=>t-(p.t||0))
@@ -2892,36 +2897,58 @@ function track38(imgs,clock,w,h,balls,scale=1,faint=false,early=null){
      q[0]=(b.x*Z-p.x)/(Z-1);q[2]=(b.y*Z-p.y)/(Z-1)
      if(q[0]<-.3*w||q[0]>1.3*w||q[2]>p.y-.05*h||q[2]<-1.2*h)continue
      let score=0,miss=0
-     for(let j=0;j<imgs.length&&times[j]<(early?.3:.62);j++){
+     for(let j=0;j<imgs.length&&times[j]<(early?.3:cover?.2:.62);j++){
       if(times[j]<.03)continue
       const [x,y,z]=at38(q,p,times[j]),tol=(2.2+7*times[j]+3/z)*scale;if(x<2||x>w-3||y<2||y>h-3)continue
       let hit=0;for(const c of all[j]){const d=Math.hypot(c.x-x,c.y-y);const T=early?tol+.3*Math.max(c.w,c.h):tol;if(d<T&&c.n<(early?6:1)*1.3*size*size*3/z+12*scale){const v=(1-.5*d/T)*Math.min(1,c.top/(faint?45:90));if(v>hit)hit=v}}
-      if(hit)score+=hit;else miss++
+      if(hit)score+=hit;else if(!hid(j,x,y))miss++
      }
-     score-=.35*miss;if(score>2.4)hyp.push([score,q])
+     score-=.35*miss;if(score>(cover?1.6:2.4))hyp.push([score,q])
     }
    }
   }
   hyp.sort((a,b)=>b[0]-a[0])
+  if(cover){
+   // Seen, hidden, seen again: every speck after the gap that an early start could reach bends the path to itself.
+   const base=[],link=[];for(const [,q] of hyp){if(base.length>=14)break;if(!base.some(u=>Math.hypot(u[0]-q[0],u[2]-q[2])<5*scale&&Math.abs(u[4]-q[4])<.12))base.push(q)}
+   for(const b of base)for(let i=0;i<imgs.length&&times[i]<.95;i++){
+    if(times[i]<.22)continue
+    const [X,Y,Z]=at38(b,p,times[i]),u=times[i]-b[6],s=(Math.exp(-2*b[5]*u)-1)/(4*b[5]*b[5])+u/(2*b[5])
+    for(const c of all[i]){
+     if(Math.hypot(c.x-X,c.y-Y)>.09*h||c.n>56*scale*scale||hid(i,c.x,c.y))continue
+     const q=b.slice();q[1]=(c.x-X)*Z/s;q[3]=(c.y-Y)*Z/s
+     let before=0,after=0,miss=0
+     for(let j=0;j<imgs.length&&times[j]<1.1;j++){
+      if(times[j]<.03)continue
+      const [x,y,z]=at38(q,p,times[j]);if(x<2||x>w-3||y<2||y>h-3)continue
+      const tol=(1.6+2*times[j]+3/z)*scale,veil=hid(j,x,y);let hit=0
+      if(!veil||times[j]<.2)for(const e of all[j]){const d=Math.hypot(e.x-x,e.y-y);if(d<tol&&e.n<3.9*size*size/z+12*scale){const v=(1-.5*d/tol)*Math.min(1,e.top/60);if(v>hit)hit=v}}
+      if(hit)times[j]<.2?before+=hit:after+=hit;else if(!veil)miss++
+     }
+     if(before>1.2&&after>1.8)link.push([before+after-.35*miss,q])
+    }
+   }
+   hyp.length=0;for(const x of link.sort((a,b)=>b[0]-a[0]).slice(0,400))hyp.push(x)
+  }
   const used=[]
   for(const [,q0] of hyp){
    if(used.length>=6)break
    if(used.some(u=>Math.hypot(u[0]-q0[0],u[2]-q0[2])<9*scale&&Math.abs(u[4]-q0[4])<.2))continue
    used.push(q0)
    let q=q0,got=[],fit=null
-   for(const [until,tol] of early?[[.21,9],[.21,6],[.3,5],[.4,4],[.4,4]]:[[.3,7],[.3,4],[.45,4],[.6,3],[.8,2.6],[1.05,2.4],[1.4,2.2],[1.4,2]]){
+   for(const [until,tol] of cover?[[1.1,5],[1.1,4],[1.1,3],[1.4,2.4],[1.4,2]]:early?[[.21,9],[.21,6],[.3,5],[.4,4],[.4,4]]:[[.3,7],[.3,4],[.45,4],[.6,3],[.8,2.6],[1.05,2.4],[1.4,2.2],[1.4,2]]){
     got=[];let lost=0
     for(let j=0;j<imgs.length&&times[j]<until&&lost<(early?2:7);j++){
      if(times[j]<.02)continue
      const [x,y,z]=at38(q,p,times[j]),lim=Math.max(tol*scale,Math.min(.9*size,5*size/z/z));if(x<2||x>w-3||y<2||y>h-3){lost++;continue}
-     let best=null;for(const c of all[j]){const d=Math.hypot(c.x-x,c.y-y);if(d<lim+(early?.3*Math.max(c.w,c.h):0)&&c.n<(early?6:1)*4*size*size/z+12*scale&&(!best||d<best.d))best={d,c}}
-     if(best){lost=0;const {c}=best;got.push({t:times[j],x:c.x,y:c.y,n:c.n,top:c.top,blur:Math.max(0,.12*Math.max(c.w,c.h)-.5*scale)})}else lost++
+     const veil=hid(j,x,y);let best=null;if(!veil||times[j]<.2)for(const c of all[j]){const d=Math.hypot(c.x-x,c.y-y);if(d<lim+(early?.3*Math.max(c.w,c.h):0)&&c.n<(early?6:1)*4*size*size/z+12*scale&&(!best||d<best.d))best={d,c}}
+     if(best){lost=0;const {c}=best;got.push({t:times[j],x:c.x,y:c.y,n:c.n,top:c.top,blur:Math.max(0,.12*Math.max(c.w,c.h)-.5*scale)})}else if(!veil)lost++
     }
     if(got.length<5)break
     fit=fit38(got,p,q,f,(early?.8:.4)*scale,true,early?.pace);q=fit.q
    }
    if(!fit||got.length<(early?6:7))continue
-   const T=got.at(-1).t,frames=times.filter(t=>t>=got[0].t&&t<=T).length
+   const T=got.at(-1).t,frames=times.filter((t,j)=>t>=got[0].t&&t<=T&&!(cover&&!got.some(a=>a.t===t)&&hid(j,...at38(q,p,t)))).length
    // A ball keeps moving in the picture. Specks and lamps that only happen to lie on the path do not.
    const late=got.filter(a=>a.t>.25),drift=late.length?Math.max(...late.map(a=>Math.hypot(a.x-late[0].x,a.y-late[0].y))):0
    const r=Math.exp(q[4]),sense=got[0].t<.17&&got.length>=(faint?12:10)&&T>=.38&&got.length>(got.length>=16?.55:.72)*frames&&fit.rms<(got.length>=16?1.05:.75)*scale&&r>6&&r<40&&drift>.011*h&&Math.hypot(got.at(-1).x-p.x,got.at(-1).y-p.y)>.12*h
@@ -2929,7 +2956,9 @@ function track38(imgs,clock,w,h,balls,scale=1,faint=false,early=null){
    const crisp=fit.err.filter((_,i)=>got[i]?.blur<1.2*Math.max(1,scale)),tight=crisp.length>4?Math.sqrt(crisp.reduce((s,x)=>s+x*x,0)/crisp.length):9
    const sure=early&&fit.rms<1.8*Math.max(1,scale)&&got[0].t<.1&&got.length>=6&&T>=.19&&got.length>=.9*frames&&tight<1.1*Math.max(1,scale)&&r>6&&r<48&&got.filter(a=>a.top>40).length>=5&&Math.hypot(got.at(-1).x-p.x,got.at(-1).y-p.y)>.12*h
    const score=got.length-4*fit.rms/scale
-   if((sense||sure)&&(!win||score>win.score))win={score,ball:p,got,fit,T}
+   // Around a gap: enough sightings on both sides, and hardly any missing where the ball could be seen.
+   const linked=cover&&got.filter(a=>a.t<.2).length>2&&got.filter(a=>a.t>.22).length>4&&got.length>.72*frames&&fit.rms<1.25*scale&&T>=.38&&r>6&&r<40&&drift>.011*h
+   if((cover?linked:sense||sure)&&(!win||score>win.score))win={score,ball:p,got,fit,T}
   }
  }
  if(!win)return null
@@ -2951,7 +2980,7 @@ function ball38(imgs,clock,w,h,zone){
  }
  if(!balls.length)return {why:'noball'}
  const k=clock.map((_,i)=>i).filter(i=>clock[i]>-.12),im=k.map(i=>imgs[i]),t=k.map(i=>clock[i]),scale=Math.max(w,h)/960
- return track38(im,t,w,h,balls,scale)||track38(im,t,w,h,balls,scale,true)||(zone[5]?track38(im,t,w,h,balls,scale,false,{pace:zone[5],lo:zone[6],hi:zone[7]}):null)||dark()||{why:'lost'}
+ return track38(im,t,w,h,balls,scale)||track38(im,t,w,h,balls,scale,true)||(zone[8]?track38(im,t,w,h,balls,scale,false,null,k.map(i=>zone[8][i])):null)||(zone[5]?track38(im,t,w,h,balls,scale,false,{pace:zone[5],lo:zone[6],hi:zone[7]}):null)||dark()||{why:'lost'}
  // Against a bright sky the ball is the darker one: look for any change, lighter or darker, under the same rules.
  function dark(){
   const bg=median38(im.length>17?Array.from({length:17},(_,i)=>im[Math.round(i*(im.length-1)/16)]):im),any=im.map(L=>{const o=new Uint8Array(L.length);for(let i=0;i<o.length;i++)o[i]=Math.abs(L[i]-bg[i]);return o})
@@ -2986,6 +3015,7 @@ async function flight38(s,tell=()=>{},eye=null){
   const X=i=>a[i][0]*h,feet=(a[11][1]+a[12][1])*h/2,body=feet-a[0][1]*h,mid=(X(7)+X(8))/2,far=[mid+sign*.15*body,mid+sign*1.2*body].sort((p,q)=>p-q)
   const zone=[far[0],feet-.3*body,far[1],feet+.3*body,.09*body,pace88(s,Math.max(1.2,away86(s,Math.max(w,h)/h)||2.6)),sign>0?mid+.25*body:0,sign>0?w:mid-.25*body],view=await target38(v,s,w,h)
   tell(100,'คำนวณเส้นทางลูก')
+  {const veil=veil101(s,h,body),when=clock86(s);zone.push(clock.map(t=>veil[when.reduce((b,x,i)=>Math.abs(x-t)<Math.abs(when[b]-t)?i:b,0)]))}
   const r=await away38(imgs,clock,w,h,zone)
   if(r?.n&&near86(s,w,h))try{const z=await ruler97(v,s,r.ball,C,away86(s,Math.max(w,h)/h));if(z)r.size97=z}catch(e){if(e.message==='ยกเลิก')throw e}
   if(r?.n&&!r.quick&&r.seconds>1&&near86(s,w,h)){
@@ -2999,6 +3029,31 @@ async function flight38(s,tell=()=>{},eye=null){
   }
   return {...r,wf:w/(.76*Math.max(w,h)),long:Math.max(w,h)/h,...(view?{vp:view}:{})}
  }finally{if(!open)shut86(v)}
+}
+// The swing view goes on for 2 more seconds after the last still: 40 pictures, .05 s apart, or as many as the clip has.
+const STEP101=.05
+async function tail101(s,tell=()=>{},eye=null){
+ if(!s.file||s.demo)return []
+ const C=clip35(s.marks35?1:s.slow>1?s.slow:1,s.marks35||null),open=eye?.file86===s.file&&eye.readyState>=1,v=open?eye:eye86(),url=open?eye.url86:URL.createObjectURL(s.file),out=[]
+ v.url86=url;for(const k of ['read35','last37','seen37','frame37','at37','twins37','stale37'])delete v[k]
+ if(!open){v.style.cssText='position:fixed;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none';document.body.appendChild(v)}
+ try{
+  if(!open)await new Promise((ok,no)=>{v.onloadeddata=ok;v.onerror=()=>no(Error('เปิด clip ไม่ได้'));v.src=url;wake86(v);setTimeout(()=>no(Error('เปิด clip ไม่ได้')),11000)})
+  const T=await frames37(s.file);v.clock35=clip35(1,null);v.pts37=T?.pts&&Math.abs(T.pts.at(-1)-v.duration)<.5?T.pts:null
+  const end=C.real(s.times[3]),cv=Object.assign(document.createElement('canvas'),{width:360,height:Math.round(360*v.videoHeight/v.videoWidth)}),g=cv.getContext('2d')
+  for(let i=1;i<=40;i++){
+   const c=C.clip(end+i*STEP101);if(c>v.duration-.03)break
+   tell(Math.round(100*i/40),'เก็บภาพหลังตี');await frame(v,c+1e-5);g.drawImage(v,0,0,cv.width,cv.height);out.push(cv.toDataURL('image/jpeg',.7))
+  }
+  return out
+ }finally{if(!open)shut86(v)}
+}
+// Shots from before v101 get theirs on the first tap on play, if this device still has the clip.
+async function later101(s){
+ if(!s||s.demo||!s.file||s.tail101||s.busy101||locked)return
+ s.busy101=1;const token=epoch6;let a=null;try{a=await tail101(s)}catch{}
+ delete s.busy101;if(token!==epoch6||!S.includes(s))return
+ s.tail101=a||[];if(a?.length){if(persistent)try{await storeShot('put',bare86(s))}catch{}if(displayed[sc]===s)$('#seek').max=last101(s)}
 }
 const near86=(s,w,h)=>{const d=away86(s,Math.max(w,h)/h);return d>1.2&&d<9}
 // Follows a tracked ball on until it lands, leaves the picture, fades or stops flying (a net). The fitted flight says where
@@ -3352,11 +3407,14 @@ function clock86(s){
  return s.frames.map((_,i)=>{const j=i<16?0:i<26?1:2,a=C.real(T[j]),b=C.real(T[j+1]);return C.real(s.seen86?.[i]??shown(C.clip(a+(b-a)*(i-at[j])/(at[j+1]-at[j]))))-C.real(shown(T[2]))})
 }
 // Runs in the worker: the ball in the saved stills.
+// Where the golfer's head is in each still, as circles in a picture h high. A ball flying behind it cannot be seen.
+function veil101(s,h,body){let p=null;return s.xy.map(x=>{const n=x?.[0];if(n?.[2]>.3)p=n;return p?[[p[0]*h,p[1]*h-.03*body,.11*body]]:[]})}
 function small86(imgs,clock,w,h,where){
  const [mid,feet,body,sign,pace]=where,pre=median38(imgs.slice(0,20)),post=median38(imgs.slice(33))
  const from=blobs38(pre,post,w,h,30,400).filter(b=>b.top>45&&sign*(b.x-mid)>.35*body&&sign*(b.x-mid)<1.4*body&&Math.abs(b.y-feet)<.3*body&&b.w<12&&b.h<12).sort((p,q)=>q.top*Math.sqrt(q.n)-p.top*Math.sqrt(p.n)).slice(0,2)
  let best=null
  for(const b of from)for(const t of [0,.017]){const r=track38(imgs.slice(24),clock.slice(24),w,h,[{...b,t}],h/960);if(r&&r.n>8&&(!best||r.n-4*r.rms>best.n-4*best.rms))best=r}
+ if(!best&&where[5])for(const b of from)for(const t of [-.017,0,.017]){const r=track38(imgs.slice(24),clock.slice(24),w,h,[{...b,t}],h/960,false,null,where[5].slice(24));if(r&&(!best||r.n-4*r.rms>best.n-4*best.rms))best=r}
  if(!best&&pace)for(const b of from)for(const t of [-.017,0,.017]){const r=track38(imgs.slice(24),clock.slice(24),w,h,[{...b,t}],h/960,false,{pace,lo:sign>0?mid+.25*body:0,hi:sign>0?w:mid-.25*body});if(r&&(!best||r.n-4*r.rms>best.n-4*best.rms))best=r}
  return best||{why:'lost'}
 }
@@ -3369,7 +3427,7 @@ async function still86(s,again=false){
  if(near)s.hor88=edge88(pics,w,h,[0,16,26,36,47].map(i=>s.xy[i]).filter(p=>p?.length>12),feet+.03*h,far,.8*Math.max(w,h))||0
  if(near){const m=mat89(pics,w,h,[0,16,26,36,47].map(i=>s.xy[i]),s.hor88,feet);s.mat89=m&&m.v>9&&m.v>1.25*m.o?m:null}
  if(s.ball38?.n||s.try88&&!again)return s.ball38
- const where=[(a[7][0]+a[8][0])*h/2,feet,feet-a[0][1]*h,s.left?-1:1,near?pace88(s,far):0]
+ const where=[(a[7][0]+a[8][0])*h/2,feet,feet-a[0][1]*h,s.left?-1:1,near?pace88(s,far):0,veil101(s,h,feet-a[0][1]*h)]
  const r=await away38(imgs,clock86(s),w,h,where,'small86')
  return {...r,still:true,wf:w/(.76*Math.max(w,h)),long:Math.max(w,h)/h}
 }
@@ -3380,12 +3438,13 @@ async function later86(){
  if(busy86)return
  busy86=true;const token=epoch6;let found=false
  try{for(const s of [...S]){
-  if(s.demo||s.try89||/front|body/.test(s.ball38?.why||''))continue
+  const more=s.ball38?.why==='lost'&&!s.try101
+  if(s.demo||s.try89&&!more||/front|body/.test(s.ball38?.why||''))continue
   while(locked&&token===epoch6)await new Promise(r=>setTimeout(r,1500))
   if(token!==epoch6||!S.includes(s))break
-  let b=null;try{b=await still86(s)}catch{}
+  let b=null;try{b=await still86(s,more)}catch{}
   if(token!==epoch6||!S.includes(s))break
-  s.try86=s.try88=s.try89=1;if(b?.n&&b!==s.ball38)s.ball38=b;if(s.ball38?.n||s.mat89)found=true
+  s.try86=s.try88=s.try89=s.try101=1;if(b?.n&&b!==s.ball38)s.ball38=b;if(s.ball38?.n||s.mat89)found=true
   if(persistent)try{await storeShot('put',bare86(s))}catch{}
   await new Promise(r=>setTimeout(r,60))
  }}finally{busy86=false}
@@ -4433,6 +4492,10 @@ function bench6(s){
 const stillImg=$('#still')
 function render3(){
  let s=displayed[sc];if(!s)return
+ // Past the last still the figure holds its finish while the clip and the ball go on.
+ const end=s.w.length-1,over=Math.max(0,f-end);if(over){const g=f;f=end;try{paint3(s,over)}finally{f=g}}else paint3(s,0)
+}
+function paint3(s,over){
  const p=s.phases,after=f-p.impact,pts=poseAt(s,f),tip=poseMan(MAN,pts,s.len)
  setTrail(trailGeo,s,f,true)
  if(gh>=0){const g=S[gh],gf=u2f(g,f2u(s,f));poseMan(GHOST,poseAt(g,gf),g.len);setTrail(gtrailGeo,g,gf,false)}
@@ -4443,7 +4506,7 @@ function render3(){
  ballS.position.copy(atBall);movePath.visible=t>0&&t<.38&&!!cur
  movePath.material.opacity=.62*clamp((.38-t)/.20,0,1)
  if(t>0&&cur){
- const sec=t*.72,[x,y]=ballAt(cur,sec)
+ const sec=t*.72+over*STEP101,[x,y]=ballAt(cur,sec)
  ballS.position.add(new T.Vector3(side6(cur,x)*.9144*(s.left?-1:1),y*.9144,(s.left?1:-1)*x*.9144))
  ballS.scale.setScalar(1+Math.min(4,x*.2))
  const path=Array.from({length:14},(_,i)=>{let [xx,yy]=ballAt(cur,Math.max(0,sec-.055*(1-i/13)));return atBall.clone().add(new T.Vector3(side6(cur,xx)*.9144*(s.left?-1:1),yy*.9144,(s.left?1:-1)*xx*.9144))})
@@ -4451,7 +4514,7 @@ function render3(){
  }else {ballS.scale.setScalar(1);if(t>0)ballS.visible=false}
  if(cur||!t)ballS.visible=true
  const k=f<16?0:f<26?1:2,frames=[0,16,26,47],seconds=s.times[k]+(f-frames[k])/(frames[k+1]-frames[k])*(s.times[k+1]-s.times[k])
- if(s.frames?.length){const fr=s.frames[Math.min(s.frames.length-1,Math.round(f))];if(stillImg.getAttribute('src')!==fr)stillImg.src=fr}
+ if(s.frames?.length){const fr=over>=.5&&s.tail101?.[Math.round(over)-1]||s.frames[Math.min(s.frames.length-1,Math.round(f))];if(stillImg.getAttribute('src')!==fr)stillImg.src=fr}
  else if(video.readyState>=1&&Math.abs(video.currentTime-seconds)>.026&&!video.seeking)video.currentTime=seconds
 }
 function pick(i){
@@ -4512,7 +4575,7 @@ function pick(i){
    catch(e){$('#speedError').textContent=e.message}
   }
  }
- f=0;$('#seek').max=s.w.length-1
+ f=0;$('#seek').max=last101(s)
  atBall.copy(poseMan(MAN,s.V[s.phases.impact],s.len));atBall.y=.036
  aim.position.copy(atBall);aim.geometry.setFromPoints([V().set(0,-.019,1),V().set(0,-.019,-10)]);aim.computeLineDistances()
  const [eye,target]=clipView(s)
@@ -4625,11 +4688,13 @@ function loop(t) {
   if (sOn && displayed.length) {
     if (playing) {
       const s = displayed[sc], dt = last ? Math.min(.1, (t - last) / 1000) : 0; last = t;
-      const old=f;let a=f<16?0:f<26?1:2,nn=[0,16,26,47]
+      const old=f,more=s.tail101?.length||0;let a=f<16?0:f<26?1:2,nn=[0,16,26,47]
+      if(more&&f>=47){f+=dt*(+$("#spd").value)/STEP101;if(f>47+more)f=0}else{
       const T=s.real35||s.times;let clock=T[a]+(f-nn[a])*(T[a+1]-T[a])/(nn[a+1]-nn[a])+dt*(+$("#spd").value)*(s.real35?1:s.slow||1)
-      if(clock>=T[3]){f=0}else{
+      if(clock>=T[3]){f=more?47:0}else{
        a=clock<T[1]?0:clock<T[2]?1:2
        f=nn[a]+(clock-T[a])*(nn[a+1]-nn[a])/(T[a+1]-T[a])
+      }
       }
       if(old<s.phases.impact&&f>=s.phases.impact&&cur){fAnim=true;fStart=t}
       sync();
