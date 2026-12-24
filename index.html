@@ -474,7 +474,7 @@ html #shotTable33 .del33:hover{border-color:currentColor}
      <div class="bar">
       <button id="play" aria-label="เล่น">▶ เล่น</button>
       <input id="seek" type="range" min="0" max="100" value="0" step="1" aria-label="ตำแหน่ง frame">
-      <select id="spd" aria-label="ความเร็ว"><option value="0.1">0.1×</option><option value="0.25" selected>0.25×</option><option value="0.5">0.5×</option><option value="1">1×</option></select>
+      <select id="spd" aria-label="ความเร็ว"><option value="0.1">0.1×</option><option value="0.25">0.25×</option><option value="0.5" selected>0.5×</option><option value="1">1×</option></select>
      </div>
      <div class="bar">
       <button data-v="clip" aria-pressed="true">มุม clip</button><button data-v="cam" aria-pressed="false">มุมเฉียง</button>
@@ -2145,7 +2145,10 @@ const gtrailGeo = new T.BufferGeometry(), gtrail = new T.Line(gtrailGeo, new T.L
 const PH = [["address","ตั้งท่า"],["top","ขึ้นไม้สุด"],["impact","กระทบ"],["finish","จบวง"]];
 const VIEWS = {cam: [[2.12, 1.44, 4.56], [.37, 1.14, 0]], face: [[5.12, 1.34, 0], [0, 1.15, 0]], top: [[.2, 6.2, .01], [.2, 0, 0]]};
 let S = [], sc = 0, gh = -1, f = 0, playing = false, last = 0, sOn = false;
-const last101 = s => s.w.length - 1 + (s.tail101?.length || 0);
+// Pictures from the finish until 3 seconds after impact. v102 kept 4 seconds, so a shot can hold more than are shown.
+const most101 = s => {const C=clip35(s.marks35?1:s.slow>1?s.slow:1,s.marks35||null);return Math.max(0,Math.round((C.real(s.times[2])+3-C.real(s.times[3]))/STEP101))};
+const more101 = s => s.tail101?.length ? Math.min(s.tail101.length, most101(s)) : 0;
+const last101 = s => s.w.length - 1 + more101(s);
 const keys = s => { const p = s.phases; return [0, p.address, p.top, p.impact, p.finish, s.w.length - 1]; };
 const u2f = (s, u) => { const k = keys(s), i = Math.max(0, Math.min(4, Math.floor(u))); return k[i] + (k[i + 1] - k[i]) * (u - i); };
 const f2u = (s, fr) => { const k = keys(s); for (let i = 0; i < 5; i++) if (fr <= k[i + 1]) return i + (k[i + 1] === k[i] ? 0 : (fr - k[i]) / (k[i + 1] - k[i])); return 5; };
@@ -3030,7 +3033,7 @@ async function flight38(s,tell=()=>{},eye=null){
   return {...r,wf:w/(.76*Math.max(w,h)),long:Math.max(w,h)/h,...(view?{vp:view}:{})}
  }finally{if(!open)shut86(v)}
 }
-// The swing view goes on until 4 seconds after impact: a picture every .05 s, or as many as the clip has.
+// The swing view goes on until 3 seconds after impact: a picture every .05 s, or as many as the clip has.
 const STEP101=.05
 async function tail101(s,tell=()=>{},eye=null){
  if(!s.file||s.demo)return []
@@ -3040,7 +3043,7 @@ async function tail101(s,tell=()=>{},eye=null){
  try{
   if(!open)await new Promise((ok,no)=>{v.onloadeddata=ok;v.onerror=()=>no(Error('เปิด clip ไม่ได้'));v.src=url;wake86(v);setTimeout(()=>no(Error('เปิด clip ไม่ได้')),11000)})
   const T=await frames37(s.file);v.clock35=clip35(1,null);v.pts37=T?.pts&&Math.abs(T.pts.at(-1)-v.duration)<.5?T.pts:null
-  const end=C.real(s.times[3]),most=Math.round((C.real(s.times[2])+4-end)/STEP101),cv=Object.assign(document.createElement('canvas'),{width:360,height:Math.round(360*v.videoHeight/v.videoWidth)}),g=cv.getContext('2d')
+  const end=C.real(s.times[3]),most=most101(s),cv=Object.assign(document.createElement('canvas'),{width:360,height:Math.round(360*v.videoHeight/v.videoWidth)}),g=cv.getContext('2d')
   for(let i=1;i<=most;i++){
    const c=C.clip(end+i*STEP101);if(c>v.duration-.03)break
    tell(Math.round(100*i/most),'เก็บภาพหลังตี');await frame(v,c+1e-5);g.drawImage(v,0,0,cv.width,cv.height);out.push(cv.toDataURL('image/jpeg',.7))
@@ -4690,7 +4693,7 @@ function loop(t) {
     if (playing) {
       const s = displayed[sc], dt = last ? Math.min(.1, (t - last) / 1000) : 0; last = t;
       if(!done101.has(s))later101(s)
-      const old=f,more=s.tail101?.length||0;let a=f<16?0:f<26?1:2,nn=[0,16,26,47]
+      const old=f,more=more101(s);let a=f<16?0:f<26?1:2,nn=[0,16,26,47]
       if(more&&f>=47){f+=dt*(+$("#spd").value)/STEP101;if(f>47+more)f=0}else{
       const T=s.real35||s.times;let clock=T[a]+(f-nn[a])*(T[a+1]-T[a])/(nn[a+1]-nn[a])+dt*(+$("#spd").value)*(s.real35?1:s.slow||1)
       if(clock>=T[3]){f=more?47:0}else{
