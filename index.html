@@ -4319,16 +4319,19 @@ function edit(s){
  const seek=()=>{v.currentTime=t[k];bar.value=t[k];$('#seconds').textContent=t[k].toFixed(3)+' วิ'}
  v.onloadedmetadata=()=>{bar.max=v.duration;seek()};$('#which').onchange=e=>{k=e.target.selectedIndex;seek()};bar.oninput=()=>{t[k]=+bar.value;seek()};$('#save').onclick=()=>run(s.file,s.ci,s.left,s,t)
 }
-var filter33=null,all33=false
+// undefined: follow the club of the shot in view. null: the user chose ทั้งหมด. A newer clip starts following again.
+var filter33,all33=false,top92=0
 function shots33(s,demo){
  if(demo){$('#shots').innerHTML=$('#shotTable33').innerHTML='';return}
  const gs=groups(),LIMIT=8
- if(!gs.some(g=>g.i===filter33)||(filter33!==null&&s.ci!==filter33))filter33=null
+ if(S[0].id>top92){top92=S[0].id;filter33=undefined;all33=false}
+ if(filter33!==null)filter33=s.ci
  const list=filter33===null?S:S.filter(r=>r.ci===filter33),cut=!all33&&list.length>LIMIT
  const rows=cut?list.slice(0,LIMIT):list.slice()
  if(!rows.includes(s))rows.push(s)
  $('#shots').hidden=gs.length<2
  $('#shots').innerHTML='<button data-ci="" aria-pressed="'+(filter33===null)+'">ทั้งหมด</button>'+gs.map(g=>'<button data-ci="'+g.i+'" aria-pressed="'+(filter33===g.i)+'">'+g.c.n+'</button>').join('')
+ const strip=$('#shots'),on=strip.querySelector('[aria-pressed=true]'),A=strip.getBoundingClientRect(),B=on.getBoundingClientRect();if(B.left<A.left||B.right>A.right)strip.scrollLeft+=B.left-A.left-20
  $('#shotTable33').innerHTML='<table><thead><tr><th scope="col">ไม้</th><th scope="col">วันที่</th><th scope="col">Carry</th><th scope="col">Total</th><th scope="col"><span class="sr33">ลบ</span></th></tr></thead><tbody>'+rows.map(r=>{
   const i=S.indexOf(r),name=r.club+' '+stamp(r)
   return '<tr data-row="'+i+'"'+(r===s?' class="on33"':'')+'><td><button class="open33"'+(r===s?' aria-current="true"':'')+' aria-label="ดู '+name+' Carry '+fm(r.carry)+' yd">'+r.club+'</button></td><td>'+stamp(r)+'</td><td>'+fm(r.carry)+'</td><td>'+fm(r.total)+'</td><td><button class="del33" data-del="'+i+'" aria-label="ลบ '+name+'">ลบ</button></td></tr>'
