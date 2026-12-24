@@ -2197,7 +2197,7 @@ sizer(R, CAM, cv); visible(document.querySelector('.stage'), v => sOn = v);
     CAM.position.set(...eye);CTL.target.set(...target);CTL.update()
   }).observe(cv)
   $("#seek").oninput = e => { setPlay(false); f = +e.target.value; sync(); };
-  $("#play").onclick = () => {setPlay(!playing);if(playing)later101(displayed[sc]);if(!playing){f=Math.round(f);sync()}};
+  $("#play").onclick = () => {setPlay(!playing);if(!playing){f=Math.round(f);sync()}};
   $("#ghost").onchange = e => { gh = e.target.value === "" ? -1 : +e.target.value; GHOST.g.visible = gtrail.visible = gh >= 0; $("#glg").hidden = gh < 0; render3(); };
   $$("[data-v]").forEach(b => b.onclick = () => setView(b.dataset.v));
   $("#zin").onclick = () => dolly(.85); $("#zout").onclick = () => dolly(1.18);
@@ -3030,7 +3030,7 @@ async function flight38(s,tell=()=>{},eye=null){
   return {...r,wf:w/(.76*Math.max(w,h)),long:Math.max(w,h)/h,...(view?{vp:view}:{})}
  }finally{if(!open)shut86(v)}
 }
-// The swing view goes on for 2 more seconds after the last still: 40 pictures, .05 s apart, or as many as the clip has.
+// The swing view goes on until 4 seconds after impact: a picture every .05 s, or as many as the clip has.
 const STEP101=.05
 async function tail101(s,tell=()=>{},eye=null){
  if(!s.file||s.demo)return []
@@ -3040,20 +3040,21 @@ async function tail101(s,tell=()=>{},eye=null){
  try{
   if(!open)await new Promise((ok,no)=>{v.onloadeddata=ok;v.onerror=()=>no(Error('เปิด clip ไม่ได้'));v.src=url;wake86(v);setTimeout(()=>no(Error('เปิด clip ไม่ได้')),11000)})
   const T=await frames37(s.file);v.clock35=clip35(1,null);v.pts37=T?.pts&&Math.abs(T.pts.at(-1)-v.duration)<.5?T.pts:null
-  const end=C.real(s.times[3]),cv=Object.assign(document.createElement('canvas'),{width:360,height:Math.round(360*v.videoHeight/v.videoWidth)}),g=cv.getContext('2d')
-  for(let i=1;i<=40;i++){
+  const end=C.real(s.times[3]),most=Math.round((C.real(s.times[2])+4-end)/STEP101),cv=Object.assign(document.createElement('canvas'),{width:360,height:Math.round(360*v.videoHeight/v.videoWidth)}),g=cv.getContext('2d')
+  for(let i=1;i<=most;i++){
    const c=C.clip(end+i*STEP101);if(c>v.duration-.03)break
-   tell(Math.round(100*i/40),'เก็บภาพหลังตี');await frame(v,c+1e-5);g.drawImage(v,0,0,cv.width,cv.height);out.push(cv.toDataURL('image/jpeg',.7))
+   tell(Math.round(100*i/most),'เก็บภาพหลังตี');await frame(v,c+1e-5);g.drawImage(v,0,0,cv.width,cv.height);out.push(cv.toDataURL('image/jpeg',.7))
   }
   return out
  }finally{if(!open)shut86(v)}
 }
-// Shots from before v101 get theirs on the first tap on play, if this device still has the clip.
+// Older shots get theirs the first time the video plays on screen, if this device still has the clip. Exactly 40 pictures: cut by v101, which stopped earlier.
+const done101=new WeakSet()
 async function later101(s){
- if(!s||s.demo||!s.file||s.tail101||s.busy101||locked)return
- s.busy101=1;const token=epoch6;let a=null;try{a=await tail101(s)}catch{}
- delete s.busy101;if(token!==epoch6||!S.includes(s))return
- s.tail101=a||[];if(a?.length){if(persistent)try{await storeShot('put',bare86(s))}catch{}if(displayed[sc]===s)$('#seek').max=last101(s)}
+ if(!s||s.demo||!s.file||s.tail101&&s.tail101.length!==40||done101.has(s)||locked)return
+ done101.add(s);const token=epoch6;let a=null;try{a=await tail101(s)}catch{}
+ if(token!==epoch6||!S.includes(s))return
+ if(a?.length>(s.tail101?.length||0)){s.tail101=a;if(persistent)try{await storeShot('put',bare86(s))}catch{}if(displayed[sc]===s)$('#seek').max=last101(s)}
 }
 const near86=(s,w,h)=>{const d=away86(s,Math.max(w,h)/h);return d>1.2&&d<9}
 // Follows a tracked ball on until it lands, leaves the picture, fades or stops flying (a net). The fitted flight says where
@@ -4688,6 +4689,7 @@ function loop(t) {
   if (sOn && displayed.length) {
     if (playing) {
       const s = displayed[sc], dt = last ? Math.min(.1, (t - last) / 1000) : 0; last = t;
+      if(!done101.has(s))later101(s)
       const old=f,more=s.tail101?.length||0;let a=f<16?0:f<26?1:2,nn=[0,16,26,47]
       if(more&&f>=47){f+=dt*(+$("#spd").value)/STEP101;if(f>47+more)f=0}else{
       const T=s.real35||s.times;let clock=T[a]+(f-nn[a])*(T[a+1]-T[a])/(nn[a+1]-nn[a])+dt*(+$("#spd").value)*(s.real35?1:s.slow||1)
@@ -4702,7 +4704,7 @@ function loop(t) {
     if(cv.clientWidth){CTL.update(); R.render(SC, CAM)}
   }
   if (fOn && cur) {
-    if (fAnim) { const prog = (t - fStart) / 1000 * 2.2 / cur.hang; showFlight(Math.min(prog, 1+cur.rt)); if (prog >= 1+cur.rt) fAnim = false; }
+    if (fAnim) { const prog = (t - fStart) / 1000 / cur.hang; showFlight(Math.min(prog, 1+cur.rt)); if (prog >= 1+cur.rt) fAnim = false; }
     viewFrame9();
   }
   requestAnimationFrame(loop);
