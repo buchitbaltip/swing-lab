@@ -4704,7 +4704,7 @@ function loop(t) {
     if(cv.clientWidth){CTL.update(); R.render(SC, CAM)}
   }
   if (fOn && cur) {
-    if (fAnim) { const prog = (t - fStart) / 1000 / cur.hang; showFlight(Math.min(prog, 1+cur.rt)); if (prog >= 1+cur.rt) fAnim = false; }
+    if (fAnim) { const prog = (t - fStart) / 1000 * 2.2 / cur.hang; showFlight(Math.min(prog, 1+cur.rt)); if (prog >= 1+cur.rt) fAnim = false; }
     viewFrame9();
   }
   requestAnimationFrame(loop);
