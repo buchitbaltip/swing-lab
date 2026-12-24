@@ -3103,7 +3103,7 @@ function away86(s,long){
 function speed86(s){
  const b=s.ball38;if(!b?.n||b.quick||!(b.seconds>=.3)||low88(s))return null
  const far=away86(s,b.long||1);if(!(far>1.2&&far<9))return null
- const mph=b.speed/bias86(b.seconds)*far/Math.cos(CL[s.ci].l*Math.PI/180)*2.23694
+ const mph=b.speed/bias86(b.seconds)*far/Math.cos((rise88(s)??CL[s.ci].l)*Math.PI/180)*2.23694
  return {mph,sd:b.still?.16:b.seconds<.35?.13:b.seconds<.5?.1:.075}
 }
 // Every shot's speed, in log units of a Driver-equivalent club speed. Hands from behind read low and scatter by about 12 %;
