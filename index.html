@@ -2495,7 +2495,7 @@ addEventListener('online',()=>{if(owner6)sync29()})
 if(local29)window.__t29={switch6:u=>switch6(u),sync29,merge29,meta29,keys29,get S(){return S},storeShot}
 $('#login').onclick=()=>accountPanel()
 
-$('#guide').onclick=()=>show('<h3>วิธีถ่าย clip</h3><ul class="tips23"><li>ถ่าย Slow-mo หรือ 60 fps ขึ้นไป จับจังหวะกระทบได้แม่นขึ้น</li><li>ตั้งกล้องนิ่ง แนวตั้ง</li><li>ถ่ายจากด้านหลังตามแนวตี</li><li>ให้เห็นเท้า ศีรษะ และข้อมือตลอดวง</li><li>Clip 2–60 วินาที มีวงเดียว เว้นก่อนและหลังตีราว 1 วินาที</li><li>ใช้อินเทอร์เน็ตโหลดตัวตรวจท่าครั้งแรก</li></ul>')
+$('#guide').onclick=()=>show('<h3>วิธีถ่าย clip</h3><ul class="tips23"><li>ถ่าย Slow-mo หรือ 60 fps ขึ้นไป จับจังหวะกระทบได้แม่นขึ้น</li><li>ตั้งกล้องนิ่ง แนวตั้ง</li><li>ถ่ายที่ 1x ห้ามใช้ 0.5x หรือ 2x เพราะจะทำให้การคำนวณไม่เสถียร</li><li>ถ่ายจากด้านหลังตามแนวตี</li><li>ให้เห็นเท้า ศีรษะ และข้อมือตลอดวง</li><li>Clip 2–60 วินาที มีวงเดียว เว้นก่อนและหลังตีราว 1 วินาที</li><li>ใช้อินเทอร์เน็ตโหลดตัวตรวจท่าครั้งแรก</li></ul>')
 
 const sample=$('#demoMovie'),demoKey='sl-first-upload',listKey='sl-custom-clubs-v1'
 function remember(k,v){try{localStorage.setItem(localKey6(k),v);push29()}catch{}}
@@ -2956,6 +2956,7 @@ async function flight38(s,tell=()=>{},eye=null){
   const zone=[far[0],feet-.3*body,far[1],feet+.3*body,.09*body,pace88(s,Math.max(1.2,away86(s,Math.max(w,h)/h)||2.6)),sign>0?mid+.25*body:0,sign>0?w:mid-.25*body],view=await target38(v,s,w,h)
   tell(100,'คำนวณเส้นทางลูก')
   const r=await away38(imgs,clock,w,h,zone)
+  if(r?.n&&near86(s,w,h))try{const z=await ruler97(v,s,r.ball,C,away86(s,Math.max(w,h)/h));if(z)r.size97=z}catch(e){if(e.message==='ยกเลิก')throw e}
   if(r?.n&&!r.quick&&r.seconds>1&&near86(s,w,h)){
    try{const L=await follow96({...r,wf:w/(.76*Math.max(w,h)),long:Math.max(w,h)/h},{far:away86(s,Math.max(w,h)/h),hor:r.ball[1]-.8*Math.max(w,h)/h*1.2/away86(s,Math.max(w,h)/h),ci:s.ci,v:expect96(s)},imgs,clock,w,h,async(a,b2)=>{
     const got=[],when=[],end=v.duration-.05,list=[]
@@ -3147,8 +3148,8 @@ function low88(s){const v=rise88(s);return v!==null&&v<.5*CL[s.ci].l}
 // ---- v86 ball speed ----
 // The ball's path gives its speed in camera distances per second (r). The golfer's size gives that distance in metres:
 // phone main camera, focal length about 0.8 of the long side. 640 simulated flights: r is within 2-4 % once the ball is seen for half a second.
-// The pose model's skeleton (hip to ankle 0.77 m, shoulder to hip 0.45 m) belongs to someone about 1.57 m tall. A man of 1.70 m is 1.085 times that.
-const BODY95=1.085
+// The pose model's skeleton (hip to ankle 0.77 m, shoulder to hip 0.45 m) belongs to someone about 1.57 m tall. The golfers whose clips this was set with are 1.72 and 1.73 m.
+const BODY95=1.725/1.567
 const bias86=t=>t<.7?1+.3*(.7-t):1-.1*Math.min(.3,t-.7)
 function away86(s,long){
  const z=[]
@@ -3221,8 +3222,8 @@ const fits96=new WeakMap()
 // The flight that passes through every sighting of the ball at a given speed (mph), or with the speed left open.
 function whole96(s,mph=0){
  const b=s?.ball38;if(!b?.n||b.quick||!(b.seconds>=.3)||!(s.hor88>0)||s.demo||low88(s))return null
- const key=[mph,s.hor88,s.ci,b.late96?.length].join();let v=fits96.get(b);if(!v)fits96.set(b,v=new Map());if(v.has(key))return v.get(key)
- const far=away86(s,b.long||1),r=far>1.2&&far<9?fit96(b,{far,hor:s.hor88,ci:s.ci,v:mph||expect96(s),sv:mph?.01:.2}):null
+ const key=[mph,s.hor88,s.ci,b.late96?.length,b.size97?.d].join();let v=fits96.get(b);if(!v)fits96.set(b,v=new Map());if(v.has(key))return v.get(key)
+ const far=far97(s),r=far>1.2&&far<9?fit96(b,{far,hor:s.hor88,ci:s.ci,v:mph||expect96(s),sv:mph?.01:.2}):null
  const ok=r&&r.rms<(b.still?.004:.0025)&&r.la>2&&r.la<55&&Math.abs(r.q[3])<.6?r:null
  if(v.size>8)v.clear();v.set(key,ok);return ok
 }
@@ -3230,9 +3231,60 @@ function speed86(s){
  const b=s.ball38,r=b&&long96(b)?whole96(s):null
  return r&&r.mph>45&&r.mph<200?{mph:r.mph,sd:Math.max(.05,r.sd)}:rough86(s)
 }
+// ---- v97 the ball as a ruler ----
+// Every golf ball is 42.67 mm wide, so its width in the picture gives the camera's distance whoever is swinging.
+// g: brightness of white against grass or mat, n x n, ball near the middle, R0 its expected radius. Returns the width in pixels.
+function width97(g,n,R0){
+ const mid=(n-1)/2,near=[],far=[];for(let y=0;y<n;y++)for(let x=0;x<n;x++){const d=Math.hypot(x-mid,y-mid);if(d<1.3*R0)near.push(g[y*n+x]);else if(d>1.9*R0)far.push(g[y*n+x])}
+ const q=(a,k)=>{a.sort((x,y)=>x-y);return a[Math.min(a.length-1,Math.floor(k*a.length))]},top=q(near,.9),low=q(far,.5);if(!(top-low>=30))return null
+ let cx=0,cy=0,c=0;for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(Math.hypot(x-mid,y-mid)<1.3*R0&&g[y*n+x]>(top+low)/2){cx+=x;cy+=y;c++}
+ if(c<8)return null
+ cx/=c;cy/=c;let R=R0,off=1
+ const at=(x,y)=>{x=Math.min(n-1.001,Math.max(0,x));y=Math.min(n-1.001,Math.max(0,y));const i=x|0,j=y|0,u=x-i,v=y-j,k=j*n+i;return (g[k]*(1-u)+g[k+1]*u)*(1-v)+(g[k+n]*(1-u)+g[k+n+1]*u)*v}
+ for(let it=0;it<6;it++){
+  const E=[]
+  for(let a=0;a<72;a++){
+   // Each direction uses its own brightness, so the shaded underside does not shrink the ball.
+   const X=Math.cos(a*Math.PI/36),Y=Math.sin(a*Math.PI/36),r=[],p=[];for(let k=.35*R;k<2*R;k+=.05){r.push(k);p.push(at(cx+k*X,cy+k*Y))}
+   const inn=q(p.filter((_,i)=>r[i]<.65*R),.5),out=q(p.filter((_,i)=>r[i]>1.45*R&&r[i]<1.9*R),.5);if(inn-out<25)continue
+   const h=(inn+out)/2,k=p.findIndex((v,i)=>i+1<p.length&&v>=h&&p[i+1]<h&&r[i]>.6*R&&r[i]<1.4*R);if(k>=0)E.push([cx+r[k]*X,cy+r[k]*Y])
+  }
+  if(E.length<40)return null
+  let w=E.map(()=>1)
+  for(let z=0;z<10;z++){
+   const H=[[0,0,0],[0,0,0],[0,0,0]],G=[0,0,0];E.forEach(([x,y],i)=>{const v=[2*(x-mid),2*(y-mid),1],b=(x-mid)**2+(y-mid)**2,k=w[i]*w[i];for(let a=0;a<3;a++){G[a]+=k*v[a]*b;for(let b2=0;b2<3;b2++)H[a][b2]+=k*v[a]*v[b2]}})
+   const S=solve38(H,G);if(!S)return null
+   const [x0,y0,c0]=S.x;R=Math.sqrt(Math.max(.01,c0+x0*x0+y0*y0));cx=x0+mid;cy=y0+mid
+   const e=E.map(([x,y])=>Math.hypot(x-cx,y-cy)-R);w=e.map(v=>1/(1+(v/(.05*R))**2));off=Math.sqrt(e.reduce((s,v,i)=>s+w[i]*v*v,0)/w.reduce((s,v)=>s+v,0))/R
+  }
+  if(!(R>.6*R0&&R<1.6*R0))return null
+ }
+ // Blur and compression take about 0.4 pixel off: drawn balls of 5 to 24 pixels measured 0.3 to 0.5 too small.
+ return off<.08?2*R+.4:null
+}
+// Width of the resting ball as a share of the picture height, read at full size while the club is up and away from it.
+async function ruler97(v,s,ball,C,far){
+ const W=v.videoWidth,H=v.videoHeight,long=Math.max(W,H),X=ball[0]*W,Y=ball[1]*H,px=.8*long*.04267/far,k=Math.min(1,24/px),R0=px*k/2,n=2*Math.ceil(2.6*R0)+3,got=[],top=C.real(s.times[1]),g=Object.assign(document.createElement('canvas'),{width:n,height:n}).getContext('2d',{willReadFrequently:true})
+ const x0=Math.round(X)-(n-1)/2/k,y0=Math.round(Y)-(n-1)/2/k;if(x0<0||y0<0||x0+n/k>W||y0+n/k>H)return null
+ for(const d of [-.3,-.2,-.1,0,.05]){
+  if(top+d<0)continue
+  await frame(v,C.clip(top+d)+1e-5);g.imageSmoothingQuality='high';g.drawImage(v,x0,y0,n/k,n/k,0,0,n,n)
+  const D=g.getImageData(0,0,n,n).data,L=new Float32Array(n*n);for(let i=0;i<L.length;i++)L[i]=(D[4*i]+D[4*i+2])/2-.35*D[4*i+1]
+  const w=width97(L,n,R0);if(w)got.push(w)
+ }
+ if(got.length<3)return null
+ got.sort((a,b)=>a-b);const m=got[got.length>>1];if(got.at(-1)-got[0]>.12*m)return null
+ return {d:m/k/H,px:m,sd:Math.hypot(.025,.45/m)}
+}
+// Camera distance: the ball's width and the golfer's size together, the surer one counting more. Heights differ by about 6 %.
+function far97(s){
+ const b=s.ball38,far=away86(s,b?.long||1),z=b?.size97;if(!z||!(far>1.2&&far<9))return far
+ const f=.8*b.long,p=Math.atan(((s.hor88||.6)-.5)/f),e=-(b.ball[1]-.5)/f,o=f*.04267/z.d*(Math.cos(p)-e*Math.sin(p)),d=Math.log(o/far);if(!(Math.abs(d)<.3))return far
+ const u=1/z.sd**2,w=1/.06**2;return far*Math.exp(d*u/(u+w))
+}
 function rough86(s){
  const b=s.ball38;if(!b?.n||b.quick||!(b.seconds>=.3)||low88(s))return null
- const far=away86(s,b.long||1);if(!(far>1.2&&far<9))return null
+ const far=far97(s);if(!(far>1.2&&far<9))return null
  const v=pace95(b),mph=v.r/bias86(v.t)*far/Math.cos((rise88(s)??CL[s.ci].l)*Math.PI/180)*2.23694
  return {mph,sd:b.still?.16:v.long?.05:b.seconds<.35?.13:b.seconds<.5?.1:.075}
 }
