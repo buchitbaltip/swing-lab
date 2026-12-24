@@ -1218,12 +1218,17 @@ const CL = [
  ["PW","Pitching Wedge",.75,1.24,24,9200,.015],["52","Wedge 52°",.73,1.20,27,9800,.01],["56","Wedge 56°",.71,1.16,31,10200,.005]
 ].map(([id,n,r,sm,l,s,roll]) => ({id,n,r,sm,l,s,roll}));
 const st = {club: 0, chs: 88, wind: 0, g: 1, fix: false, view: "target"};
+// Drag and lift fitted to Trackman's tour averages for men and women: carry within 6 yards, height within 3.
+const air96=(S,v)=>[.2+.3215*S+.0651*(1-v/50),.5168*Math.sqrt(S)]
+// A slower ball from the same iron spins less: 7 Iron 7097 rpm at 120 mph and 6699 at 104, 9 Iron 8647 at 109 and 7589 at 93.
+const pace96={'4H':146,'5i':132,'6i':127,'7i':120,'8i':115,'9i':109,PW:102,'52':95,'56':88}
+const spin96=(c,mph)=>c.s*(pace96[c.id]?Math.sqrt(Math.max(.4,Math.min(1.2,mph/pace96[c.id]))):1)
 function fly(vmph, launch, spin, windMph) {
-  const m = .04593, r = .021335, A = Math.PI * r * r, rho = 1.16, dt = .005, wind = windMph * .44704;
+  const m = .04593, r = .021335, A = Math.PI * r * r, rho = 1.18, dt = .005, wind = windMph * .44704;
   let v = vmph * .44704, th = launch * Math.PI / 180, vx = v * Math.cos(th), vy = v * Math.sin(th), x = 0, y = 0, t = 0, w = spin * 2 * Math.PI / 60, apex = 0, nx = .04;
   const pts = [[0, 0, 0]];
   while (y >= 0 && t < 15) {
-    const rx = vx + wind, sp = Math.hypot(rx, vy), S = r * w / sp, cd = .27 + .2 * S, cl = Math.min(.42, 2 * S), k = .5 * rho * A * sp / m;
+    const rx = vx + wind, sp = Math.hypot(rx, vy), S = r * w / sp, [cd, cl] = air96(S, sp), k = .5 * rho * A * sp / m;
     vx += -k * (cd * rx + cl * vy) * dt; vy += (-9.81 + k * (cl * rx - cd * vy)) * dt; x += vx * dt; y += vy * dt; t += dt; w *= 1 - .04 * dt;
     if (y > apex) apex = y;
     if (t >= nx) { pts.push([x / .9144, Math.max(0, y) / .9144, t]); nx += .04; }
@@ -1234,11 +1239,11 @@ function fly(vmph, launch, spin, windMph) {
 // Jung et al., CaddieSet, CVPRW 2025. SI assumed. Robust linear regression, taper beyond support.
 const flightFit={"D":{"bounds":[43.248,66.404],"coeff":[[-87.1308118,4.6213866],[-72.6841917,4.6835771]]},"7i":{"bounds":[41.6,51.272],"coeff":[[-60.6867054,4.0707846],[-45.0021282,3.9768471]]}}
 function shot(ci, chs, fix, ballMph, up=null) {
-  const c=CL[ci], speed=ballMph||((chs+(fix?4:0))*c.r*(c.sm+(fix?.02:0))),seen=Number.isFinite(up)
+  const c=CL[ci], speed=ballMph||((chs+(fix?4:0))*c.r*(c.sm+(fix?.02:0))),seen=Number.isFinite(up),own96=up?.la!=null,sp=spin96(c,speed)
   // A ball that leaves low was caught thin: less loft on it, so less spin as well.
-  const f=seen?fly(speed,up,c.s*clamp(.2+.8*up/c.l,.25,1.15),st.wind):fly(speed,c.l,c.s,st.wind), own=f.carry, base=seen?fly(speed,c.l,c.s,st.wind).carry:own, model=flightFit[c.id], x=speed*.44704
+  const f=own96?fly(speed,up.la,up.sp,st.wind):seen?fly(speed,up,sp*clamp(.2+.8*up/c.l,.25,1.15),st.wind):fly(speed,c.l,sp,st.wind), own=f.carry, base=seen?fly(speed,c.l,sp,st.wind).carry:own, model=flightFit[c.id], x=speed*.44704
   f.total=base*(1+c.roll);f.weight=0;f.rt=.35
-  if(model){
+  if(model&&!own96){
    const [lo,hi]=model.bounds
    f.weight=clamp(Math.min((x-lo)/(c.id==='D'?6:2),(hi-x)/2),0,1)
    const [carry,total]=model.coeff.map(([a,b])=>(a+b*x)/.9144)
@@ -1246,7 +1251,7 @@ function shot(ci, chs, fix, ballMph, up=null) {
    if(c.id==='D')f.total+=f.weight*(total-f.total)
    f.total=Math.max(f.carry,f.total)
   }else f.carry=base
-  if(seen){
+  if(seen||own96){
    const k=own/base,run=clamp((16-Math.atan2(-f.vy,f.vx)*180/Math.PI)/12,0,1)*Math.log(1+.0054*f.vx*f.vx/5.5)/.0108/.9144
    f.carry*=k;f.total=f.total*k+run
    // Bounces and rolls for as long as it takes a ball to slow down on grass.
@@ -1457,7 +1462,7 @@ function showFlight(prog) { // prog 0..1 flight, 1..1.35 roll
 }
 let lastShot9=null
 function hit() {
-  optic7=displayed[sc]?.vp7||null;const prev = null; cur = shot(st.club, st.chs, false,st.ballMph,displayed[sc]?.ci===st.club?rise88(displayed[sc]):null); const b38=path38(displayed[sc]);cur.seen38=b38.seen;cur.start6=Math.tan(b38.start*Math.PI/180)/.053;cur.curve6=b38.curve/.062
+  optic7=displayed[sc]?.vp7||null;const prev = null; cur = shot(st.club, st.chs, false,st.ballMph,displayed[sc]?.ci===st.club?displayed[sc].fly96||rise88(displayed[sc]):null); const b38=path38(displayed[sc]);cur.seen38=b38.seen;cur.start6=Math.tan(b38.start*Math.PI/180)/.053;cur.curve6=b38.curve/.062
   $('#ball38').textContent=note38(displayed[sc],cur.carry);{const q=displayed[sc],go=$('#find38');const n=S.filter(lost86).length;go.hidden=!lost86(q);go.textContent=n>1?'วัดลูกจาก clip ทั้ง '+n+' shot':'วัดลูกจาก clip นี้';go.onclick=()=>find38(q)}
   const base = shot(st.club, st.chs, false);
   $("#rCarry").textContent = Math.round(cur.carry); $("#rTotal").textContent = Math.round(cur.total);
@@ -2951,8 +2956,57 @@ async function flight38(s,tell=()=>{},eye=null){
   const zone=[far[0],feet-.3*body,far[1],feet+.3*body,.09*body,pace88(s,Math.max(1.2,away86(s,Math.max(w,h)/h)||2.6)),sign>0?mid+.25*body:0,sign>0?w:mid-.25*body],view=await target38(v,s,w,h)
   tell(100,'คำนวณเส้นทางลูก')
   const r=await away38(imgs,clock,w,h,zone)
+  if(r?.n&&!r.quick&&r.seconds>1&&near86(s,w,h)){
+   try{const L=await follow96({...r,wf:w/(.76*Math.max(w,h)),long:Math.max(w,h)/h},{far:away86(s,Math.max(w,h)/h),hor:r.ball[1]-.8*Math.max(w,h)/h*1.2/away86(s,Math.max(w,h)/h),ci:s.ci,v:expect96(s)},imgs,clock,w,h,async(a,b2)=>{
+    const got=[],when=[],end=v.duration-.05,list=[]
+    if(P){let last=clock.at(-1);for(const c of P){const t=C.real(c)-hit;if(c<=end&&t>a&&t<=b2&&t-last>.0292){list.push(c);last=t}}}
+    else for(let t=a+1/30;t<=b2&&C.clip(t+hit)<=end;t+=1/30)list.push(C.clip(t+hit))
+    for(const c of list){tell(100,'ตามลูกจนลับตา');await frame(v,c+1e-5);g.drawImage(v,0,0,w,h);const d=g.getImageData(0,0,w,h).data,L=new Uint8Array(w*h);for(let j=0,o=0;j<L.length;j++,o+=4)L[j]=Math.min(d[o],d[o+1],d[o+2]);got.push(L);when.push(C.real(P?P[v.frame37]??c:c)-hit)}
+    return [got,when]
+   });if(L?.length)r.late96=L}catch(e){if(e.message==='ยกเลิก')throw e}
+  }
   return {...r,wf:w/(.76*Math.max(w,h)),long:Math.max(w,h)/h,...(view?{vp:view}:{})}
  }finally{if(!open)shut86(v)}
+}
+const near86=(s,w,h)=>{const d=away86(s,Math.max(w,h)/h);return d>1.2&&d<9}
+// Follows a tracked ball on until it lands, leaves the picture, fades or stops flying (a net). The fitted flight says where
+// to look in the next half second; what is found there sharpens the flight. more(a,b) reads the pictures between two times.
+async function follow96(b,o,imgs,clock,w,h,more){
+ const left=b.left||0,scale=Math.max(w,h)/960,R=9;let fit=fit96(b,o),late=[],all=imgs.slice(),T=clock.slice(),end=b.points.at(-1)[0]+left,lost=0,landed=false
+ if(!fit||fit.rms>.003)return []
+ const look=(k,X,Y,lim)=>{
+  const x0=Math.round(X)-R-2,y0=Math.round(Y)-R-2,n=2*R+5;if(x0<1||y0<1||x0+n>=w-1||y0+n>=h-1)return null
+  const use=[];for(let j=0;j<all.length;j++)if(Math.abs(T[j]-T[k])>.22&&Math.abs(T[j]-T[k])<1.5)use.push(j)
+  if(use.length<8)return null
+  const every=Math.max(1,Math.floor(use.length/17)),pick=use.filter((_,i)=>i%every===0),D=new Float32Array(n*n),a=[]
+  for(let y=0;y<n;y++)for(let x=0;x<n;x++){const at=(y0+y)*w+x0+x;a.length=0;for(const j of pick)a.push(all[j][at]);a.sort((p,q)=>p-q);D[y*n+x]=all[k][at]-a[a.length>>1]}
+  const B=new Float32Array(n*n),in2=[];for(let y=1;y<n-1;y++)for(let x=1;x<n-1;x++){let v=0;for(let j=-1;j<2;j++)for(let i=-1;i<2;i++)v+=D[(y+j)*n+x+i]*(i&&j?.06:i||j?.13:.24);B[y*n+x]=v;in2.push(Math.abs(v))}
+  in2.sort((p,q)=>p-q);const sd=1.48*in2[in2.length>>1]+.6;if(sd>5)return null
+  let m=-1,mv=0;for(let y=2;y<n-2;y++)for(let x=2;x<n-2;x++)if(Math.hypot(x0+x-X,y0+y-Y)<lim&&B[y*n+x]>mv){mv=B[y*n+x];m=y*n+x}
+  if(m<0||mv<4*sd)return null
+  let wx=0,wy=0,ws=0;for(let j=-1;j<2;j++)for(let i=-1;i<2;i++){const q=Math.max(0,D[m+j*n+i]);wx+=q*i;wy+=q*j;ws+=q}
+  return [x0+m%n+wx/ws,y0+(m/n|0)+wy/ws]
+ }
+ while(end<8){
+  // Pictures a little ahead as well, so the background is known on both sides.
+  const need=end+.75-T.at(-1);if(need>.03){const [g,t]=await more(T.at(-1),end+.75);all.push(...g);T.push(...t);while(all.length>95){all.shift();T.shift()}}
+  const to=end+.4,ks=T.map((_,i)=>i).filter(i=>T[i]>end+.005&&T[i]<=to);if(!ks.length)break
+  const S=see96(fit.q,fit.g,ks.map(k=>T[k]-left)),got=[];let down=false
+  ks.forEach((k,i)=>{
+   const [x,y,z]=S[i];if(T[k]>1.5&&z<0){down=true;return}
+   const p=look(k,x*w,y*h,(2.6+4*lost)*scale);if(p){got.push([+(T[k]-left).toFixed(3),+(p[0]/w).toFixed(5),+(p[1]/h).toFixed(5)]);lost=0}else lost+=1/30
+  })
+  if(got.length>=3){
+   const next=fit96({...b,late96:[...late,...got]},o,fit.q)
+   // Off the flight: the ball met a net or a tree, or this is something else.
+   if(!next||next.rms>Math.max(.0016,1.6*fit.rms)||next.worst>.004)break
+   late.push(...got);fit=next
+  }
+  end=T[ks.at(-1)];if(down){landed=true;break}if(lost>.7||T.at(-1)<=end+.02)break
+ }
+ // The last sightings before the ball is lost may already be past a net.
+ if(!landed)late=late.slice(0,-3)
+ return late.length>=5?late:[]
 }
 // The target line from the mat and other ground lines. Only used when two picture sizes give the same point.
 async function target38(v,s,w,h){
@@ -3111,7 +3165,72 @@ function pace95(b){
  const pts=b.points.filter(p=>p[0]<=.8),a=pts.length>=10&&aim88({...b,points:pts})
  v=a&&a.r>5&&a.r<45?{r:a.r,t:pts.at(-1)[0],long:true}:{r:b.speed,t:b.seconds};paces95.set(b,v);return v
 }
+// ---- v96 the whole flight ----
+// A real flight (gravity, drag, lift) fitted to every picture of the ball, seconds included. Gravity pulls 9.81 m/s2, so
+// the time the ball takes to climb and drop tells its size in metres. What the clip does not show comes from the same flight.
+// b: ball38. o: {far, hor, ci, v, sv}: v is the ball speed expected in mph, sv how sure (log). A ball seen for a second says
+// little about its own speed this way: a Driver that reached a net 85-90 m away in 2 s (about 140 mph) fitted best at 165.
+// So short sightings keep the speed they had, and the fit finds launch, spin and landing for it.
+const AIR96=.5*1.18*Math.PI*.021335**2/.04593
+function sim96(v,la,az,rpm,tilt,T,dt){
+ const vx=v*Math.cos(la)*Math.sin(az),vz=v*Math.cos(la)*Math.cos(az),ax=-Math.cos(tilt),ay=-Math.sin(tilt),P=[0,0,0],w=.021335*rpm*2*Math.PI/60
+ let V=[vx,v*Math.sin(la),vz],x=0,y=0,z=0
+ const acc=V=>{const s=Math.hypot(...V)||1e-6,[cd,cl]=air96(w/s,s),k=AIR96*s,L=[ay*V[2],-ax*V[2],ax*V[1]-ay*V[0]],n=Math.hypot(...L)||1e-9,q=k*cl*s/n;return [-k*cd*V[0]+q*L[0],-9.81-k*cd*V[1]+q*L[1],-k*cd*V[2]+q*L[2]]}
+ for(let t=0;t<T+dt;t+=dt){
+  const a=acc(V),b=acc([V[0]+a[0]*dt/2,V[1]+a[1]*dt/2,V[2]+a[2]*dt/2])
+  x+=V[0]*dt+a[0]*dt*dt/2;y+=V[1]*dt+a[1]*dt*dt/2;z+=V[2]*dt+a[2]*dt*dt/2;V=[V[0]+b[0]*dt,V[1]+b[1]*dt,V[2]+b[2]*dt];P.push(x,y,z)
+ }
+ return P
+}
+// Parameters: ln speed, launch, side, ln spin share, tilt, time shift, ln distance, ln lens. Picture units: heights.
+function see96(q,g,times){
+ const f=g.f*Math.exp(q[7]),D=g.far*Math.exp(q[6]+q[7]),pitch=Math.atan((g.hor-.5)/f),c=Math.cos(pitch),s=Math.sin(pitch),v=Math.exp(q[0])
+ let a=(g.b[0]-.5)*g.ar/f,e=-(g.b[1]-.5)/f;const d=c-e*s,X=a/d*D,Y=(e*c+s)/d*D,T=times.at(-1)+.05,dt=T>2?.04:.02
+ const P=sim96(v,q[1],q[2],spin96(g.c,v*2.23694)*Math.exp(q[3]),q[4],T,dt)
+ return times.map(t=>{const u=Math.max(0,t-q[5])/dt,i=Math.min(P.length/3-2,Math.floor(u)),k=u-i,at=j=>P[3*i+j]*(1-k)+P[3*i+3+j]*k,x=X+at(0),y=Y+at(1),z=D+at(2),Zc=y*s+z*c;return [x/Zc*f/g.ar+.5,.5-(y*c-z*s)/Zc*f,at(1)]})
+}
+function fit96(b,o,from=null){
+ if(!b?.points||!(o.far>0)||!(o.hor>0))return null
+ const c=CL[o.ci],g={c,b:b.ball,f:.8*b.long,far:o.far,hor:o.hor,ar:b.wf*.76*b.long},pts=[...b.points,...(b.late96||[])],times=pts.map(p=>p[0]),n=8
+ const usual=c.l*Math.PI/180,prior=[[1,usual,.11],[3,0,.2],[4,0,.26],[5,0,.012],[6,0,.08],[7,0,.05],[0,Math.log((o.v||90)/2.23694),o.sv||.2]],near=b.still?.0022:.0014
+ const rows=q=>{const S=see96(q,g,times),r=[];pts.forEach((p,i)=>{const w=1/(near+.005*Math.exp(-p[0]/.05)),h=v=>v*w/Math.sqrt(1+(v*w/3)**2);r.push(h((S[i][0]-p[1])*g.ar),h(S[i][1]-p[2]))});for(const [i,m,d] of prior)r.push((q[i]-m)/d);return r}
+ const cost=r=>r.reduce((s,x)=>s+x*x,0),step=[1e-3,1e-3,1e-3,.01,.01,1e-4,1e-3,1e-3];let best=null
+ for(const q0 of from?[from]:[Math.log((o.v||90)/2.23694)].flatMap(v=>o.sv<.05?[[v,usual],[v,usual*1.5]]:[[v,usual],[v+.25,usual*1.3]]).map(([v,l])=>[v,l,Math.atan((b.points.at(-1)[1]-.5)*g.ar/g.f),0,0,0,0,0])){
+  let q=q0.slice(),r=rows(q),C=cost(r),lam=1e-3,H=null
+  for(let it=0;it<30;it++){
+   const J=step.map((d,i)=>{const v=q.slice();v[i]+=d;return rows(v).map((x,j)=>(x-r[j])/d)});H=J.map(a=>J.map(e=>a.reduce((s,x,j)=>s+x*e[j],0)))
+   const G=J.map(a=>-a.reduce((s,x,j)=>s+x*r[j],0));let ok=false
+   for(let z=0;z<7;z++){
+    const S=solve38(H.map((a,i)=>a.map((x,j)=>i===j?x*(1+lam)+1e-12:x)),G);if(!S){lam*=10;continue}
+    const v=q.map((x,i)=>x+S.x[i]);v[0]=Math.min(4.5,Math.max(2.5,v[0]));v[1]=Math.min(1,Math.max(.01,v[1]));v[2]=Math.min(.45,Math.max(-.45,v[2]));v[3]=Math.min(.7,Math.max(-1,v[3]));v[4]=Math.min(1,Math.max(-1,v[4]))
+    const R=rows(v),K=cost(R);if(K<C){ok=C-K>1e-3;q=v;r=R;C=K;lam=Math.max(1e-9,lam/6);break}lam*=8
+   }
+   if(!ok)break
+  }
+  if(!best||C<best.C)best={q,C,H}
+ }
+ const inv=solve38(best.H.map((a,i)=>a.map((x,j)=>i===j?x+1e-9:x)),Array(n).fill(0))?.inv;if(!inv)return null
+ const q=best.q,S=see96(q,g,times),err=pts.map((p,i)=>Math.hypot((S[i][0]-p[1])*g.ar,S[i][1]-p[2])),late=err.filter((_,i)=>times[i]>.25),v=inv[0][0]
+ const spin=u=>spin96(c,u)*Math.exp(q[3]),mph=Math.exp(q[0])*2.23694
+ return {q,g,mph,sd:Math.sqrt(v),la:q[1]*180/Math.PI,sp:spin(mph),rms:Math.sqrt(late.reduce((s,x)=>s+x*x,0)/Math.max(1,late.length)),worst:Math.max(...err.slice(-6)),
+}
+}
+const expect96=s=>{const c=CL[s.ci];return (s.m?.hand86>0?s.m.hand86*1.15:88*c.r)*c.sm}
+const long96=b=>b.late96?.length>4&&b.late96.at(-1)[0]>2.4
+const fits96=new WeakMap()
+// The flight that passes through every sighting of the ball at a given speed (mph), or with the speed left open.
+function whole96(s,mph=0){
+ const b=s?.ball38;if(!b?.n||b.quick||!(b.seconds>=.3)||!(s.hor88>0)||s.demo||low88(s))return null
+ const key=[mph,s.hor88,s.ci,b.late96?.length].join();let v=fits96.get(b);if(!v)fits96.set(b,v=new Map());if(v.has(key))return v.get(key)
+ const far=away86(s,b.long||1),r=far>1.2&&far<9?fit96(b,{far,hor:s.hor88,ci:s.ci,v:mph||expect96(s),sv:mph?.01:.2}):null
+ const ok=r&&r.rms<(b.still?.004:.0025)&&r.la>2&&r.la<55&&Math.abs(r.q[3])<.6?r:null
+ if(v.size>8)v.clear();v.set(key,ok);return ok
+}
 function speed86(s){
+ const b=s.ball38,r=b&&long96(b)?whole96(s):null
+ return r&&r.mph>45&&r.mph<200?{mph:r.mph,sd:Math.max(.05,r.sd)}:rough86(s)
+}
+function rough86(s){
  const b=s.ball38;if(!b?.n||b.quick||!(b.seconds>=.3)||low88(s))return null
  const far=away86(s,b.long||1);if(!(far>1.2&&far<9))return null
  const v=pace95(b),mph=v.r/bias86(v.t)*far/Math.cos((rise88(s)??CL[s.ci].l)*Math.PI/180)*2.23694
@@ -3137,11 +3256,12 @@ function fuse86(){
    const o=L.filter(y=>y!==x&&!y.s.unsure35);if(o.length>1){const [m,se]=join(...o.map(y=>[y.x,Math.hypot(y.e,.06)]));if(Math.abs(v-m)<.3)v=join([v,.12],[m,Math.hypot(.06,se)])[0]}
   }
   s.m.mph=Math.round(Math.exp(v)*c.r);s.m.capped=false
-  s.ball86=x.B==null?null:Math.round(Math.exp(x.H==null?x.B:join([x.B,x.sd],[x.H+gain,.14])[0])*c.r*c.sm)
+  s.fly96=null;s.ball86=x.B==null?null:Math.round(Math.exp(x.H==null?x.B:join([x.B,x.sd],[x.H+gain,.14])[0])*c.r*c.sm)
+  if(s.ball86){const r=whole96(s,s.ballMph||s.ball86);s.fly96=r?{la:r.la,sp:r.sp}:null}
   far86(s)
  }
 }
-function far86(s){if(s.m.mph||s.ballMph){const b=shot(s.ci,(s.m.mph||0)/CL[s.ci].r,false,s.ballMph||s.ball86,rise88(s));s.carry=b.carry;s.total=b.total;s.fit=b.weight}}
+function far86(s){if(s.m.mph||s.ballMph){const b=shot(s.ci,(s.m.mph||0)/CL[s.ci].r,false,s.ballMph||s.ball86,s.fly96||rise88(s));s.carry=b.carry;s.total=b.total;s.fit=b.weight}}
 // Real time of still i, seconds from impact.
 function clock86(s){
  const C=clip35(s.marks35?1:s.slow>1?s.slow:1,s.marks35||null),T=s.times,at=[0,16,26,47],runs=s.clip37?.runs,P=[]
@@ -3171,7 +3291,7 @@ async function still86(s,again=false){
  const r=await away38(imgs,clock86(s),w,h,where,'small86')
  return {...r,still:true,wf:w/(.76*Math.max(w,h)),long:Math.max(w,h)/h}
 }
-const bare86=s=>{const d={...s};for(const k of ['rig','V','H','carry','total','fit','len'])delete d[k];return d}
+const bare86=s=>{const d={...s};for(const k of ['rig','V','H','carry','total','fit','len'])delete d[k];delete d.fly96;return d}
 // Shots saved while the ball could not be read (every iPhone clip before v86): look in their stills, one at a time.
 let busy86=false
 async function later86(){
@@ -3192,7 +3312,7 @@ async function later86(){
 const lost86=s=>!!s&&!s.demo&&!!s.file&&(!s.ball38||s.ball38.why==='error'||s.ball38.still)&&back6(s)
 // A clip slowed twice as much or half as much as assumed shows half or double the ball speed. Returns the better factor.
 function twice86(s){
- const v=speed86(s);if(!v)return 0
+ const v=rough86(s);if(!v)return 0
  const L=S.filter(x=>!x.demo&&x.m?.mph&&!x.unsure35),c=CL[s.ci],usual=L.length>2?mid35(L.map(x=>Math.log(x.m.mph/CL[x.ci].r))):Math.log(88),miss=Math.log(v.mph/c.r/c.sm)-usual
  for(const q of [2,.5])if(Math.abs(miss)>.5&&Math.abs(miss+Math.log(q))<.25&&s.slow*q>1&&s.slow*q<11)return s.slow*q
  return 0
@@ -4298,7 +4418,7 @@ function pick(i){
  known.hidden=demoMode
  known.textContent=s.ballMph?'แก้ความเร็วลูกจากเครื่องวัด':'เพิ่มความเร็วลูกจากเครื่องวัด (ถ้ามี)'
  $('#modelNote').textContent=demoMode?'':(s.ballMph?'ใช้ความเร็วลูก '+s.ballMph+' mph จากเครื่องวัด · ':s.ball86?'ความเร็วลูก '+s.ball86+' mph วัดจากลูกใน clip · ':m.mph?'ความเร็วลูกคำนวณจากความเร็วหัวไม้โดยประมาณ · ':'')+
- (s.fit>0?'ใช้ model CaddieSet ร่วมกับวิถีจำลองสำหรับ '+(CL[s.ci].id==='D'?'Carry และ Total':'Carry ส่วน Total ใช้สูตรเดิม')+' · สมมติหน่วยชุดฝึกเป็น meter และ meter ต่อวินาที ยังไม่ยืนยันความแม่นจาก clip มือถือ':s.carry?'ใช้สูตรวิถีจำลอง เนื่องจากไม้หรือความเร็วอยู่นอกช่วง model':'')
+ (s.fly96?'เวลาลอยและจุดตกคำนวณจากเส้นทางลูกใน clip':s.fit>0?'ใช้ model CaddieSet ร่วมกับวิถีจำลองสำหรับ '+(CL[s.ci].id==='D'?'Carry และ Total':'Carry ส่วน Total ใช้สูตรเดิม')+' · สมมติหน่วยชุดฝึกเป็น meter และ meter ต่อวินาที ยังไม่ยืนยันความแม่นจาก clip มือถือ':s.carry?'ใช้สูตรวิถีจำลอง เนื่องจากไม้หรือความเร็วอยู่นอกช่วง model':'')
  known.onclick=()=>{
   if(demoMode)return
   show('<h3>ความเร็วลูกของ shot นี้</h3><p>ใส่ Ball Speed จากเครื่องวัดเฉพาะ shot นี้ ถ้าไม่มีให้เว้นว่าง ระบบจะประเมินจาก clip ตามเดิม</p><label>ความเร็วลูก (mph)<input type="number" id="speedInput" min="10" max="260" step="0.1" value="'+(s.ballMph||'')+'"></label><p id="speedError"></p><button class="btn p" id="applySpeed">คำนวณระยะใหม่</button>')
