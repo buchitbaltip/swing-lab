@@ -1234,7 +1234,40 @@ function fly(vmph, launch, spin, windMph) {
     if (t >= nx) { pts.push([x / .9144, Math.max(0, y) / .9144, t]); nx += .04; }
   }
   pts.push([x / .9144, 0, t]);
-  return {pts, carry: x / .9144, apex: apex / .9144, hang: t, vx, vy};
+  return {pts, carry: x / .9144, apex: apex / .9144, hang: t, vx, vy, w};
+}
+// ---- v100 bounce and roll ----
+// Each touch follows Penner's idea: the ball dents the turf, so it meets a face tilted towards it; the harder and
+// steeper it comes down, the bigger the tilt and the more forward speed goes. A ball that skims in barely dents it and runs on. Backspin takes more off through grip. Then drag, the next hop, and a roll.
+// Turf numbers fitted to published carry and run: tour Driver 19 and 21 yards, 7 Iron 12 and 15.5 at 40 and 35 degrees, CaddieSet.
+// Firmness is one ordinary dry fairway. Returns the run in yards and the path [yards, height, seconds] after landing.
+function bounce100(vx, vy, w) {
+  const m = .04593, r = .021335, A = Math.PI * r * r, mu = .4, grass = .55 * 9.81, thick = .01, path = [[0, 0, 0]];
+  let x = 0, t = 0, n = 0, next = .04;
+  const mark = y => { if (t >= next) { path.push([x / .9144, Math.max(0, y) / .9144, t]); next = t + .04; } };
+  while (n++ < 60 && -vy >= .7) {
+    const v = Math.hypot(vx, vy), lean = Math.atan2(vx, -vy);
+    const tilt = .278 * -vy / 13.29 * lean;
+    const e = .9 * (v > 20 ? .12 : .51 - .0375 * v + .000903 * v * v), vt = v * Math.sin(lean - tilt), vn = v * Math.cos(lean - tilt), need = 2 / 7 * (vt + r * w) / ((1 + e) * vn);
+    let u;
+    if (mu < Math.abs(need)) { const j = mu * vn * (1 + e) * Math.sign(need); u = vt - j; w -= 2.5 * j / r; }
+    else { u = 5 / 7 * vt - 2 / 7 * r * w; w = -u / r; }
+    vx = u * Math.cos(tilt) - e * vn * Math.sin(tilt); vy = u * Math.sin(tilt) + e * vn * Math.cos(tilt);
+    if (vy < .7) break;
+    for (let y = 0; y >= 0;) {
+      const sp = Math.hypot(vx, vy) || 1e-6, [cd, lift] = air96(Math.min(1, r * Math.abs(w) / sp), sp), cl = lift * Math.sign(w), k = .5 * 1.18 * A * sp / m, ax = -k * (cd * vx + cl * vy), ay = -9.81 + k * (cl * vx - cd * vy);
+      vx += ax * .002; vy += ay * .002; x += vx * .002; y += vy * .002; t += .002; mark(y);
+    }
+  }
+  for (let u = 5 / 7 * vx - 2 / 7 * r * w, d = Math.sign(u); u * d > 0;) { u -= d * (grass + thick * u * u) * .005; x += u * .005; t += .005; mark(0); }
+  const run = Math.max(0, x / .9144); path.push([run, 0, t]);
+  return {run, path, time: t};
+}
+// Where the ball is t seconds after landing: [yards past the landing point, height].
+function hop100(f, t) {
+  const p = f.path100; let i = 1; while (i < p.length - 1 && p[i][2] < t) i++;
+  const [a, b] = [p[i - 1], p[i]], k = clamp((t - a[2]) / Math.max(1e-6, b[2] - a[2]), 0, 1);
+  return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k];
 }
 // Jung et al., CaddieSet, CVPRW 2025. SI assumed. Robust linear regression, taper beyond support.
 const flightFit={"D":{"bounds":[43.248,66.404],"coeff":[[-87.1308118,4.6213866],[-72.6841917,4.6835771]]},"7i":{"bounds":[41.6,51.272],"coeff":[[-60.6867054,4.0707846],[-45.0021282,3.9768471]]}}
@@ -1242,21 +1275,14 @@ function shot(ci, chs, fix, ballMph, up=null) {
   const c=CL[ci], speed=ballMph||((chs+(fix?4:0))*c.r*(c.sm+(fix?.02:0))),seen=Number.isFinite(up),own96=up?.la!=null,sp=spin96(c,speed)
   // A ball that leaves low was caught thin: less loft on it, so less spin as well.
   const f=own96?fly(speed,up.la,up.sp,st.wind):seen?fly(speed,up,sp*clamp(.2+.8*up/c.l,.25,1.15),st.wind):fly(speed,c.l,sp,st.wind), own=f.carry, base=seen?fly(speed,c.l,sp,st.wind).carry:own, model=flightFit[c.id], x=speed*.44704
-  f.total=base*(1+c.roll);f.weight=0;f.rt=.35
+  f.weight=0
   if(model&&!own96){
-   const [lo,hi]=model.bounds
+   const [lo,hi]=model.bounds,[a,b]=model.coeff[0]
    f.weight=clamp(Math.min((x-lo)/(c.id==='D'?6:2),(hi-x)/2),0,1)
-   const [carry,total]=model.coeff.map(([a,b])=>(a+b*x)/.9144)
-   f.carry=base+f.weight*(carry-base)
-   if(c.id==='D')f.total+=f.weight*(total-f.total)
-   f.total=Math.max(f.carry,f.total)
+   f.carry=base+f.weight*((a+b*x)/.9144-base)
   }else f.carry=base
-  if(seen||own96){
-   const k=own/base,run=clamp((16-Math.atan2(-f.vy,f.vx)*180/Math.PI)/12,0,1)*Math.log(1+.0054*f.vx*f.vx/5.5)/.0108/.9144
-   f.carry*=k;f.total=f.total*k+run
-   // Bounces and rolls for as long as it takes a ball to slow down on grass.
-   if(run>1)f.rt=Math.max(.35,2*(f.total-f.carry)*.9144/Math.max(5,f.vx)/Math.max(.1,f.hang))
-  }
+  if(seen||own96)f.carry*=own/base
+  const g=bounce100(f.vx,f.vy,f.w);f.total=f.carry+g.run;f.path100=g.path;f.rt=Math.max(.05,g.time/Math.max(.1,f.hang))
   if(f.carry!==own)for(const p of f.pts)p[0]*=f.carry/own
   f.roll=f.total-f.carry;return f
 }
@@ -1450,7 +1476,7 @@ function showFlight(prog) { // prog 0..1 flight, 1..1.35 roll
   curTube.geometry.setDrawRange(0, Math.ceil(Math.min(prog, 1) * curTube.userData.segs) * 8 * 6);
   let bx = x, by = y;
   if (prog >= 1) {
-    const rp = Math.min(1, (prog - 1) / cur.rt), e = 1 - (1 - rp) ** 2; bx = cur.carry + cur.roll * e; by = 0;
+    const rp = Math.min(1, (prog - 1) / cur.rt), h = hop100(cur, (prog - 1) * cur.hang); bx = cur.carry + h[0]; by = h[1];
     landRing.visible = true; rollMesh.visible = cur.roll > .5;
     const dx=side6(cur,bx)-side6(cur,cur.carry);rollMesh.scale.z=Math.max(.01,Math.hypot(dx,bx-cur.carry));rollMesh.rotation.y=-Math.atan2(dx,Math.max(.00001,bx-cur.carry));rollMesh.position.set(side6(cur,cur.carry)+dx/2,.06,-(cur.carry+bx)/2);
     totLabel.visible = apexLabel.visible = rp >= 1;
@@ -4474,7 +4500,7 @@ function pick(i){
  known.hidden=demoMode
  known.textContent=s.ballMph?'แก้ความเร็วลูกจากเครื่องวัด':'เพิ่มความเร็วลูกจากเครื่องวัด (ถ้ามี)'
  $('#modelNote').textContent=demoMode?'':(s.ballMph?'ใช้ความเร็วลูก '+s.ballMph+' mph จากเครื่องวัด · ':s.ball86?'ความเร็วลูก '+s.ball86+' mph วัดจากลูกใน clip · ':m.mph?'ไม่ได้วัดความเร็วลูก ระยะเดาจากความเร็วมือ · ':'')+
- (s.fly96?'เวลาลอยและจุดตกคำนวณจากเส้นทางลูกใน clip':s.fit>0?'ใช้ model CaddieSet ร่วมกับวิถีจำลองสำหรับ '+(CL[s.ci].id==='D'?'Carry และ Total':'Carry ส่วน Total ใช้สูตรเดิม')+' · สมมติหน่วยชุดฝึกเป็น meter และ meter ต่อวินาที ยังไม่ยืนยันความแม่นจาก clip มือถือ':s.carry?'ใช้สูตรวิถีจำลอง เนื่องจากไม้หรือความเร็วอยู่นอกช่วง model':'')
+ (s.fly96?'เวลาลอยและจุดตกคำนวณจากเส้นทางลูกใน clip':s.fit>0?'ใช้ model CaddieSet ร่วมกับวิถีจำลองสำหรับ '+'Carry'+' · สมมติหน่วยชุดฝึกเป็น meter และ meter ต่อวินาที ยังไม่ยืนยันความแม่นจาก clip มือถือ':s.carry?'ใช้สูตรวิถีจำลอง เนื่องจากไม้หรือความเร็วอยู่นอกช่วง model':'')+(s.carry?' · ระยะเด้งและกลิ้งคำนวณจากความเร็ว มุมตก และสปินโดยประมาณ บนพื้น fairway ปกติ':'')
  known.onclick=()=>{
   if(demoMode)return
   show('<h3>ความเร็วลูกของ shot นี้</h3><p>ใส่ Ball Speed จากเครื่องวัดเฉพาะ shot นี้ ถ้าไม่มีให้เว้นว่าง ระบบจะประเมินจาก clip ตามเดิม</p><label>ความเร็วลูก (mph)<input type="number" id="speedInput" min="10" max="260" step="0.1" value="'+(s.ballMph||'')+'"></label><p id="speedError"></p><button class="btn p" id="applySpeed">คำนวณระยะใหม่</button>')
