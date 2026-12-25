@@ -6185,7 +6185,7 @@ function planner39(C,n,bag){
  function water(q){
   const near={},hits=near.hits=[]
   for(let a=0;a<360;a+=5){const c=Math.cos(q.an+a*Math.PI/180),s=Math.sin(q.an+a*Math.PI/180),k=a<=30||a>=330?'f':a<150?'l':a<=210?'b':'r'
-   for(let r=0;r<=60;r+=1.5)if(G.at(q.to[0]+c*r,q.to[1]+s*r)===WATER39){if(k!=='b')hits.push({r,x:q.to[0]+c*r,y:q.to[1]+s*r});if(!near[k]||r<near[k].r)near[k]={r,x:q.to[0]+c*r,y:q.to[1]+s*r};break}}
+   for(let r=0;r<=50;r+=1)if(G.at(q.to[0]+c*r,q.to[1]+s*r)===WATER39){if(k!=='b')hits.push({r,x:q.to[0]+c*r,y:q.to[1]+s*r});if(!near[k]||r<near[k].r)near[k]={r,x:q.to[0]+c*r,y:q.to[1]+s*r};break}}
   return near
  }
  // played = shots already hit. Unknown when the map is tapped, so it is taken from the ground covered.
@@ -6556,7 +6556,7 @@ function aim39(P,q){
  if(k(0)===FAIR39){let l=0,r=0;while(l<60&&k(-l-3)===FAIR39)l+=3;while(r<60&&k(r+3)===FAIR39)r+=3;const u=(l+1)/(l+r+2);return u<.33?'เล็งชิดซ้ายของ fairway':u>.67?'เล็งชิดขวาของ fairway':'เล็งกลาง fairway'}
  return 'เล็งตามเส้นบนแผนที่'
 }
-// Water within 60 yards of the landing point, named from there: f = ahead, up to 45 degrees off the line of the shot (nearest one only), l and r = to the side.
+// Water within 50 yards of the landing point, named from there: f = ahead, up to 45 degrees off the line of the shot (nearest one only), l and r = to the side.
 function sides39(P,q){
  const o={};if(q.ground===WATER39)return o
  for(const h of P.water(q).hits){const d=Math.hypot(h.x-q.x,h.y-q.y),a=Math.atan2(h.y-q.to[1],h.x-q.to[0])-q.an,t=Math.atan2(Math.sin(a),Math.cos(a))*180/Math.PI,k=Math.abs(t)<=45?'f':t>0?'l':'r',v=k==='f'?d:h.r;if(!o[k]||v<o[k].v)o[k]={v,d,r:h.r,x:h.x,y:h.y}}
