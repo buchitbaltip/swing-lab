@@ -2176,7 +2176,7 @@ let persistent=false,gen=0,src="",locked=false;const DAILY=0,isFull=()=>false,us
 
 
 
-const info=()=>$('#info').textContent=(DAILY?'Free วันนี้อีก '+Math.max(0,DAILY-used())+' / '+DAILY+' clip':'ช่วงทดลอง upload ได้ไม่จำกัด')+' · '+(owner6&&state29==='ok'?'ซิงก์กับบัญชีแล้ว':owner6&&state29==='run'?'กำลังซิงก์กับบัญชี อย่าเพิ่งปิดหน้านี้':owner6&&state29?'ยังซิงก์ไม่ครบ จะลองใหม่เอง อย่าเพิ่งล้างข้อมูล web':!persistent?'เก็บเฉพาะหน้านี้':owner6?'บันทึกใน browser นี้':'ยังไม่ได้ล็อกอิน shot จะอยู่แค่ในเครื่องนี้')
+const info=()=>$('#info').textContent=(DAILY?'Free วันนี้อีก '+Math.max(0,DAILY-used())+' / '+DAILY+' clip':'ช่วงทดลอง upload ได้ไม่จำกัด')+' · '+(owner6&&state29==='ok'?'ซิงก์กับบัญชีแล้ว':owner6&&state29==='run'?(load106[1]?'กำลังโหลด shot จากบัญชี '+load106[0]+' / '+load106[1]:'กำลังซิงก์กับบัญชี')+' อย่าเพิ่งปิดหน้านี้':owner6&&state29==='full'?'พื้นที่ในเครื่องเต็ม โหลด shot ได้ไม่ครบ ข้อมูลยังอยู่ในบัญชี':owner6&&state29?'ยังซิงก์ไม่ครบ จะลองใหม่เอง อย่าเพิ่งล้างข้อมูล web':!persistent?'เก็บเฉพาะหน้านี้':owner6?'บันทึกใน browser นี้':'ยังไม่ได้ล็อกอิน shot จะอยู่แค่ในเครื่องนี้')
 const modal=$('#modal'),video=$('#clip')
 function show(str){$('#panel').innerHTML=str;if(!modal.open)modal.showModal()}
 $('#close').onclick=()=>{gen++;modal.close()}
@@ -2347,8 +2347,20 @@ function merge29(l,r,b){
  if(obj(l)&&obj(r)){const bb=obj(b)?b:{},out={};for(const k of new Set([...Object.keys(l),...Object.keys(r)])){const x=merge29(l[k],r[k],bb[k]);if(x!==undefined)out[k]=x}return out}
  return l
 }
+// Shots coming back from the account: how many are here, how many are missing.
+var load106=[0,0]
+// Put a downloaded shot on screen right away instead of after the last one.
+function show106(x){
+ if(locked||switching6||S.some(s=>s.id===x.id))return
+ try{
+  if(x.ci>=baseCount)x.ci=addModel(x.club,x.base)
+  if(!CL[x.ci])return
+  x.club=CL[x.ci].n;const now=displayed[sc];prepare(x);S.push(x);S.sort((a,b)=>b.id-a.id);fuse86();refreshModels($('#club').value)
+  if(now&&!now.demo&&S.includes(now)){sc=S.indexOf(now);shots33(now,false)}else if(!modal.open)pick(0)
+ }catch{}
+}
 function text29(){
- const t={ok:'ซิงก์กับบัญชีแล้ว ข้อมูลเปิดดูได้ทุกเครื่องที่เข้าสู่ระบบ (ไม่รวมไฟล์ clip ต้นฉบับ)',run:'กำลังซิงก์…',setup:'ยังซิงก์ไม่ได้ ระบบคลาวด์ยังไม่พร้อม ข้อมูลยังอยู่ในเครื่องนี้',off:'ซิงก์ไม่ได้ตอนนี้ (ไม่มี internet?) จะลองใหม่เอง'}[state29]||''
+ const t={ok:'ซิงก์กับบัญชีแล้ว ข้อมูลเปิดดูได้ทุกเครื่องที่เข้าสู่ระบบ (ไม่รวมไฟล์ clip ต้นฉบับ)',run:'กำลังซิงก์…',setup:'ยังซิงก์ไม่ได้ ระบบคลาวด์ยังไม่พร้อม ข้อมูลยังอยู่ในเครื่องนี้',full:'พื้นที่ในเครื่องเต็ม โหลด shot ได้ไม่ครบ ข้อมูลยังอยู่ในบัญชี ลองเพิ่มพื้นที่ว่างแล้วเปิดใหม่',off:'ซิงก์ไม่ได้ตอนนี้ (ไม่มี internet?) จะลองใหม่เอง'}[state29]||''
  const p=document.getElementById('sync29');if(p)p.textContent=t
  info()
 }
@@ -2358,7 +2370,7 @@ async function sync29(){
  if(busy29){again29=true;return busy29}
  busy29=(async()=>{
   const uid=owner6,token=epoch6,live=()=>owner6===uid&&epoch6===token
-  let changed=false,photos=false,failed=0
+  let changed=false,photos=false,failed=0,full=false
   state29='run';text29()
   try{
    const api=await wait29(api29())
@@ -2380,17 +2392,18 @@ async function sync29(){
     const mine=new Map((await storeShot('getAll')).filter(x=>x&&x.id!=='quota').map(x=>[String(x.id),x]))
     const theirs=new Map((await wait29(api.list(uid))).map(x=>[String(x.id),x]))
     if(!live())return
-    for(const id of new Set([...mine.keys(),...theirs.keys(),...Object.keys(m.shots)])){
+    load106=[0,[...theirs].filter(([id,r])=>!r.del&&!mine.has(id)&&!gone86()[id]).length];text29()
+    for(const id of [...new Set([...mine.keys(),...theirs.keys(),...Object.keys(m.shots)])].sort((p,q)=>q-p)){
      const a=mine.get(id),r=theirs.get(id),b=m.shots[id],l=a?(a.t29||0):undefined,rt=r&&!r.del?r.t:undefined,parts=r?.n||0
-     const upload=async()=>{const {file,...rest}=a;await wait29(api.put(uid,id,l,JSON.stringify(rest),parts),60000);m.shots[id]=l}
-     const download=async()=>{const str=await wait29(api.get(uid,id),60000);const x=JSON.parse(str);if(!live())return;x.file=null;x.keep29=true;x.t29=rt;await storeShot('put',x);m.shots[id]=rt;changed=true}
+     const upload=async()=>{const {file,...rest}=a;await wait29(api.put(uid,id,l,JSON.stringify(rest),parts),120000);m.shots[id]=l}
+     const download=async()=>{const str=await wait29(api.get(uid,id),120000);const x=JSON.parse(str);if(!live())return;x.file=a?.file||null;x.keep29=true;x.t29=rt;await storeShot('put',x);m.shots[id]=rt;changed=true;if(!a){load106[0]++;show106(x);text29()}}
      try{
      if(a&&b===undefined){if(rt===undefined)await upload();else if(rt>l)await download();else if(l>rt)await upload();else m.shots[id]=l}
      else if(a&&l===b){if(rt===undefined&&r?.del){await storeShot('delete',a.id,true);delete m.shots[id];changed=true}else if(rt!==undefined&&rt!==b)await download();else if(rt===undefined)await upload()}
      else if(a){if(rt!==undefined&&rt!==b&&rt>l)await download();else await upload()}
      else if((b!==undefined||gone86()[id])&&(rt===undefined||gone86()[id])){if(rt!==undefined)await wait29(api.del(uid,id,Date.now(),parts));delete m.shots[id];const g=gone86();delete g[id];if(live())keepGone86(g)}
      else if(rt!==undefined)await download()
-     }catch(e){if(/permission/i.test(String(e?.code||e?.message)))throw e;failed++}
+     }catch(e){if(/permission/i.test(String(e?.code||e?.message)))throw e;failed++;if(/พื้นที่ในเครื่องเต็ม/.test(e?.message||'')){full=true;break}}
      if(!live())return
      keepMeta29(m)
     }
@@ -2401,8 +2414,9 @@ async function sync29(){
    if(failed)throw Error('some shots failed')
    state29='ok';last29=Date.now()
   }catch(e){
-   if(live())state29=/permission|not-found|failed-precondition|NOT_FOUND|not exist|has not been used/i.test(String(e?.code||'')+' '+String(e?.message||''))?'setup':'off'
+   if(live())state29=full?'full':/permission|not-found|failed-precondition|NOT_FOUND|not exist|has not been used/i.test(String(e?.code||'')+' '+String(e?.message||''))?'setup':'off'
   }finally{
+   load106=[0,0]
    if(live()){text29();if(changed)reshow29();else if(photos&&!draft14)rounds14()}
   }
  })()
@@ -2952,10 +2966,10 @@ async function tail101(s,tell=()=>{},eye=null){
  try{
   if(!open)await new Promise((ok,no)=>{v.onloadeddata=ok;v.onerror=()=>no(Error('เปิด clip ไม่ได้'));v.src=url;wake86(v);setTimeout(()=>no(Error('เปิด clip ไม่ได้')),11000)})
   const T=await frames37(s.file);v.clock35=clip35(1,null);v.pts37=T?.pts&&Math.abs(T.pts.at(-1)-v.duration)<.5?T.pts:null
-  const end=C.real(s.times[3]),most=most101(s),cv=Object.assign(document.createElement('canvas'),{width:360,height:Math.round(360*v.videoHeight/v.videoWidth)}),g=cv.getContext('2d')
+  const end=C.real(s.times[3]),most=most101(s),cv=Object.assign(document.createElement('canvas'),{width:300,height:Math.round(300*v.videoHeight/v.videoWidth)}),g=cv.getContext('2d')
   for(let i=1;i<=most;i++){
    const c=C.clip(end+i*STEP101);if(c>v.duration-.03)break
-   tell(Math.round(100*i/most),'เก็บภาพหลังตี');await frame(v,c+1e-5);g.drawImage(v,0,0,cv.width,cv.height);out.push(cv.toDataURL('image/jpeg',.7))
+   tell(Math.round(100*i/most),'เก็บภาพหลังตี');await frame(v,c+1e-5);g.drawImage(v,0,0,cv.width,cv.height);out.push(cv.toDataURL('image/jpeg',.5))
   }
   return out
  }finally{if(!open)shut86(v)}
