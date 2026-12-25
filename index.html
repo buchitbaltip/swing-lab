@@ -6735,7 +6735,7 @@ const ALL52=PACK39.flatMap(g=>g[1]).concat(MORE39),name52=k=>ALL52.find(x=>x[0]=
 const made52=x=>!!x.ph||name52(x.ic)!==x.n // named or photographed by the user, not just picked from the app's own
 // c = one of the five bag colours, or nothing for the picture as drawn.
 const tint56={},HUE56=[137,17,215,261,44]
-const icon39=(k,c)=>{if(!ICON48[k])k='star';const t=Number.isInteger(c)&&c>=0&&c<5?k+'.'+c:'',own=tint56[t];return '<img class="ic39" alt="" width="40" height="40"'+(t&&!own?' data-t56="'+t+'"':'')+' src="'+(own||'data:image/png;base64,'+ICON48[k])+'">'}
+const icon39=(k,c)=>{if(!ICON48[k])k='star';const t=Number.isInteger(c)&&c>=0&&c<5&&!(k==='sunscreen'&&c===4)?k+'.'+c:'',own=tint56[t];return '<img class="ic39" alt="" width="40" height="40"'+(t&&!own?' data-t56="'+t+'"':'')+' src="'+(own||'data:image/png;base64,'+ICON48[k])+'">'}
 // Recolour a picture: the colour covering most of it takes the new hue, other colours stay. A white or grey one is washed with the colour.
 async function paint56(t){
  if(tint56[t])return tint56[t]
@@ -6757,7 +6757,9 @@ async function paint56(t){
  g.putImageData(im,0,0);return tint56[t]=cv.toDataURL()
 }
 const fill56=()=>{for(const el of $$('#pack [data-t56]')){const t=el.dataset.t56;paint56(t).then(u=>{el.src=u;delete el.dataset.t56}).catch(()=>{})}}
-function packGet39(){const v=get6('pack39',{}),o=v&&typeof v==='object'&&!Array.isArray(v)?v:{};return {on:o.on&&typeof o.on==='object'?o.on:{},own:Array.isArray(o.own)?o.own.filter(x=>x&&x.k&&x.n):[],off:Array.isArray(o.off)?o.off:[],ord:o.ord&&typeof o.ord==='object'?o.ord:{}}}
+function packGet39(){const v=get6('pack39',{}),o=v&&typeof v==='object'&&!Array.isArray(v)?v:{};return {on:o.on&&typeof o.on==='object'?o.on:{},own:Array.isArray(o.own)?o.own.filter(x=>x&&x.k&&x.n):[],off:Array.isArray(o.off)?o.off:[],ord:o.ord&&typeof o.ord==='object'?o.ord:{},def:o.def&&typeof o.def==='object'&&!Array.isArray(o.def)?o.def:{}}}
+const base117=k=>PACK39.some(g=>g[1].some(q=>q[0]===k))
+const item117=(v,k)=>{const own=v.own.find(x=>x.k===k);if(own)return own;if(!base117(k))return null;const d=v.def[k];return {n:name52(k),ic:k,ph:0,...(d&&d.n?d:{}),k}}
 function packSave39(fn){const v=packGet39();fn(v);save6('pack39',v);pack39()}
 var edit39=null,trim47=false
 const bits47=(rows,c,x=0,y=0)=>'<path fill="'+c+'" d="'+rows.map((r,j)=>[...r].map((q,i)=>q==='#'?'M'+(i+x)+' '+(j+y)+'h1v1h-1z':'').join('')).join('')+'"/>'
@@ -6837,12 +6839,11 @@ addEventListener('hashchange',()=>drop49(false));addEventListener('blur',()=>dro
 function pack39(){
  const box=$('#packBody39');if(!box||page14!=='pack'||drag49?.box)return // redrawn when the thing is let go
  const v=packGet39(),tile=(k,n,ic,own)=>{const on=!!v.on[k];return '<div class="tile39'+(on?' on39':'')+'"><button class="tap39" data-tog39="'+esc14(k)+'" aria-pressed="'+on+'"'+(trim47?' aria-disabled="true" tabindex="-1"':'')+'><span class="pic39"'+(own?.ph?' data-ph39="'+esc14('pack.'+k)+'"':'')+'>'+icon39(ic,own?.c)+'</span><span class="nm39">'+esc14(n)+'</span><i class="ck39" aria-hidden="true">✓</i></button>'+(trim47?gone47(k,n):own?'<button class="ed39" data-edit39="'+esc14(k)+'" aria-label="แก้ '+esc14(n)+'">⋯</button>':'')+'</div>'}
- const names=Object.fromEntries(PACK39.flatMap(g=>g[1])),mine=Object.fromEntries(v.own.map(x=>[x.k,x]))
  const have=order49(v).map(a=>a.filter(k=>!v.off.includes(k))),all=have.flat(),done=all.filter(k=>v.on[k]).length
  const had={};for(const i of box.querySelectorAll('.ic39:not([data-t56])'))(had[i.src]||(had[i.src]=[])).push(i)
  box.innerHTML='<div class="bar39'+(trim47?' trim47':'')+'"><p role="status"><b>'+done+'</b> / '+all.length+' <span>'+(done&&done===all.length?'ครบแล้ว':'อย่าง')+'</span></p>'+'<span class="btns47">'+(trim47?'<button class="edit47" data-trim47="1" aria-pressed="true" aria-label="เสร็จแล้ว"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>DONE</span></button>':'<button class="edit47" data-trim47="1" aria-pressed="false" aria-label="แก้รายการ"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-4L16 5l3 3L8 19z M14 7l3 3"/></svg><span>EDIT</span></button>')+
   '<button class="again47" data-clear39="1" aria-label="เริ่มเช็คใหม่" title="เริ่มเช็คใหม่"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12a7 7 0 1 1-2.2-5.1 M19 3v5h-5"/></svg></button></span>'+'<span class="pg39" aria-hidden="true"><i style="width:'+100*done/(all.length||1)+'%"></i></span></div>'+
-  have.map((a,i)=>'<div class="set49'+(a.length||i===2?'':' none49')+'"><h3 class="gt39">'+(PACK39[i]?.[0]||'เพิ่มเติม')+'</h3><div class="grid39'+(trim47?' wig47':'')+'" data-set49="'+i+'">'+a.map(k=>mine[k]?tile(k,mine[k].n,mine[k].ic,mine[k]):tile(k,names[k],k)).join('')+(i===2?'<button class="tile39 add39" data-add39="1"><b>＋</b><span>เพิ่มของ</span></button>':'')+'</div></div>').join('')+sheet39()
+  have.map((a,i)=>'<div class="set49'+(a.length||i===2?'':' none49')+'"><h3 class="gt39">'+(PACK39[i]?.[0]||'เพิ่มเติม')+'</h3><div class="grid39'+(trim47?' wig47':'')+'" data-set49="'+i+'">'+a.map(k=>{const x=item117(v,k);return tile(k,x.n,x.ic,x)}).join('')+(i===2?'<button class="tile39 add39" data-add39="1"><b>＋</b><span>เพิ่มของ</span></button>':'')+'</div></div>').join('')+sheet39()
  for(const i of box.querySelectorAll('.ic39:not([data-t56])')){const o=had[i.src]?.shift();if(o)i.replaceWith(o)}
  photoFill39();fill56();place39()
 }
@@ -6884,7 +6885,7 @@ async function add52(e){
  edit39=null
  packSave39(v=>{
   const back=new Set(e.again)
-  e.pick.forEach((k,i)=>{const c=e.tone?.[k];if(!(c>=0)&&PACK39.some(g=>g[1].some(q=>q[0]===k))&&v.off.includes(k))back.add(k);else v.own.push({k:id(i+1),n:name52(k),ic:k,ph:0,...(c>=0?{c}:{})})})
+  e.pick.forEach((k,i)=>{const c=e.tone?.[k];if(!(c>=0)&&PACK39.some(g=>g[1].some(q=>q[0]===k))&&v.off.includes(k)){back.add(k);v.def[k]=undefined}else v.own.push({k:id(i+1),n:name52(k),ic:k,ph:0,...(c>=0?{c}:{})})})
   v.off=v.off.filter(k=>!back.has(k));if(fresh)v.own.push(fresh)
  })
 }
@@ -6914,7 +6915,7 @@ $('#pack').addEventListener('click',async ev=>{
  if(d.tog39){if(trim47)return;const y=scrollY;packSave39(v=>{if(v.on[d.tog39])delete v.on[d.tog39];else v.on[d.tog39]=1});scrollTo(0,y);$$('#pack [data-tog39]').find(b=>b.dataset.tog39===d.tog39)?.focus({preventScroll:true});return}
  if(d.clear39){packSave39(v=>{v.on={}});return}
  if(d.add39){edit39={n:'',ic:'',pick:[],again:[],tone:{},last:''};pack39();return}
- if(d.edit39){const x=packGet39().own.find(q=>q.k===d.edit39);if(x){edit39={...x,old:true,sign:true};pack39()}return}
+ if(d.edit39){const x=item117(packGet39(),d.edit39);if(x){edit39={...x,old:true,sign:true};pack39()}return}
  if(d.close39){edit39=e?.from||null;pack39();return}
  if(d.edit56){const x=packGet39().own.find(q=>q.k===d.edit56);if(x&&e){edit39={...x,old:true,sign:true,from:e};pack39()}return}
  if(!e)return
@@ -6949,7 +6950,9 @@ $('#pack').addEventListener('click',async ev=>{
   if(e.data){try{await photo14('put',id,e.data);shots39.set(localKey6(id),e.data);ph=1}catch{e.msg='บันทึกรูปไม่ได้ พื้นที่ใน browser อาจเต็ม';redo39();return}}
   else if(!ph){photo14('del',id).catch(()=>{});shots39.delete(localKey6(id))}
   const x={k:e.k,n,ic:e.ic||'star',ph,...(e.c>=0?{c:e.c}:{})};edit39=e.from||null
-  packSave39(v=>{const i=v.own.findIndex(q=>q.k===x.k);if(i<0)v.own.push(x);else v.own[i]=x});return
+  packSave39(v=>{
+   if(base117(x.k)){const {k,...d}=x;v.def[k]=d.n===name52(k)&&d.ic===k&&!d.ph&&!(d.c>=0)?undefined:d;return}
+   const i=v.own.findIndex(q=>q.k===x.k);if(i<0)v.own.push(x);else v.own[i]=x});return
  }
  if(d.del39){const k=e.k;edit39=e.from||null;off52(k)}
 })
@@ -8008,6 +8011,7 @@ html #mybag .all112{height:52px;min-height:0;padding:0 12px;border:1.5px solid v
 @media (max-width:374px){html #mybag .bar39:has(.all112) p span{display:none}html #mybag .bar39:has(.all112) p b{font-size:22px}}
 html #mybag .bar39.trim47{margin-bottom:18px}@media (max-width:374px){html .club16 .tap16{padding-right:8px}html .club16:has(.ed39) .tx16{padding-top:20px}}
 html .put115 .tap16{cursor:default}
+html #pack .tile39 .ed39{display:grid;place-items:start end;padding:1px 8px;line-height:1;z-index:1}
 html .bag112{--b:129px;position:absolute;left:10px;bottom:10px;width:calc(var(--b)*.771 + 4px);height:calc(var(--b)*.854 + 4px);padding:0;border:0;border-radius:0;background:none;touch-action:manipulation}html body .bag112 .mini15{position:absolute;max-width:none;width:var(--b);height:var(--b);left:calc(2px - var(--b)*.1146);top:calc(2px - var(--b)*.1458);pointer-events:none;filter:drop-shadow(2px 0 #fff) drop-shadow(-2px 0 #fff) drop-shadow(0 2px #fff) drop-shadow(0 -2px #fff)}html .bag112:focus-visible{outline:3px solid #fff;outline-offset:2px}
 @media (min-width:561px){html .mapbox39 .undo43{right:calc(50% + 82px)}html .mapbox39 .undo43~.red41{left:calc(50% + 8px)}}
 @media (max-width:560px){html .mapbox39 .undo43{right:12px;bottom:136px}html .mapbox39:has(.bag112) .red41{left:calc(50% + 12px);min-width:134px;padding:0 6px}}
