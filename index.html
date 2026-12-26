@@ -5593,7 +5593,7 @@ const med67=a=>{const s=a.slice().sort((x,y)=>x-y);return s[s.length>>1]}
 function lattice67(all){
  const near=(v)=>{const s=v.sort((a,b)=>a[0]-b[0]).slice(0,9).map(p=>p[1]).sort((a,b)=>a-b);return s[Math.floor(s.length*.65)]}
  const cells=all.filter(a=>{const H=[],W=[];for(const b of all){const dx=Math.abs(a.x+a.w/2-b.x-b.w/2),dy=Math.abs(a.y+a.h/2-b.y-b.h/2);if(dy<.6*Math.max(a.h,b.h))H.push([dx,b.h]);if(dx<.6*Math.max(a.w,b.w))W.push([dy,b.w])}
-  return a.h>.8*near(H)&&a.w>.8*near(W)})
+  const x=near(H),y=near(W);return a.h>.8*x&&a.w>.8*y&&a.h<1.6*x&&a.w<1.6*y}) // two cells run together would make the rows after them count one short
  const N=cells.map(()=>[]) // links: [other, dr, dc]
  cells.forEach((a,i)=>{let r=-1,rd=1e9,d=-1,dd=1e9
   cells.forEach((b,j)=>{if(i===j)return
