@@ -5341,7 +5341,8 @@ function drawLoops62(r){
  const one=(i,label)=>'<label>'+label+'<select data-loop="'+i+'"><option value="">เลือก course</option>'+opts.map(o=>'<option'+(sel[i]===o?' selected':'')+'>'+o+'</option>').join('')+'</select></label>'
  el.innerHTML=full||r.n===9?one(0,'Course'):one(0,'Course หลุม 1–9')+one(1,'Course หลุม 10–18')
 }
-const roundsGet14=()=>{const v=get6('rounds14',[]);return Array.isArray(v)?v:[]}
+// The par printed on the card for the nine that was chosen wins over the par saved with an older round.
+const roundsGet14=()=>{const v=get6('rounds14',[]);if(!Array.isArray(v))return [];for(const r of v)for(let b=0;b<(r.n===18?2:1);b++){const p=par123(r,b);if(p)r.par.splice(b*9,9,...p)}return v}
 let pdb14=null
 function photoDB14(){
  if(!pdb14)pdb14=new Promise((ok,no)=>{const r=indexedDB.open('SwingLab.photos14',1);r.onupgradeneeded=()=>r.result.createObjectStore('p');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}).catch(e=>{pdb14=null;throw e})
