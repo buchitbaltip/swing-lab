@@ -3388,10 +3388,11 @@ const guess99=s=>!!s&&!s.demo&&!s.ballMph&&!s.ball86,near99=s=>guess99(s)&&Numbe
 const real99=a=>{const m=a.filter(s=>!guess99(s));return m.length?m:a}
 // v107: the distance hit most often. One topped shot pulls an average down, so take the group of shots that land closest together
 // (within 12 % of the middle shot, 10 yards at least) and average only those. Under 3 shots there is no group yet: all of them count.
+// v136: when groups tie in size, the one nearest the middle of all shots counts, not the tightest pair, which can be the two weakest.
 function near107(a){
  const v=real99(a).filter(x=>!x.unsure35&&Number.isFinite(x.carry)).sort((x,y)=>x.carry-y.carry),n=v.length;if(n<3)return v
- const wide=Math.max(10,.12*v[n>>1].carry);let best=null
- for(let i=0;i<n;i++){let j=i;while(j+1<n&&v[j+1].carry-v[i].carry<=wide)j++;const k=j-i+1,w=v[j].carry-v[i].carry;if(!best||k>best.k||k===best.k&&w<best.w)best={i,k,w}}
+ const wide=Math.max(10,.12*v[n>>1].carry),mid=(v[n-1>>1].carry+v[n>>1].carry)/2;let best=null
+ for(let i=0;i<n;i++){let j=i;while(j+1<n&&v[j+1].carry-v[i].carry<=wide)j++;const k=j-i+1,w=Math.abs((v[i].carry+v[j].carry)/2-mid);if(!best||k>best.k||k===best.k&&w<best.w)best={i,k,w}}
  return best.k>1?v.slice(best.i,best.i+best.k):[v[n>>1]]
 }
 function far86(s){if(s.m.mph||s.ballMph){const b=shot(s.ci,(s.m.mph||0)/CL[s.ci].r,false,s.ballMph||s.ball86,s.fly96||rise88(s));s.carry=b.carry;s.total=b.total;s.fit=b.weight}}
