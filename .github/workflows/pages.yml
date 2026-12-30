@@ -1,0 +1,55 @@
+name: Publish Swing Lab
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - index.html
+      - .github/workflows/pages.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: swing-lab-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Stage the public HTML only
+        shell: python3 {0}
+        run: |
+          from pathlib import Path
+          source = Path("index.html")
+          if source.is_symlink() or not source.is_file():
+              raise SystemExit("Missing or linked index.html")
+          data = source.read_bytes()
+          if b"<html" not in data.lower() or b"Swing Lab" not in data:
+              raise SystemExit("Invalid Swing Lab page")
+          output = Path("_site")
+          output.mkdir()
+          (output / "index.html").write_bytes(data)
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: _site
+  deploy:
+    needs: build
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - id: publish
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
