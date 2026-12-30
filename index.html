@@ -3436,18 +3436,19 @@ async function later86(){
  busy86=true;const token=epoch6;let found=false
  try{for(const s of [...S]){
   const more=s.ball38?.why==='lost'&&!s.try101
-  if(s.demo||s.try89&&!more||/front|body/.test(s.ball38?.why||''))continue
+  const side=s.ball38?.why==='front'&&back6(s)
+  if(s.demo||s.try89&&!more||!side&&/front|body/.test(s.ball38?.why||''))continue
   while(locked&&token===epoch6)await new Promise(r=>setTimeout(r,1500))
   if(token!==epoch6||!S.includes(s))break
   let b=null;try{b=await still86(s,more)}catch{}
   if(token!==epoch6||!S.includes(s))break
-  s.try86=s.try88=s.try89=s.try101=1;if(b?.n&&b!==s.ball38)s.ball38=b;if(s.ball38?.n||s.mat89)found=true
+  s.try86=s.try88=s.try89=s.try101=1;if((b?.n||side&&b)&&b!==s.ball38)s.ball38=b;if(s.ball38?.n||s.mat89)found=true
   if(persistent)try{await storeShot('put',bare86(s))}catch{}
   await new Promise(r=>setTimeout(r,60))
  }}finally{busy86=false}
  if(found&&token===epoch6&&!locked){fuse86();if(!modal.open&&S.length)pick(sc)}
 }
-const lost86=s=>!!s&&!s.demo&&!!s.file&&(!s.ball38||s.ball38.why==='error'||s.ball38.still)&&back6(s)
+const lost86=s=>!!s&&!s.demo&&!!s.file&&(!s.ball38||/error|front/.test(s.ball38.why||'')||s.ball38.still)&&back6(s)
 async function find38(s){
  if(locked)return
  const account=epoch6;locked=true;const id=++gen,list=[s,...S.filter(x=>x!==s&&lost86(x))],eye=eye86();let done=0
@@ -3568,7 +3569,10 @@ function launch6(buffer,xy,left){
  return {side:Math.abs(slope)<.078?0:Math.sign(slope),points:points.map(([u,v])=>[u/w,v/h])}
 }
 const face6=s=>Math.abs(unit(sub(s.w[0][1],s.w[0][2]))[0])>.79
-const back6=s=>Math.abs(unit(sub(s.w[0][1],s.w[0][2]))[0])<.48
+// v140: a camera behind the golfer but off to one side sees the shoulders half open. The feet still line up one behind the other
+// (ankles .09-.23 of the torso apart in six such clips, .7-.9 from the front), so they settle the clips in between.
+const feet140=s=>{const a=s.xy?.[0];if(![1,2,7,8,11,12].every(i=>a?.[i]?.[2]>.3))return 9;const mid=(i,k)=>(a[i][k]+a[i+1][k])/2;return Math.abs(a[11][0]-a[12][0])/(Math.hypot(mid(1,0)-mid(7,0),mid(1,1)-mid(7,1))||.01)}
+const back6=s=>{const x=Math.abs(unit(sub(s.w[0][1],s.w[0][2]))[0]);return x<.48||x<.79&&feet140(s)<.35}
 const dir6=v=>v==null?'ยังไม่ทราบ':v<0?'ซ้าย':v>0?'ขวา':'ตรง'
 const shotKey6=s=>'flight6.'+(s.demo?'demo':s.id)
 // Lines on the ground in an uncalibrated, stationary rear camera.
