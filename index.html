@@ -1760,10 +1760,11 @@ html #modal:has(.card141[data-tier=gold]) .close{color:#392503;background:#fff4}
 @keyframes fall147{0%,34%{--line147:-56vh}92%,100%{--line147:104vh}}@keyframes lift147{0%,10%{--line147:-56vh}68%,100%{--line147:104vh}}
 </style><style id="v148">
 .hero.open147{text-align:center}
-.hero.open147.withDemo .cta{width:min(100%,var(--cta148,350px));margin:10px auto 0}
+.hero.open147.withDemo .cta{margin:10px auto 0}
+/* one width with the video away, sliding and open: never more than the column beside the video */
+@media(min-width:761px){html .hero:not(.withDemo) .cta,html .hero.open147.withDemo .cta{width:min(510px,max(82vw - 385px,41vw + 12px))}}
 @media(max-width:760px){.hero.open147.withDemo .cta{margin-top:20px}}
 @media(max-width:700px){.hero.open147.withDemo .cta{margin-top:14px}}
-.hero.open147 #exampleLink{margin-top:10px}
 </style><style id="line147"></style>
 </head><body><i id="warm143" aria-hidden="true"></i><nav id="nav"><b class="brand14"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="currentColor" opacity=".12"/><path d="M18 6v15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M18.6 6.5l7 2.6-7 2.6z" fill="#62c08c"/><circle cx="12" cy="22" r="5.2" fill="currentColor"/></svg>Swing Lab</b><div class="lk"><a href="#swing" data-tab="swing"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="4.5" r="2"/><path d="M12 7v6l-3 7M12 13l3 7M12 9l-5 3M12 9l6-4M18 5l2.5-2"/></svg><span><span class="nb39">วิเคราะห์</span><wbr><span class="nb39">สวิง</span></span></a><a href="#pack" data-tab="play"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 20V3l9 3.500L8 10"/><ellipse cx="11" cy="20" rx="7.500" ry="1.800"/></svg><span>ออกรอบ</span></a><a href="#lessons" data-tab="lessons"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5C4 4.7 4.7 4 5.5 4H11v15H5.5C4.7 19 4 19.7 4 20.5z"/><path d="M20 5.5c0-.8-.7-1.5-1.5-1.5H13v15h5.5c.8 0 1.5.7 1.5 1.5z"/></svg><span>บทเรียน</span></a></div><div class="navR14"><button id="bell14" aria-label="การแจ้งเตือน update ใหม่" aria-expanded="false" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><i id="bellDot14" hidden></i></button><button id="theme141" type="button" role="switch" aria-checked="false" aria-label="Dark theme"><i aria-hidden="true"></i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.8"/><path d="M12 3.5v1.8M12 18.700v1.800M3.500 12h1.800M18.700 12h1.800M6 6l1.300 1.300M16.700 16.700L18 18M18 6l-1.300 1.300M7.300 16.700L6 18"/></svg><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14.300A7.500 7.500 0 0 1 9.700 5a7.500 7.500 0 1 0 9.300 9.300z"/></svg></button><script>{const t=document.currentScript;t.previousElementSibling.setAttribute('aria-checked',document.documentElement.hasAttribute('data-night'));t.remove()}</script><button id="login" aria-label="Login"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c1.2-3.6 4-5 7-5s5.8 1.4 7 5"/></svg><span>Login</span></button></div><div id="notice14" role="dialog" aria-label="Update ใหม่" hidden></div></nav>
 
@@ -4082,38 +4083,36 @@ let open147=null // the sample video slid open: {id: account, on, a: running ani
 function label147(){const b=$('#demoLink147'),on=!!open147?.on;b.setAttribute('aria-expanded',on);b.textContent=on?'ซ่อนวิดีโอตัวอย่าง':'ดูวิดีโอตัวอย่าง'}
 function stop147(){if(open147)for(const x of open147.a)x.cancel();$('.hero').style.alignContent=$('.hero').style.gridTemplateRows=''}
 $('#demoLink147').onclick=()=>{
- const hero=$('.hero'),card=$('#demoCard'),more=$('#exampleLink'),still=matchMedia('(prefers-reduced-motion:reduce)').matches
+ const hero=$('.hero'),card=$('#demoCard'),still=matchMedia('(prefers-reduced-motion:reduce)').matches
  const fade=()=>still||$('#demoLink147').animate([{opacity:0},{opacity:1}],{duration:450,easing:'ease-out'})
  const done=()=>{
   const o=open147;if(!o)return
   stop147();o.a=[]
   if(o.on){if(!o.show){o.show=true;pick(0,true)}return}
-  open147=null;hero.classList.remove('open147');displaySample();if(o.show)pick(Math.max(0,S.indexOf(o.back)));else more.hidden=true
+  open147=null;hero.classList.remove('open147');displaySample();if(o.show)pick(Math.max(0,S.indexOf(o.back)))
  }
  if(open147?.a.length){open147.on=!open147.on;label147();fade();for(const x of open147.a)x.reverse();return}
  const on=!open147,parts=[...hero.querySelectorAll('h1,h1+p,.cta,#info,#demoLink147')]
- const lay=v=>{card.hidden=more.hidden=!v;hero.classList.toggle('withDemo',v);hero.classList.toggle('open147',v);const top=hero.getBoundingClientRect().top;return {h:hero.offsetHeight,at:parts.map(e=>{const g=document.createRange();g.selectNodeContents(e);const r=(e.matches('.cta')?e:g).getBoundingClientRect();return [r.left,r.top-top]})}}
+ const lay=v=>{card.hidden=!v;hero.classList.toggle('withDemo',v);hero.classList.toggle('open147',v);const top=hero.getBoundingClientRect().top;return {h:hero.offsetHeight,at:parts.map(e=>{const g=document.createRange();g.selectNodeContents(e);const r=(e.matches('.cta')?e:g).getBoundingClientRect();return [r.left,r.top-top]})}}
  if(on)open147={id:owner6,on,a:[],back:displayed[sc]};else open147.on=false
  label147();fade()
- const shut=lay(false);if(on)hero.style.setProperty('--cta148',$('.hero .cta').offsetWidth+'px')
- const wide=lay(true)
+ const shut=lay(false),wide=lay(true)
  if(on){sample.src=$('#sampleData').textContent.trim();if(!still)sample.play().catch(()=>{})}
  if(still){done();return}
  const o={duration:1150,easing:'cubic-bezier(.5,0,.15,1)',fill:'both',direction:on?'normal':'reverse'},down=matchMedia('(max-width:760px)').matches
- const from=down?{opacity:0,transform:'translateY(-60%)',clipPath:'inset(60% 0 0 0)'}:{opacity:0,transform:'translateX(-35%)',clipPath:'inset(0)'}
+ const from=down?{opacity:0,transform:'translateY(-60%)',clipPath:'inset(60% 0 0 0)'}:{opacity:0,transform:'translateX(-14%)',clipPath:'inset(0)'}
  hero.style.gridTemplateRows=getComputedStyle(hero).gridTemplateRows;hero.style.alignContent='start' // rows keep their full size while the hero grows
  const grow=hero.animate([{height:shut.h+'px'},{height:wide.h+'px'}],o)
- open147.a=[grow,card.animate([from,{...from,offset:down?.05:.25},{opacity:1,transform:'none',clipPath:'inset(0)'}],o),more.animate([{opacity:0},{opacity:0,offset:.6},{opacity:1}],o),
-  ...[...parts,more].map((e,n)=>[e,Math.min(n,parts.length-1)]).map(([e,i])=>e.animate([{transform:`translate(${shut.at[i][0]-wide.at[i][0]}px,${shut.at[i][1]-wide.at[i][1]}px)`},{transform:'none'}],o)),
+ open147.a=[grow,card.animate([from,{...from,offset:down?.05:.62},{opacity:1,transform:'none',clipPath:'inset(0)'}],o),...parts.map((e,i)=>e.animate([{transform:`translate(${shut.at[i][0]-wide.at[i][0]}px,${shut.at[i][1]-wide.at[i][1]}px)`},{transform:'none'}],o)),
   ...$$('.m142 .sun,.m142 .moon').map(e=>e.animate([{translate:'0px calc(var(--s)*20)'},{translate:'0px 0px'}],o))] // the open hero has the sun and moon 20 dots higher on a phone
  grow.onfinish=done
 }
 $('#exampleLink').onclick=e=>{
- e.preventDefault();if(open147&&!open147.show&&!open147.a.length){open147.show=true;pick(0,true)}
+ e.preventDefault()
  $('#clip87').scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})
 }
 // Another page always works with the golfer's own shots.
-function drop147(){const o=open147;if(!o)return;stop147();open147=null;$('.hero').classList.remove('open147');label147();displaySample();$('#exampleLink').hidden=true;if(o.show)pick(Math.max(0,S.indexOf(o.back)))}
+function drop147(){const o=open147;if(!o)return;stop147();open147=null;$('.hero').classList.remove('open147');label147();displaySample();if(o.show)pick(Math.max(0,S.indexOf(o.back)))}
 function displaySample(){
  if(S.length){playedOnce=true;remember(demoKey,'1')}
  $('#demoLink147').hidden=!playedOnce||!owner6
@@ -6229,7 +6228,7 @@ function pick(i,keep){
   prepare(demo);displayed=[demo]
  }
  const demoMode=!!displayed[i]?.demo
- $('#exampleLink').hidden=!demoMode&&!open147;$('#bagExample').hidden=!demoMode||!!S.length
+ $('#exampleLink').hidden=!demoMode||!!open147;$('#bagExample').hidden=!demoMode||!!S.length
  $('#ghost').hidden=demoMode;$('#history33').hidden=!S.length;$('#none88').hidden=!$('#history33').hidden;$('#clip87').hidden=$('#fix88').hidden=!displayed.length
  setPlay(false);sc=i;gh=-1;GHOST.g.visible=gtrail.visible=false;$('#glg').hidden=true
  bag()
