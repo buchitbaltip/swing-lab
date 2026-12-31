@@ -1135,6 +1135,12 @@ html #clip87 .stage{margin-inline:0;width:auto;border-radius:12px;position:stick
 html #clip87 .splitView{display:block}
 html #clip87 #clip,html #clip87 #still{width:100%;height:min(74vh,680px);border:0}
 html #clip87 #detailsReport{margin:26px 0 0;max-width:none}
+
+#tools159{display:flex;align-items:center;gap:5px 12px;flex-wrap:wrap;padding:8px 0;font-size:13px;line-height:1.45;color:var(--mute)}
+#tools159[hidden],#tools159 [hidden]{display:none!important}
+html #clip87 #tools159 button{padding:6px 11px;min-height:40px;width:auto;border:1px solid var(--rule);border-radius:10px;cursor:pointer;color:var(--ink);background:transparent;font:inherit}
+html #clip87 #tools159 button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#hint159{flex:1 1 175px}
 #trace157{position:absolute;pointer-events:none;z-index:2}
 #trace157[hidden],#tracer157[hidden]{display:none!important}
 #tracer157{position:absolute;right:12px;top:12px;z-index:3;min-height:44px;padding:0 14px;border:1px solid #fff;border-radius:0;background:rgba(0,0,0,.45);color:#fff;font:inherit;font-size:14px;cursor:pointer}
@@ -1949,7 +1955,7 @@ html .film154 .ask153 h3{margin-top:0}
      </div>
     </div>
    </div>
-   <div class="nums88"><div id="score88" hidden></div>
+   <div class="nums88"><div id="tools159" hidden><button type="button" id="mark159">ชี้ลูก</button><button type="button" id="read159">ตามต่อ</button><button type="button" id="prev159" aria-label="ย้อนหนึ่งเฟรม">‹</button><button type="button" id="step159" aria-label="ถัดไปหนึ่งเฟรม">›</button><button type="button" id="back159">ลบจุดล่าสุด</button><button type="button" id="predict159" aria-pressed="true">จำลองวิถี</button><span id="hint159" role="status"></span></div><div id="score88" hidden></div>
 <section id="detailsReport" aria-labelledby="statsTitle10"><div class="stats" id="stats"></div></section>
 <p id="modelNote" class="note"></p><div id="learning156" hidden><span id="why156" role="status"></span><button id="skip156" type="button"></button></div></div></div>
 <div id="feedback" class="sp"></div></div></section>
@@ -2415,6 +2421,19 @@ function eye86(){const v=document.createElement('video');v.setAttribute('playsin
 function shut86(v){try{v.removeAttribute('src');v.load()}catch{}v.remove();if(v.url86)URL.revokeObjectURL(v.url86)}
 // Low-power phones wait for play() before they read the file.
 const wake86=v=>setTimeout(()=>{if(v.readyState<2&&v.getAttribute('src'))v.play().then(()=>v.pause()).catch(()=>{})},2500)
+// True when the golfer is in plain view and only the hands are missing, after impact, behind the body.
+// The way down must still show the hands, and a golfer who is really covered stays refused.
+function hidden165(rows,hit){
+ const wide=(list,most)=>list.some((x,i)=>i&&x.t-list[i-1].t>most)
+ const body=rows.filter(x=>x.p||x.body165),before=rows.slice(0,hit+1).filter(x=>x.p)
+ if(body.length<40||wide(body,.2)||body.at(-1).t<rows.at(-1).t-.2)return false
+ return before.length>=20&&!wide(before,.3)&&rows[hit].t-before.at(-1).t<.12
+}
+// The seen body with the arms carried along at the chest, as between the last and next sightings of the hands.
+function arms165(guess,body){
+ const mid=(p,j)=>(p[1][j]+p[2][j])/2
+ return body.map((v,i)=>i<3||i>6?v:v.map((_,j)=>guess[i][j]-mid(guess,j)+mid(body,j)))
+}
 async function scan(file,ci,c,left,progress,manual,slowHint=0,marks0=null,cam37=0,eye=null){
  const video=eye||eye86(),url=URL.createObjectURL(file)
  video.url86=url
@@ -2491,15 +2510,17 @@ async function scan(file,ci,c,left,progress,manual,slowHint=0,marks0=null,cam37=
  xy.push(screenJoints)
  rays.push(rows.length>=33&&screenJoints?finishLine(ctx.getImageData(0,0,cv.width,cv.height),screenJoints,left):null)
  const ok=a=>points&&a.every(k=>points[k].visibility>.55)
- if(!ok([11,12,23,24])||!points||Math.max(points[15].visibility,points[16].visibility)<.4){rows.push({t});continue}
+ if(!ok([11,12,23,24])||!points||Math.max(points[15].visibility,points[16].visibility)<.4){rows.push(ok([11,12,23,24])?{t,body165:ids.map(k=>[points[k].x,points[k].y,points[k].z])}:{t});continue}
  let p=ids.map(k=>[points[k].x,points[k].y,points[k].z]),s=sub(p[1],p[2])
  rows.push({t,p,h:mix(p[5],p[6],.5),good:ok([15,16]),okArm:ok(left?[12,14,16]:[11,13,15]),front:Math.abs(s[0])/(len(s)||1),s:wristSample(video.at37??t,points)})
  }
  let good=rows.filter(x=>x.p)
- if(good.length<28||good.some((x,i)=>i&&x.t-good[i-1].t>.3))throw Error('เห็นข้อต่อไม่ครบ ลองถ่ายให้เห็นเท้า มือ และไหล่ตลอดวง')
+ const rescue165=good.length<28||good.some((x,i)=>i&&x.t-good[i-1].t>.3)
+ if(rescue165&&!hidden165(rows,phases.impact))throw Error('เห็นข้อต่อไม่ครบ ลองถ่ายให้เห็นเท้า มือ และไหล่ตลอดวง')
  for(let r of rows)if(!r.p){
  let a=good.filter(x=>x.t<r.t).at(-1)||good[0],b=good.find(x=>x.t>r.t)||good.at(-1)
  r.p=a.p.map((p,i)=>mix(p,b.p[i],(r.t-a.t)/(b.t-a.t||1)))
+ if(rescue165&&r.body165)r.p=arms165(r.p,r.body165)
  }
  // Every frame from 0.2 s before impact to just after it (60 per second), for the hand speed only.
  const dense=async(trk,label)=>{
@@ -2668,7 +2689,7 @@ const lift157=bend=>Math.abs(bend)>.08?Math.cos(.6*Math.atan((Math.abs(bend)-.04
 function shot(ci, chs, fix, ballMph, up=null, bend=0) {
   const c=CL[ci], speed=ballMph||((chs+(fix?4:0))*c.r*(c.sm+(fix?.02:0))),seen=Number.isFinite(up),own96=up?.la!=null,sp=spin96(c,speed),lift=own96?1:lift157(bend)
   // A ball that leaves low was caught thin: less loft on it, so less spin as well.
-  const f=own96?fly(speed,up.la,up.sp,st.wind):seen?fly(speed,up,sp*spin157(c)*clamp(.2+.8*up/c.l,.25,1.15),st.wind,lift):fly(speed,c.l,sp,st.wind,lift), own=f.carry, base=seen||lift<1?fly(speed,c.l,sp,st.wind).carry:own, model=flightFit[c.id], x=speed*.44704
+  const f=own96?fly(speed,up.la,up.sp,st.wind):seen?fly(speed,up,sp*spin157(c)*clamp(.2+.8*up/c.l,.25,1.15),st.wind,lift):fly(speed,c.l,sp,st.wind,lift), own=f.carry, base=seen||lift<1?fly(speed,c.l,sp,st.wind).carry:own, model=seen&&up<c.l*.5?null:flightFit[c.id], x=speed*.44704
   f.weight=0
   if(model&&!own96){
    const [lo,hi]=model.bounds,[a,b]=model.coeff[0]
@@ -2882,8 +2903,8 @@ function showFlight(prog) { // prog 0..1 flight, 1..1.35 roll
 }
 let lastShot9=null
 function hit() {
-  optic7=displayed[sc]?.vp7||null;const prev = null; cur = shot(st.club, st.chs, false,st.ballMph,displayed[sc]?.ci===st.club?displayed[sc].fly96||rise88(displayed[sc]):null,displayed[sc]?.ci===st.club?path38(displayed[sc]).curve:0); const b38=path38(displayed[sc]);cur.seen38=b38.seen;cur.start6=Math.tan(b38.start*Math.PI/180)/.053;cur.curve6=b38.curve/.062
-  $('#ball38').textContent=note38(displayed[sc],cur.carry)+(near99(displayed[sc])?' · ไม่เห็นลูก ระยะ ≈ จึงเดาจากความเร็วมือ ลูกที่ตีเบาหรือไม่เต็มหน้าไม้อาจต่างจากจริงมาก':'');{const q=displayed[sc],go=$('#find38');const n=S.filter(lost86).length;go.hidden=!lost86(q);go.textContent=n>1?'วัดลูกจาก clip ทั้ง '+n+' shot':'วัดลูกจาก clip นี้';go.onclick=()=>find38(q)}
+  optic7=displayed[sc]?.vp7||null;const prev = null; cur = shot(st.club, st.chs, false,st.ballMph,displayed[sc]?.ci===st.club?launch163(displayed[sc]):null,displayed[sc]?.ci===st.club?path38(displayed[sc]).curve:0); const b38=path38(displayed[sc]);cur.seen38=b38.seen;cur.start6=Math.tan(b38.start*Math.PI/180)/.053;cur.curve6=b38.curve/.062
+  $('#ball38').textContent=note38(displayed[sc],cur.carry)+(contact163(displayed[sc])?' · ระยะประมาณจากลูกช่วงแรก':near99(displayed[sc])?' · ความเร็วลูกไม่ชัด ระยะ ≈ จึงเดาจากความเร็วมือ ลูกที่ตีเบาหรือไม่เต็มหน้าไม้อาจต่างจากจริงมาก':'');{const q=displayed[sc],go=$('#find38');const n=S.filter(lost86).length;go.hidden=!lost86(q);go.textContent=n>1?'วัดลูกจาก clip ทั้ง '+n+' shot':'วัดลูกจาก clip นี้';go.onclick=()=>find38(q)}
   const base = shot(st.club, st.chs, false);
   {const g=near99(displayed[sc]);$("#rCarry").textContent=g+Math.round(cur.carry);$("#rTotal").textContent=g+Math.round(cur.total)}
   $("#rApex").textContent = Math.round(cur.apex); $("#rHang").textContent = cur.hang.toFixed(1);
@@ -3541,8 +3562,8 @@ const PH = [["address","ตั้งท่า"],["top","ขึ้นไม้ส
 const VIEWS = {cam: [[2.12, 1.44, 4.56], [.37, 1.14, 0]], face: [[5.12, 1.34, 0], [0, 1.15, 0]], top: [[.2, 6.2, .01], [.2, 0, 0]]};
 let S = [], sc = 0, gh = -1, f = 0, playing = false, last = 0, sOn = false;
 // Pictures from the finish until 3 seconds after impact. v102 kept 4 seconds, so a shot can hold more than are shown.
-const most101 = s => {const C=clip35(s.marks35?1:s.slow>1?s.slow:1,s.marks35||null);return Math.max(0,Math.round((C.real(s.times[2])+3-C.real(s.times[3]))/STEP101))};
-const more101 = s => s.tail101?.length ? Math.min(s.tail101.length, most101(s)) : 0;
+const most101 = s => {const C=clip35(s.marks35?1:s.slow>1?s.slow:1,s.marks35||null);return Math.max(0,Math.round((C.real(s.times[2])+(s.ball38?.track165?Math.min(5,Math.max(3,(s.ball38.late96?.at(-1)?.[0]||0)+.35)):3)-C.real(s.times[3]))/STEP101))};
+const more159=new WeakMap();const more101 = s => more159.get(s)?.length ?? (s.tail101?.length ? Math.min(s.tail101.length, most101(s)) : 0);
 const last101 = s => s.w.length - 1 + more101(s);
 const keys = s => { const p = s.phases; return [0, p.address, p.top, p.impact, p.finish, s.w.length - 1]; };
 const u2f = (s, u) => { const k = keys(s), i = Math.max(0, Math.min(4, Math.floor(u))); return k[i] + (k[i + 1] - k[i]) * (u - i); };
@@ -4608,10 +4629,37 @@ function rest38(pre,post,w,h,zone){
  return blobs38(pre,post,w,h,38,4000).filter(b=>b.top>60&&b.x>zone[0]&&b.x<zone[2]&&b.y>zone[1]&&b.y<zone[3]&&b.w<zone[4]&&b.h<zone[4]&&b.n>=6&&b.w/b.h<2.4&&b.h/b.w<2.4&&b.n>.42*b.w*b.h).sort((a,b)=>b.top*Math.sqrt(b.n)-a.top*Math.sqrt(a.n)).slice(0,3)
 }
 // cover: for every picture the circles [x,y,r] the golfer's head fills. With it, a ball may vanish there and be linked to where it comes out.
-function track38(imgs,clock,w,h,balls,scale=1,faint=false,early=null,cover=null){
+function dark164(im,t,w,h,balls){
+ const stack=im.filter((_,i)=>t[i]>.1&&t[i]<.8)
+ if(stack.length<9)return null
+ const bg=median38(stack)
+ const scale=Math.max(w,h)/960
+ const all=im.map(L=>blobs38(bg,L,w,h,6,48).filter(b=>{
+  if(b.top<11||b.w>9*scale||b.h>9*scale)return false
+  const x=Math.round(b.x),y=Math.round(b.y),j=y*w+x
+  if(x<7||x>w-8||y<7||y>h-8||bg[j]<130)return false
+  let lo=255,hi=0
+  for(let a=-6;a<=6;a+=3)for(let d=-6;d<=6;d+=3){
+   const k=j+a*w+d
+   lo=Math.min(lo,bg[k]);hi=Math.max(hi,bg[k])
+   if(Math.max(Math.abs(a),Math.abs(d))===6&&Math.abs(bg[k]-L[k])>Math.max(16,.45*b.top))return false
+  }
+  return hi-lo<=35
+ }).sort((a,b)=>b.top-a.top).slice(0,20))
+ const r=track38(im,t,w,h,balls,scale,true,null,null,all)
+ if(!r||r.n<12||r.rms>.52*scale||r.seconds<.42||r.points[0][0]>.15)return null
+ const P=r.points
+ if(P.filter(p=>p[0]<.3).length<4||P.filter(p=>p[0]>.4).length<3||
+    P.some((p,i)=>i&&p[0]-P[i-1][0]>.145))return null
+ return {...r,sky164:true}
+}
+
+
+
+function track38(imgs,clock,w,h,balls,scale=1,faint=false,early=null,cover=null,sky=null){
  if(!balls.length||imgs.length<8)return null
  const f=.76*Math.max(w,h),keep=imgs.length>17?Array.from({length:17},(_,i)=>imgs[Math.round(i*(imgs.length-1)/16)]):imgs
- const bg=median38(keep),all=imgs.map(L=>blobs38(L,bg,w,h,faint?7:15,700).filter(b=>b.top>(faint?11:24)&&(!early||b.x>early.lo&&b.x<early.hi)).sort((a,b)=>b.top*Math.min(b.n,9)-a.top*Math.min(a.n,9)).slice(0,170))
+ const bg=sky?null:median38(keep),all=sky||imgs.map(L=>blobs38(L,bg,w,h,faint?7:15,700).filter(b=>b.top>(faint?11:24)&&(!early||b.x>early.lo&&b.x<early.hi)).sort((a,b)=>b.top*Math.min(b.n,9)-a.top*Math.min(a.n,9)).slice(0,170))
  let win=null
  const hid=(j,x,y)=>!!cover&&cover[j].some(c=>Math.hypot(x-c[0],y-c[1])<c[2])
  for(const p of balls){
@@ -4627,13 +4675,13 @@ function track38(imgs,clock,w,h,balls,scale=1,faint=false,early=null,cover=null)
      q[0]=(b.x*Z-p.x)/(Z-1);q[2]=(b.y*Z-p.y)/(Z-1)
      if(q[0]<-.3*w||q[0]>1.3*w||q[2]>p.y-.05*h||q[2]<-1.2*h)continue
      let score=0,miss=0
-     for(let j=0;j<imgs.length&&times[j]<(early?.3:cover?.2:.62);j++){
+     for(let j=0;j<imgs.length&&times[j]<(early?.3:cover?.2:sky?.32:.62);j++){
       if(times[j]<.03)continue
-      const [x,y,z]=at38(q,p,times[j]),tol=(2.2+7*times[j]+3/z)*scale;if(x<2||x>w-3||y<2||y>h-3)continue
+      const [x,y,z]=at38(q,p,times[j]),tol=((sky?3.5:2.2)+(sky?10:7)*times[j]+3/z)*scale;if(x<2||x>w-3||y<2||y>h-3)continue
       let hit=0;for(const c of all[j]){const d=Math.hypot(c.x-x,c.y-y);const T=early?tol+.3*Math.max(c.w,c.h):tol;if(d<T&&c.n<(early?6:1)*1.3*size*size*3/z+12*scale){const v=(1-.5*d/T)*Math.min(1,c.top/(faint?45:90));if(v>hit)hit=v}}
       if(hit)score+=hit;else if(!hid(j,x,y))miss++
      }
-     score-=.35*miss;if(score>(cover?1.6:2.4))hyp.push([score,q])
+     score-=.35*miss;if(score>(cover?1.6:sky?1.8:2.4))hyp.push([score,q])
     }
    }
   }
@@ -4681,7 +4729,7 @@ function track38(imgs,clock,w,h,balls,scale=1,faint=false,early=null,cover=null)
    const T=got.at(-1).t,frames=times.filter((t,j)=>t>=got[0].t&&t<=T&&!(cover&&!got.some(a=>a.t===t)&&hid(j,...at38(q,p,t)))).length
    // A ball keeps moving in the picture. Specks and lamps that only happen to lie on the path do not.
    const late=got.filter(a=>a.t>.25),drift=late.length?Math.max(...late.map(a=>Math.hypot(a.x-late[0].x,a.y-late[0].y))):0
-   const r=Math.exp(q[4]),sense=got[0].t<.17&&got.length>=(faint?12:10)&&T>=.38&&got.length>(got.length>=16?.55:.72)*frames&&fit.rms<(got.length>=16?1.05:.75)*scale&&r>6&&r<40&&drift>.011*h&&Math.hypot(got.at(-1).x-p.x,got.at(-1).y-p.y)>.12*h
+   const r=Math.exp(q[4]),sense=got[0].t<.17&&got.length>=(faint?12:10)&&T>=.38&&got.length>(got.length>=16?.55:sky?.65:.72)*frames&&fit.rms<(got.length>=16?1.05:.75)*scale&&r>6&&r<40&&drift>.011*h&&Math.hypot(got.at(-1).x-p.x,got.at(-1).y-p.y)>.12*h
    // A low ball gets tiny within a quarter of a second. Fewer sightings do when every picture shows it, bright, right on the path.
    const crisp=fit.err.filter((_,i)=>got[i]?.blur<1.2*Math.max(1,scale)),tight=crisp.length>4?Math.sqrt(crisp.reduce((s,x)=>s+x*x,0)/crisp.length):9
    const sure=early&&fit.rms<1.8*Math.max(1,scale)&&got[0].t<.1&&got.length>=6&&T>=.19&&got.length>=.9*frames&&tight<1.1*Math.max(1,scale)&&r>6&&r<48&&got.filter(a=>a.top>40).length>=5&&Math.hypot(got.at(-1).x-p.x,got.at(-1).y-p.y)>.12*h
@@ -4710,7 +4758,17 @@ function ball38(imgs,clock,w,h,zone){
  }
  if(!balls.length)return {why:'noball'}
  const k=clock.map((_,i)=>i).filter(i=>clock[i]>-.12),im=k.map(i=>imgs[i]),t=k.map(i=>clock[i]),scale=Math.max(w,h)/960
- return track38(im,t,w,h,balls,scale)||track38(im,t,w,h,balls,scale,true)||(zone[8]?track38(im,t,w,h,balls,scale,false,null,k.map(i=>zone[8][i])):null)||(zone[5]?track38(im,t,w,h,balls,scale,false,{pace:zone[5],lo:zone[6],hi:zone[7]}):null)||dark()||{why:'lost'}
+ let skyTried=false
+ if(balls.some(p=>Math.max(p.w,p.h)<10*scale)){
+  let bright=0
+  for(let i=0;i<A.length*.6;i+=83)if(A[i]>130)bright++
+  if(bright>A.length*.1/83){
+   skyTried=true
+   const sky=dark164(im,t,w,h,balls)
+   if(sky)return sky
+  }
+ }
+ return track38(im,t,w,h,balls,scale)||track38(im,t,w,h,balls,scale,true)||(zone[8]?track38(im,t,w,h,balls,scale,false,null,k.map(i=>zone[8][i])):null)||(zone[5]?track38(im,t,w,h,balls,scale,false,{pace:zone[5],lo:zone[6],hi:zone[7]}):null)||(!skyTried&&dark164(im,t,w,h,balls))||dark()||{why:'lost'}
  // Against a bright sky the ball is the darker one: look for any change, lighter or darker, under the same rules.
  function dark(){
   const bg=median38(im.length>17?Array.from({length:17},(_,i)=>im[Math.round(i*(im.length-1)/16)]):im),any=im.map(L=>{const o=new Uint8Array(L.length);for(let i=0;i<o.length;i++)o[i]=Math.abs(L[i]-bg[i]);return o})
@@ -4748,14 +4806,14 @@ async function flight38(s,tell=()=>{},eye=null){
   {const veil=veil101(s,h,body),when=clock86(s);zone.push(clock.map(t=>veil[when.reduce((b,x,i)=>Math.abs(x-t)<Math.abs(when[b]-t)?i:b,0)]))}
   const r=await away38(imgs,clock,w,h,zone)
   if(r?.n&&near86(s,w,h))try{const z=await ruler97(v,s,r.ball,C,away86(s,Math.max(w,h)/h));if(z)r.size97=z}catch(e){if(e.message==='ยกเลิก')throw e}
-  if(r?.n&&!r.quick&&r.seconds>1&&near86(s,w,h)){
-   try{const L=await follow96({...r,wf:w/(.76*Math.max(w,h)),long:Math.max(w,h)/h},{far:away86(s,Math.max(w,h)/h),hor:r.ball[1]-.8*Math.max(w,h)/h*1.2/away86(s,Math.max(w,h)/h),ci:s.ci,v:expect96(s)},imgs,clock,w,h,async(a,b2)=>{
+  if(r?.n&&!r.quick&&r.seconds>=.3){
+   try{const F=await follow165(r,imgs,clock,w,h,async(a,b2)=>{
     const got=[],when=[],end=v.duration-.05,list=[]
     if(P){let last=clock.at(-1);for(const c of P){const t=C.real(c)-hit;if(c<=end&&t>a&&t<=b2&&t-last>.0292){list.push(c);last=t}}}
     else for(let t=a+1/30;t<=b2&&C.clip(t+hit)<=end;t+=1/30)list.push(C.clip(t+hit))
     for(const c of list){tell(100,'ตามลูกจนลับตา');await frame(v,c+1e-5);g.drawImage(v,0,0,w,h);const d=g.getImageData(0,0,w,h).data,L=new Uint8Array(w*h);for(let j=0,o=0;j<L.length;j++,o+=4)L[j]=Math.min(d[o],d[o+1],d[o+2]);got.push(L);when.push(C.real(P?P[v.frame37]??c:c)-hit)}
     return [got,when]
-   });if(L?.length)r.late96=L}catch(e){if(e.message==='ยกเลิก')throw e}
+   });r.track165=1;if(F.late.length>2)r.late96=F.late}catch(e){if(e.message==='ยกเลิก')throw e}
   }
   return {...r,wf:w/(.76*Math.max(w,h)),long:Math.max(w,h)/h,...(view?{vp:view}:{})}
  }finally{if(!open)shut86(v)}
@@ -4814,7 +4872,110 @@ async function later101(s){
  if(more&&displayed[sc]===s)$('#seek').max=last101(s)
 }
 const near86=(s,w,h)=>{const d=away86(s,Math.max(w,h)/h);return d>1.2&&d<9}
-// Follows a tracked ball on until it lands, leaves the picture, fades or stops flying (a net). The fitted flight says where
+const RING165=Array.from({length:16},(_,q)=>[Math.round(4*Math.cos(q*Math.PI/8)),Math.round(4*Math.sin(q*Math.PI/8))])
+// A small moving spot near (X,Y) in picture k, measured against the same place at other times. sign -1 looks for a dark ball on a bright sky.
+// Smoothed difference from the background around (X,Y) in picture k, with its noise level.
+function patch165(all,T,k,w,h,X,Y,R,sign){
+ const x0=Math.round(X)-R,y0=Math.round(Y)-R,n=2*R+1
+ if(x0<1||y0<1||x0+n>=w-1||y0+n>=h-1)return null
+ const use=[];for(let j=0;j<all.length;j++)if(Math.abs(T[j]-T[k])>.2&&Math.abs(T[j]-T[k])<1.3)use.push(j)
+ if(use.length<8)return null
+ const every=Math.max(1,Math.floor(use.length/15)),pick=use.filter((_,i)=>i%every===0),D=new Float32Array(n*n),B=new Float32Array(n*n),N=new Float32Array(n*n),a=[],all2=[]
+ for(let y=0;y<n;y++)for(let x=0;x<n;x++){const at=(y0+y)*w+x0+x;a.length=0;for(const j of pick)a.push(all[j][at]);a.sort((p,q)=>p-q);D[y*n+x]=sign*(all[k][at]-a[a.length>>1]);N[y*n+x]=.74*(a[Math.floor(a.length*.8)]-a[Math.floor(a.length*.2)])}
+ for(let y=1;y<n-1;y++)for(let x=1;x<n-1;x++){let v=0;for(let j=-1;j<2;j++)for(let i=-1;i<2;i++)v+=D[(y+j)*n+x+i]*(i&&j?.06:i||j?.13:.24);B[y*n+x]=v}
+ // Compression makes whole blocks a little lighter or darker from picture to picture: compare each spot with the ring around it.
+ const C=B.slice()
+ for(let y=1;y<n-1;y++)for(let x=1;x<n-1;x++){let v=0,c=0;for(const [i,j] of RING165){const u=x+i,k=y+j;if(u>0&&k>0&&u<n-1&&k<n-1){v+=C[k*n+u];c++}}B[y*n+x]=C[y*n+x]-v/c;if(x>2&&y>2&&x<n-3&&y<n-3)all2.push(Math.abs(B[y*n+x]))}
+ all2.sort((p,q)=>p-q);const sd=1.48*all2[all2.length>>1]+.4;if(sd>5)return null
+ // Ropes, leaves and lamps flicker by themselves: there a change has to be larger before it counts. From here on B is in units of noise.
+ for(let y=1;y<n-1;y++)for(let x=1;x<n-1;x++){let v=0;for(let j=-1;j<2;j++)for(let i=-1;i<2;i++)v=Math.max(v,N[(y+j)*n+x+i]);C[y*n+x]=B[y*n+x]/Math.max(sd,1.1*v)}
+ return {B:C,D,n,x0,y0,sd}
+}
+function spot165(all,T,k,w,h,X,Y,lim,sign=1){
+ const Z=patch165(all,T,k,w,h,X,Y,Math.ceil(lim)+3,sign);if(!Z)return null
+ const {B,D,n,x0,y0}=Z
+ let m=-1,mv=0;for(let y=2;y<n-2;y++)for(let x=2;x<n-2;x++)if(Math.hypot(x0+x-X,y0+y-Y)<lim&&B[y*n+x]>mv){mv=B[y*n+x];m=y*n+x}
+ if(m<0||mv<2.8)return null
+ // A ball is a small dot: an arm, a club or a cloud edge is still bright a few pixels away.
+ const mx=m%n,my=m/n|0;const ring=[];let c=0;for(let q=0;q<16;q++){const x=Math.round(mx+4*Math.cos(q*Math.PI/8)),y=Math.round(my+4*Math.sin(q*Math.PI/8));if(x>0&&y>0&&x<n-1&&y<n-1){c++;if(B[y*n+x]>.45*mv)ring.push(q)}}
+ if(c<8||ring.length>3||ring.some(q=>ring.some(r=>Math.abs(q-r)>5&&Math.abs(q-r)<11)))return null
+ let wx=0,wy=0,ws=0;for(let j=-1;j<2;j++)for(let i=-1;i<2;i++){const q=Math.max(0,D[m+j*n+i]);wx+=q*i;wy+=q*j;ws+=q}
+ return [x0+mx+wx/ws,y0+my+wy/ws,mv]
+}
+// Straight or gently bending motion through the latest sightings [t,x,y] in pixels.
+function drift165(P,t){
+ const end=P.at(-1)[0];let Q=P.filter(p=>end-p[0]<.42);if(Q.length<6)Q=P.slice(-6)
+ const bend=Q.length>=9&&end-Q[0][0]>.28,n=bend?3:2,out=[]
+ for(const c of [1,2]){
+  const A=Array.from({length:n},()=>Array(n).fill(0)),g=Array(n).fill(0)
+  for(const p of Q){const u=p[0]-end,r=bend?[1,u,u*u]:[1,u],w=Math.exp(u/.3);for(let i=0;i<n;i++){g[i]+=w*r[i]*p[c];for(let j=0;j<n;j++)A[i][j]+=w*r[i]*r[j]}}
+  for(let i=0;i<n;i++)A[i][i]+=1e-9
+  const s=solve38(A,g);if(!s)return null
+  // Do not let a short curve run away over a longer gap.
+  const u=t-end,k=.22;out.push(s.x[0]+s.x[1]*u+(bend?s.x[2]*(u<k?u*u:k*(2*u-k)):0))
+ }
+ return out
+}
+// A ball too faint for one picture still shows when a dozen pictures are added up along its path: tries small changes of
+// place and speed around the expected motion and keeps the best, only if the sum stands far out of the noise.
+function faint165(all,T,ks,left,P,w,h,z,sign){
+ const R=Math.ceil(9*z)+3,S=[]
+ for(const k of ks){const t=T[k]-left,p=drift165(P,t);if(!p)return null;const Z=patch165(all,T,k,w,h,p[0],p[1],R,sign);if(Z)S.push({...Z,t,x:p[0]-Z.x0,y:p[1]-Z.y0,u:t-P.at(-1)[0]})}
+ if(S.length<9)return null
+ const at=(Z,x,y)=>{const i=x|0,j=y|0;if(i<1||j<1||i>Z.n-3||j>Z.n-3)return 0;const u=x-i,v=y-j,k=j*Z.n+i,B=Z.B;return Math.min(4,((B[k]*(1-u)+B[k+1]*u)*(1-v)+(B[k+Z.n]*(1-u)+B[k+Z.n+1]*u)*v))}
+ let best=null,top=0
+ for(let a=-2;a<=2;a++)for(let b=-2;b<=2;b++)for(let c=-7;c<=7;c++)for(let d=-7;d<=7;d++){let s=0;for(const Z of S)s+=at(Z,Z.x+z*(a*.6+c*2.2*Z.u),Z.y+z*(b*.6+d*2.2*Z.u));if(s>top){top=s;best=[a,b,c,d]}}
+ if(!best||top/Math.sqrt(S.length)<6)return null
+ const [a,b,c,d]=best,got=[]
+ for(const Z of S){const X=Z.x+z*(a*.6+c*2.2*Z.u),Y=Z.y+z*(b*.6+d*2.2*Z.u);if(at(Z,X,Y)<1.2)continue
+  // The brightest point within one pixel of the common path.
+  let m=0,q=null;for(let j=-1;j<2;j++)for(let i=-1;i<2;i++){const x=Math.round(X)+i,y=Math.round(Y)+j,v=at(Z,x,y);if(v>m){m=v;q=[x,y]}}
+  got.push([Z.t,Z.x0+(q[0]+X)/2,Z.y0+(q[1]+Y)/2])}
+ return got.length>=.6*S.length?got:null
+}
+// Follows the ball picture by picture for as long as it can be seen, up to 8 s. Sightings only: gaps are never filled in.
+// After a gap (a club or an arm in front), or when the ball has become faint, it needs four sightings on one smooth line before it goes on.
+async function follow165(b,imgs,clock,w,h,more){
+ const left=b.left||0,z=Math.max(w,h)/960,sign=b.sky164?-1:1,P=[...(b.points||[])].map(p=>[p[0],p[1]*w,p[2]*h])
+ if(P.length<8||P.at(-1)[0]<.3)return {late:[],why:'short'}
+ const n0=P.length;let all=imgs.slice(),T=clock.slice(),i=T.findIndex(t=>t-left>P.at(-1)[0]+.004),hold=[],why='lost',tried=0
+ if(i<0)i=T.length
+ for(;;){
+  if(i>=T.length||T.at(-1)-T[i]<.7){
+   if(T.at(-1)<8.7){const [g,t]=await more(T.at(-1),T.at(-1)+1);if(t.length){all.push(...g);T.push(...t);while(all.length>95){all.shift();T.shift();i--}}}
+   if(i>=T.length){why='end';break}
+  }
+  const t=T[i]-left,gap=t-P.at(-1)[0];if(t>8){why='end';break}
+  if(gap>.75)break
+  if(gap>.12&&tried!==P.length){
+   tried=P.length
+   const ks=[];for(let k=i-1;k>=0&&T[k]-left>P.at(-1)[0]+.004;k--)ks.unshift(k)
+   for(let k=i;k<T.length&&ks.length<14;k++)ks.push(k)
+   const g=faint165(all,T,ks,left,P,w,h,z,sign)
+   if(g){P.push(...g);hold=[];while(i<T.length&&T[i]-left<=g.at(-1)[0]+.004)i++;continue}
+  }
+  const near=gap<.3,from=hold.length&&!near?null:drift165(P,t),last=near?null:hold.at(-1)
+  let at=from
+  if(last){const base=hold.length>1?hold[0]:P.at(-1),dt=last[0]-base[0];at=[last[1]+(last[1]-base[1])/dt*(t-last[0]),last[2]+(last[2]-base[2])/dt*(t-last[0])]}
+  if(!at)break
+  if(at[0]<3||at[1]<3||at[0]>w-3||at[1]>h-3){why='out';break}
+  const s=spot165(all,T,i,w,h,at[0],at[1],(last?2.4:Math.min(8,2.3+7*gap))*z,sign)
+  if(s){
+   if(gap<.12&&s[2]>=4){P.push(...hold,[t,s[0],s[1]]);hold=[]}
+   else{
+    hold.push([t,s[0],s[1]])
+    if(hold.length>=4){
+     const f=drift165([...P.slice(-8),...hold],t),v=(a,b)=>[(b[1]-a[1])/(b[0]-a[0]),(b[2]-a[2])/(b[0]-a[0])],[ax,ay]=v(P.at(-Math.min(6,P.length)),P.at(-1)),[bx,by]=v(hold[0],hold.at(-1))
+     if(f&&Math.hypot(f[0]-s[0],f[1]-s[1])<1.6*z&&Math.hypot(ax-bx,ay-by)<Math.max(26*z,.8*Math.hypot(ax,ay)))P.push(...hold)
+     hold=[]
+    }
+   }
+  }else if(hold.length&&t-hold.at(-1)[0]>.1)hold=[]
+  i++
+ }
+ return {late:P.slice(n0).map(p=>[+p[0].toFixed(3),+(p[1]/w).toFixed(5),+(p[2]/h).toFixed(5)]),why}
+}
+// Before v165. Follows a tracked ball on until it lands, leaves the picture, fades or stops flying (a net). The fitted flight says where
 // to look in the next half second; what is found there sharpens the flight. more(a,b) reads the pictures between two times.
 async function follow96(b,o,imgs,clock,w,h,more){
  const left=b.left||0,scale=Math.max(w,h)/960,R=9;let fit=fit96(b,o),late=[],all=imgs.slice(),T=clock.slice(),end=b.points.at(-1)[0]+left,lost=0,landed=false
@@ -4865,7 +5026,7 @@ async function target38(v,s,w,h){
 async function away38(imgs,clock,w,h,zone,job='ball38'){
  let work,url
  try{
-  url=URL.createObjectURL(new Blob([[blobs38,median38,solve38,at38,fit38,rest38,track38,ball38,small86].map(String).join('\n')+'\nonmessage=e=>postMessage('+job+'(...e.data))'],{type:'text/javascript'}));work=new Worker(url)
+  url=URL.createObjectURL(new Blob([[blobs38,median38,solve38,at38,fit38,rest38,track38,dark164,ball38,small86].map(String).join('\n')+'\nonmessage=e=>postMessage('+job+'(...e.data))'],{type:'text/javascript'}));work=new Worker(url)
   return await new Promise((ok,no)=>{work.onmessage=e=>ok(e.data);work.onerror=()=>no(Error('worker'));setTimeout(()=>no(Error('slow')),60000);work.postMessage([imgs,clock,w,h,zone])})
  }catch(e){if(e.message==='slow')return {why:'slow'};return (job==='small86'?small86:ball38)(imgs,clock,w,h,zone)}
  finally{work?.terminate();if(url)URL.revokeObjectURL(url)}
@@ -4939,7 +5100,7 @@ function note38(s,carry){
  if(p.seen){
   const side=Math.abs(p.start)<1?'ตรง':dir6(p.start)+' '+Math.abs(p.start).toFixed(1)+'°'
   const bend=p.curve&&Math.abs(p.curve)*(carry||0)>=2?(p.curve*(s.left?-1:1)>0?'Fade':'Draw')+' โค้ง'+dir6(p.curve)+'ประมาณ '+Math.round(Math.abs(p.curve)*(carry||0))+' หลา':p.known||p.curve?'แทบไม่โค้ง':'เห็นลูกไม่นานพอจะบอก fade หรือ draw'
-  return 'จับลูกจาก clip ได้ '+b.seconds.toFixed(1)+' วินาที · เริ่มออก'+side+(p.by==='mat'?' เทียบกับแนวพรม':p.by==='target'?' เทียบกับแนวเป้า':' เทียบกับกลางภาพ ไม่เห็นแนวพรม ทิศอาจคลาด')+' · '+bend+(rise88(s)===null?'':' · ออกสูง '+rise88(s).toFixed(0)+'°'+(low88(s)?' ลูกเลียด':''))
+  return 'จับลูกจาก clip ได้ '+Math.max(b.seconds,b.track165&&b.late96?.at(-1)?.[0]||0).toFixed(1)+' วินาที · เริ่มออก'+side+(p.by==='mat'?' เทียบกับแนวพรม':p.by==='target'?' เทียบกับแนวเป้า':' เทียบกับกลางภาพ ไม่เห็นแนวพรม ทิศอาจคลาด')+' · '+bend+(rise88(s)===null?'':' · ออกสูง '+rise88(s).toFixed(0)+'°'+(low88(s)?' ลูกเลียด':''))
  }
  if(b===undefined||b===null)return 'Shot นี้ยังไม่ได้หาลูกใน clip ภาพนี้จึงวาดแนวตรงไว้ก่อน'
  return ({front:'Clip ถ่ายจากด้านหน้า จึงดูทิศลูกไม่ได้ ลองถ่ายจากด้านหลังแนวเป้า',short:'Clip จบเร็วไป ถ่ายต่อหลังตีอีก 2 วินาทีจะเห็นทิศลูก'}[b.why]||'จับลูกใน clip นี้ไม่ได้ ยังไม่ทราบทิศกับ fade หรือ draw')+' ภาพนี้จึงวาดแนวตรงไว้ก่อน'
@@ -5062,18 +5223,24 @@ function fit96(b,o,from=null){
 }
 const expect96=s=>{const c=CL[s.ci];return (s.m?.hand86>0?s.m.hand86*1.15:88*c.r)*c.sm}
 const long96=b=>b.late96?.length>4&&b.late96.at(-1)[0]>2.4
+// Seen well past the highest point in the picture: how fast it comes down then tells the speed better than the first moments do
+// (49 made-up flights: off by 4 % instead of 6 %).
+const past165=b=>{if(!b.track165||!(b.late96?.length>4))return false;const all=[...b.points,...b.late96],top=all.reduce((a,p)=>p[2]<a[2]?p:a),end=all.at(-1)[0];return end>=1.5&&end>=1.6*top[0]}
 const fits96=new WeakMap()
 // The flight that passes through every sighting of the ball at a given speed (mph), or with the speed left open.
 function whole96(s,mph=0){
  const b=s?.ball38;if(!b?.n||b.quick||!(b.seconds>=.3)||!(s.hor88>0)||s.demo||low88(s))return null
  const key=[mph,s.hor88,s.ci,b.late96?.length,b.size97?.d].join();let v=fits96.get(b);if(!v)fits96.set(b,v=new Map());if(v.has(key))return v.get(key)
  const far=far97(s),r=far>1.2&&far<9?fit96(b,{far,hor:s.hor88,ci:s.ci,v:mph||expect96(s),sv:mph?.01:.2}):null
- const ok=r&&r.rms<(b.still?.004:.0025)&&r.la>2&&r.la<55&&Math.abs(r.q[3])<.6?r:null
+ const good=r=>r&&r.rms<(b.still?.004:.0025)&&r.la>2&&r.la<55&&Math.abs(r.q[3])<(b.track165?.71:.6)?r:null
+ let ok=good(r)
+ if(!ok&&b.track165&&b.late96?.length&&far>1.2&&far<9)for(const k of [.8,.6,.4,.2,0]){ok=good(fit96({...b,late96:b.late96.slice(0,Math.round(k*b.late96.length))},{far,hor:s.hor88,ci:s.ci,v:mph||expect96(s),sv:mph?.01:.2}));if(ok){ok.cut165=k;break}}
  if(v.size>8)v.clear();v.set(key,ok);return ok
 }
 function speed86(s){
- const b=s.ball38,r=b&&long96(b)?whole96(s):null
- return r&&r.mph>45&&r.mph<200?{mph:r.mph,sd:Math.max(.05,r.sd)}:rough86(s)
+ const b=s.ball38,late=b&&past165(b),r=b&&(long96(b)||late)?whole96(s):null
+ if(r&&!(r.cut165<.6)&&r.mph>45&&r.mph<200)return {mph:r.mph,sd:Math.max(late&&!long96(b)?.07:.05,r.sd)}
+ return rough86(s)
 }
 // ---- v97 the ball as a ruler ----
 // Every golf ball is 42.67 mm wide, so its width in the picture gives the camera's distance whoever is swinging.
@@ -5165,7 +5332,7 @@ function near107(a){
  for(let i=0;i<n;i++){let j=i;while(j+1<n&&v[j+1].carry-v[i].carry<=wide)j++;const k=j-i+1,w=Math.abs((v[i].carry+v[j].carry)/2-mid);if(!best||k>best.k||k===best.k&&w<best.w)best={i,k,w}}
  return best.k>1?v.slice(best.i,best.i+best.k):[v[n>>1]]
 }
-function far86(s){if(s.m.mph||s.ballMph){const b=shot(s.ci,(s.m.mph||0)/CL[s.ci].r,false,s.ballMph||s.ball86,s.fly96||rise88(s),path38(s).curve);s.carry=b.carry;s.total=b.total;s.fit=b.weight}}
+function far86(s){if(s.m.mph||speed163(s)){const b=flight163(s,path38(s),(s.m.mph||0)/CL[s.ci].r);s.carry=b.carry;s.total=b.total;s.fit=b.weight}}
 // Real time of still i, seconds from impact.
 function clock86(s){
  const C=clip35(s.marks35?1:s.slow>1?s.slow:1,s.marks35||null),T=s.times,at=[0,16,26,47],runs=s.clip37?.runs,P=[]
@@ -5220,9 +5387,9 @@ async function later86(){
  if(found&&token===epoch6&&!locked){fuse86();if(!modal.open&&S.length)pick(sc,!!displayed[sc]?.demo)}
 }
 const lost86=s=>!!s&&!s.demo&&!!(s.file||s.lite141&&s.clip141)&&(!s.ball38||/error|front/.test(s.ball38.why||'')||s.ball38.still)&&back6(s)
-async function find38(s){
+async function find38(s,only=false){
  if(locked)return
- const account=epoch6;locked=true;const id=++gen,list=[s,...S.filter(x=>x!==s&&lost86(x))],eye=eye86();let done=0
+ const account=epoch6;locked=true;const id=++gen,list=only?[s]:[s,...S.filter(x=>x!==s&&lost86(x))],eye=eye86();let done=0
  // Start the element inside the tap; iPhone then lets it open the other clips too.
  eye.src=eye.url86=URL.createObjectURL(s.file);eye.load()
  show('<h3>วัดลูกจาก clip</h3><p id="message">กำลังเปิด clip</p><progress id="progress" max="100"></progress><small>ปิดหน้าต่างเพื่อหยุด ที่วัดแล้วจะเก็บไว้</small>')
@@ -5238,6 +5405,7 @@ async function find38(s){
    const b=await flight38(q,(p,m)=>{if(gen!==id)throw Error('ยกเลิก');$('#message').textContent=m+n;$('#progress').value=p},eye)
    if(gen!==id||epoch6!==account)return
    if(b?.n||!q.ball38?.n)q.ball38=b||{why:'lost'};else q.ball38={...q.ball38,still:false,kept:1}
+   if(only&&b?.late96?.at(-1)[0]>2.6){const t=await tail101(q,()=>{},eye).catch(()=>null);if(t?.length>(q.tail101?.length||0))q.tail101=t}
    done++;if(persistent)try{await storeShot('put',bare86(q))}catch{}
   }
   modal.close()
@@ -6631,9 +6799,9 @@ function bench6(s){
 const stillImg=$('#still')
 // ---- v157 Tracer, trial only: off unless this device was opened once with #tracer. #tracer-off hides it again ----
 // It joins ball positions that were measured in the clip. Nothing is drawn past the last one, and no landing spot is guessed.
-const tracer157=(()=>{try{if(location.hash==='#tracer')localStorage.setItem('SwingLab.tracer157','1');if(location.hash==='#tracer-off')localStorage.removeItem('SwingLab.tracer157');return localStorage.getItem('SwingLab.tracer157')==='1'}catch{return location.hash==='#tracer'}})()
+const tracer157=(()=>{if(location.protocol==='file:'&&location.hash!=='#tracer-off')return true;try{if(location.hash==='#tracer')localStorage.setItem('SwingLab.tracer157','1');if(location.hash==='#tracer-off')localStorage.removeItem('SwingLab.tracer157');return localStorage.getItem('SwingLab.tracer157')==='1'}catch{return location.hash==='#tracer'}})()
 const lines157=new WeakMap(),box157=$('#trace157');let on157=true
-function judge157({imgs,clock,w,h,ball,points,left=0}){
+function judge157({imgs,clock,w,h,ball,points,left=0,sky=false}){
  if(!points?.length)return {verdict:'ไม่มีผล',why:['app ไม่ให้เส้น'],m:{}}
  const med=a=>{const s=[...a].sort((p,q)=>p-q);return s[s.length>>1]},at=t=>clock.reduce((b,x,i)=>Math.abs(x-t)<Math.abs(clock[b]-t)?i:b,0)
  const bx=ball[0]*w,by=ball[1]*h,size=Math.max(4,ball[2]*w),px=(L,x,y)=>x<0||y<0||x>=w||y>=h?0:L[(y|0)*w+(x|0)]
@@ -6654,13 +6822,481 @@ function judge157({imgs,clock,w,h,ball,points,left=0}){
   look.push({t,top,busy:all?busy/all:0})
  }
  const later=look.filter(a=>a.t>=.1),dark=later.filter(a=>a.top<8).length/Math.max(1,later.length),crowd=med(later.map(a=>a.busy).concat(later.length?[]:[1]))
- const why=[];if(round<6)why.push('จุดเริ่มไม่ใช่ลูกกลม');if(wobble>40)why.push('จุดเริ่มไม่นิ่งก่อนตี');if(straight<.6)why.push('เส้นวนอยู่ที่เดิม');if(dark>.4)why.push('ไม่มีอะไรที่จุด');if(crowd>.08)why.push('ของที่จุดใหญ่กว่าลูก')
+ const why=[];if(round<(sky?5:6))why.push('จุดเริ่มไม่ใช่ลูกกลม');if(wobble>40)why.push('จุดเริ่มไม่นิ่งก่อนตี');if(straight<.6)why.push('เส้นวนอยู่ที่เดิม');if(dark>.4)why.push('ไม่มีอะไรที่จุด');if(crowd>.08)why.push('ของที่จุดใหญ่กว่าลูก')
  return {verdict:why.length?'ผิด':'ผ่าน',why,m:{round,wobble:+wobble.toFixed(0),straight:+straight.toFixed(2),empty:+dark.toFixed(2),crowd:+crowd.toFixed(3)}}
 }
 // One list of points per picture: the ones the ball had already passed. Point times count from lift-off, picture times from impact.
+// Only display measurements. The flight model and shot statistics never use these corrections.
+function continue159(pts,late,imgs,when,left,w,h){
+ const size=Math.max(w,h),last=()=>pts.at(-1),d=(a,b)=>Math.hypot((a[1]-b[1])*w,(a[2]-b[2])*h)
+ const end=when.at(-1)-left
+ // Reuse later sightings already verified by follow96 in the original video.
+ if(Array.isArray(late)&&late.length>=3){
+  for(const q of late){
+   if(!Array.isArray(q)||q.length<3||!q.slice(0,3).every(Number.isFinite)||q[1]<0||q[1]>1||q[2]<0||q[2]>1)break
+   const dt=q[0]-last()[0]
+   if(dt<=0)continue
+   if(q[0]>end+.001||dt>.8||d(q,last())>size*(.01+.42*dt))break
+   pts.push(q)
+  }
+ }
+ // In saved frames look for a small moving highlight near the observed path.
+ // Extrapolation only positions the search window. Never append its centre.
+ if(last()[0]<.22||pts.length<6||!imgs.length)return pts
+ const start=pts.length,scale=size/960
+ for(let k=0;k<when.length;k++){
+  const a=last(),t=when[k]-left,dt=t-a[0]
+  if(dt<.012)continue
+  if(dt>.16)break
+  let j=pts.length-2
+  while(j>1&&a[0]-pts[j][0]<.115)j--
+  const b=pts[j],span=a[0]-b[0]
+  if(span<=0)break
+  const vx=(a[1]-b[1])*w/span,vy=(a[2]-b[2])*h/span
+  const X=a[1]*w+vx*dt,Y=a[2]*h+vy*dt,R=Math.min(8,2+scale*22*dt+.28*Math.hypot(vx,vy)*dt)
+  if(X<4||Y<4||X>=w-4||Y>=h-4)break
+  const refs=[]
+  for(let u=k-1;u>=0&&refs.length<7;u--)if(when[k]-when[u]>.13&&when[k]-when[u]<.72)refs.push(imgs[u])
+  for(let u=k+1;u<when.length&&refs.length<14;u++)if(when[u]-when[k]>.13&&when[u]-when[k]<.72)refs.push(imgs[u])
+  if(refs.length<4)continue
+  const A=imgs[k],delta=i=>{const v=refs.map(q=>q[i]).sort((x,y)=>x-y);return A[i]-v[v.length>>1]}
+  let best=null,score=0
+  for(let y=Math.max(3,Math.ceil(Y-R));y<=Math.min(h-4,Y+R);y++)for(let x=Math.max(3,Math.ceil(X-R));x<=Math.min(w-4,X+R);x++){
+   const r=Math.hypot(x-X,y-Y),i=y*w+x
+   if(r>R||A[i]<A[i-1]||A[i]<A[i+1]||A[i]<A[i-w]||A[i]<A[i+w])continue
+   const v=delta(i)
+   if(v<5)continue
+   let bg=0,noise=0,count=0
+   for(let u=-3;u<=3;u++)for(let z=-3;z<=3;z++)if(Math.abs(u)===3||Math.abs(z)===3){
+    const n=i+u*w+z;bg+=A[n];noise+=Math.abs(delta(n));count++
+   }
+   const contrast=A[i]-bg/count
+   if(contrast<4||v<3.1*(noise/count+.55))continue
+   const merit=Math.min(contrast,v)/(1+r*r/4)
+   if(merit>score){score=merit;best=[t,(x+.5)/w,(y+.5)/h]}
+  }
+  if(!best||d(best,a)<.35)continue
+  const dx=(best[1]-a[1])*w,dy=(best[2]-a[2])*h
+  if(dx*vx+dy*vy<-.5*Math.hypot(vx,vy)||d(best,a)>Math.hypot(vx,vy)*dt*1.65+2)continue
+  pts.push(best)
+ }
+ // Single flashes, stationary signs and short noise bursts must not grow a line.
+ if(pts.length-start<3||d(last(),pts[start-1])<2)pts.length=start
+ return pts
+}
+
+function strip160(P,x,y,S){
+ const Q=[]
+ for(const p of P){
+  const X=x(p),Y=y(p),b=Q.at(-1)
+  if(!b||Math.hypot(b[1]-X,b[2]-Y)>.12)Q.push([p[0],X,Y])
+ }
+ if(Q.length<2)return []
+ // Suppress subpixel tracking jitter near the apex, keeping endpoints fixed.
+ const raw=Q.slice()
+ for(let i=1;i<Q.length-1;i++){
+  let X=0,Y=0,N=0
+  for(let j=Math.max(0,i-5);j<=Math.min(Q.length-1,i+5);j++){
+   const p=raw[j],d=Math.hypot(raw[i][1]-p[1],raw[i][2]-p[2])
+   const w=Math.max(0,1-d/(S*.012))
+   X+=w*p[1];Y+=w*p[2];N+=w
+  }
+  Q[i]=[raw[i][0],X/N,Y/N]
+ }
+ const R=[Q[0]]
+ for(let i=1;i<Q.length;i++){
+  const b=Q[i],a=Q[i-1],c=Q[i+1]||b
+  const q=R.at(-1),m=b.map((v,k)=>(v+c[k])/2)
+  const n=Math.max(2,Math.ceil(Math.hypot(m[1]-q[1],m[2]-q[2])/3))
+  for(let j=1;j<=n;j++){
+   const u=j/n
+   R.push(b.map((v,k)=>(1-u)**2*q[k]+2*u*(1-u)*v+u*u*m[k]))
+  }
+ }
+ let dist=0
+ return R.map(([t,X,Y],i)=>{
+  const a=R[Math.max(0,i-1)],b=R[Math.min(R.length-1,i+1)]
+  dist+=Math.hypot(X-a[1],Y-a[2])
+  const dx=b[1]-a[1],dy=b[2]-a[2],r=(.002+.017*Math.exp(-dist/(S*.40)))*S/Math.max(.001,Math.hypot(dx,dy))
+  return [t,X,Y,-dy*r,dx*r]
+ })
+}
+function draw160(g,P,x,y,S){
+ const R=strip160(P,x,y,S)
+ if(!R.length)return
+ g.save()
+ const [,X,Y]=R[0],p=R.find(q=>Math.hypot(q[1]-X,q[2]-Y)>S*.27)||R.at(-1)
+ const d=Math.max(.001,Math.hypot(p[1]-X,p[2]-Y)),k=S*.27/d
+ const grad=g.createLinearGradient(X,Y,X+(p[1]-X)*k,Y+(p[2]-Y)*k)
+ grad.addColorStop(0,'rgba(255,255,255,0)');grad.addColorStop(1,'white')
+ g.fillStyle=grad
+ for(const [scale,alpha] of [[1.22,.085],[1.1,.18],[1,.42],[.9,.64]]){
+  g.globalAlpha=alpha;g.beginPath()
+  for(const side of [1,-1])for(let j=0;j<R.length;j++){
+   const [,x,y,u,v]=R[side===1?j:R.length-1-j]
+   g.lineTo(x+side*u*scale,y+side*v*scale)
+  }
+  g.closePath();g.fill()
+ }
+ g.restore()
+}
+
+// A mishit can have a normal club speed. Never write this estimate into club-speed history.
+const contactCache163=new WeakMap()
+function contact163(s){
+ if(!s||s.demo||s.ballMph||s.slow>1||s.unsure35||s.marks35?.some(m=>m[1]>1))return null
+ const b=s.ball38
+ if(!b?.n||b.quick||b.faint||b.still||!(b.seconds>=.3)||!(b.rms<=1.5)||!b.points?.length)return null
+ const low=low88(s)
+ if(!low&&s.ball86)return null
+ const far=far97(s)
+ if(!(far>1.2&&far<9&&s.hor88>0))return null
+ const k=[s.ci,far,s.hor88,b.points.length,s.m?.mph,low].join()
+ const saved=contactCache163.get(b)
+ if(saved?.k===k)return saved.v
+ const estimate=()=>{
+  const pts=b.points.filter(p=>p[0]>.01&&p[0]<=.48)
+  if(pts.length<9||pts.at(-1)[0]<.28||!Number.isFinite(b.speed))return null
+  const a=aim88({...b,points:pts}),early=aim88({...b,points:pts.slice(0,Math.ceil(pts.length*.75))})
+  if(!a||!early||!(a.sd<.06&&a.r>1&&Math.abs(early.r/a.r-1)<.2&&Math.abs(b.speed/a.r-1)<.3))return null
+  const up=rise88(s)
+  if(!Number.isFinite(up))return null
+  const mph=a.r/bias86(pts.at(-1)[0])*far/Math.cos(up*Math.PI/180)*2.23694
+  const nominal=s.m?.mph*CL[s.ci].sm
+  if(!(mph>=8&&mph<=200)||nominal>0&&mph>nominal*1.15)return null
+  if(!low&&!(nominal>0&&mph<nominal*.65))return null
+  return Math.round(mph)
+ }
+ const v=estimate()
+ contactCache163.set(b,{k,v})
+ return v
+}
+function speed163(s){return s.ballMph||contact163(s)||s.ball86}
+function launch163(s){return low88(s)?rise88(s):s.fly96||rise88(s)}
+function flight163(s,p,chs){
+ const f=shot(s.ci,chs,false,speed163(s),launch163(s),p.curve)
+ f.start6=Math.tan(p.start*Math.PI/180)/.053
+ f.curve6=p.curve/.062
+ return f
+}
+// Reproject the simulator's yards into the fitted camera. Anchor at the final observed frame.
+function replay163(fit,last,f){
+ const {q,g}=fit,t=last[0],remain=f.hang-t
+ if(!(remain>.12&&f.carry>0))return []
+ const lens=g.f*Math.exp(q[7]),D=g.far*Math.exp(q[6]+q[7]),pitch=Math.atan((g.hor-.5)/lens)
+ const c=Math.cos(pitch),sn=Math.sin(pitch),e=(.5-g.b[1])/lens,z=c-e*sn
+ const X=(g.b[0]-.5)*g.ar/lens/z*D,Y=(e*c+sn)/z*D
+ const screen=u=>{
+  const [d,h]=ballAt(f,u),bend=side6(f,d)-d*f.start6*.053
+  const lateral=X+.9144*(d*Math.tan(q[2])+bend),height=Y+.9144*h,depth=D+.9144*d
+  const Z=height*sn+depth*c
+  return [.5+lateral*lens/(Z*g.ar),.5-(height*c-depth*sn)*lens/Z]
+ }
+ const [x0,y0]=screen(t),dx=last[1]-x0,dy=last[2]-y0
+ if(Math.hypot(dx*g.ar,dy)>.045)return null
+ const out=[last],n=Math.ceil(remain/.04)
+ for(let i=1;i<=n;i++){
+  const v=i/n,u=t+remain*v,[a,b]=screen(u)
+  const x=a+dx,y=b+dy*(1-v*v*(3-2*v))
+  if(!(x>=0&&x<=1&&y>=0&&y<=1))return []
+  out.push([u,x,y])
+ }
+ return out
+}
+
+function turf162(d,w,h,x,ballY,hor,dim=false){
+ // Look for a broad, sustained transition to turf. Ignore isolated flags and lights.
+ const rows=[],r=Math.max(2,Math.round(.012*h))
+ const lo=Math.max(r,Math.floor((hor?hor-.13:.24)*h)),hi=Math.min(h-3*r,Math.floor(Math.min(ballY-.065,hor?hor+.13:.78)*h))
+ for(let col=1;col<40;col++){
+  const u=Math.floor(w*(x+(col-20)*.012))
+  if(u<0||u>=w)continue
+  const a=new Float32Array(h+1)
+  for(let j=0;j<h;j++){
+   const k=4*(j*w+u),R=d[k],G=d[k+1],B=d[k+2]
+   a[j+1]=a[j]+(G>42&&G>=.72*R&&G>B+12?(dim?Math.min(200,G-B+.32*G):Math.min(160,G-B)):0)
+  }
+  let best=22,row=0
+  for(let j=lo;j<hi;j++){
+   const step=Math.min(a[j+r]-a[j],(a[j+3*r]-a[j+r])/2)-(a[j]-a[j-r])
+   if(step/r>best){best=step/r;row=j}
+  }
+  if(row)rows.push(row/h)
+ }
+ rows.sort((a,b)=>a-b)
+ let group=[]
+ for(const y of rows){
+  const near=rows.filter(z=>Math.abs(z-y)<.014)
+  if(near.length>group.length)group=near
+ }
+ return group.length>=16?group[group.length>>1]:dim?0:turf162(d,w,h,x,ballY,hor,true)
+}
+// Tilt sign is opposite horizontal curvature in sim96. path38 is already in camera coordinates.
+function shape162(fit,p){
+ const q=fit.q.slice(),g=fit.g
+ if(p?.seen&&p.known&&!p.curve)q[4]=0
+ else if(p?.seen&&p.curve&&Number.isFinite(p.curve)){
+  const v=Math.exp(q[0]),rpm=spin96(g.c,v*2.23694)*Math.exp(q[3])
+  const bend=tilt=>{
+   const a=sim96(v,q[1],0,rpm,tilt,10,.04)
+   for(let i=6;i<a.length;i+=3)if(a[i+1]<=0)return Math.abs(a[i]/a[i+2])
+   return 0
+  }
+  // Preserve a compatible fit. Resolve contrary or missing bend using the measured lateral/carry ratio.
+  if(q[4]*p.curve>=0||bend(q[4])<.012){
+   let lo=0,hi=.65
+   for(let j=0;j<10;j++){
+    const mid=(lo+hi)/2
+    if(bend(mid)<Math.abs(p.curve))lo=mid
+    else hi=mid
+   }
+   q[4]=-Math.sign(p.curve)*(lo+hi)/2
+  }
+ }
+ return {...fit,q}
+}
+
+// Project the unconstrained flight onto the camera image, stopping at launch elevation.
+// Predictions are display-only.
+function estimate159(s,pts,w,h,ground=0){
+ if(!s||s.demo||s.unsure35||s.slow>1||s.marks35?.some(m=>m[1]>1)||pts.length<8||pts.at(-1)[0]<.3)return []
+ const start=pts[0],last=pts.at(-1),far=far97(s),hor=ground||s.hor88
+ if(!(far>1.2&&far<9&&hor>.08&&hor<.92&&start[2]>hor&&start[2]-last[2]>.06))return []
+ const long=Math.max(w,h)/h,b={ball:start.slice(1),points:pts.slice(1),long,wf:w/(.76*long*h),still:s.ball38?.still}
+ const mph=speed163(s)
+ const fit=fit96(b,{far,hor,ci:s.ci,v:mph||expect96(s),sv:s.ballMph?.02:mph?.12:.2})
+ if(!fit||!(fit.rms<(b.still?.005:.0038)&&fit.worst<.012&&fit.mph>28&&fit.mph<210&&fit.la>1.5&&fit.la<55&&fit.sd<.32))return []
+ const p=typeof path38==='function'?path38(s):null
+ if(p?.seen&&(mph||s.m?.mph)){
+  const f=flight163(s,p,(s.m?.mph||0)/CL[s.ci].r)
+  const out=replay163(fit,last,f)
+  if(out!==null)return out
+  if(low88(s))return []
+ }
+ return project159(shape162(fit,p),last)
+}
+function project159(fit,last){
+ const t=last[0],times=Array.from({length:Math.ceil(10/.04)+1},(_,i)=>t+i*.04)
+ const path=see96(fit.q,fit.g,times)
+ if(!(path[0][2]>.25))return []
+ const dx=last[1]-path[0][0],dy=last[2]-path[0][1],out=[last]
+ for(let i=1;i<path.length;i++){
+  const a=path[i-1],b=path[i]
+  if(!b.every(Number.isFinite))return []
+  const done=b[2]<=0,u=done?a[2]/(a[2]-b[2]):1,dt=(i-1+u)*.04
+  // Translate the fitted track once. Decaying the residual introduces a spurious velocity.
+  const x=a[0]+(b[0]-a[0])*u+dx,y=a[1]+(b[1]-a[1])*u+dy
+  if(x<0||x>1||y<0||y>1)return []
+  out.push([t+dt,x,y])
+  if(done){
+   if(dt<=.12)return []
+   // Remove vertical registration error smoothly so the impact lies on the projected ground plane.
+   for(let j=1;j<out.length;j++){
+    const v=(out[j][0]-t)/dt
+    out[j][2]-=dy*v*v*(3-2*v)
+   }
+   return out
+  }
+ }
+ return []
+}
+
+
+// Additional replay frames stay in memory only. Do not increase the synced record size.
+function tail159(s){return more159.get(s)||s.tail101||[]}
+function projection159(s,L){
+ L.projection=[]
+ if(L.ok)try{L.projection=estimate159(s,L.pts,L.w,L.h,L.ground162)}catch{}
+ return L
+}
+async function read159(s,L){
+ if(!s.file||s.demo||s.slow>1||s.marks35?.some(m=>m[1]>1)||s.unsure35)return
+ const C=clip35(1,null),v=eye86(),hit=s.times[2],end=s.times[3]-hit
+ const active=()=>displayed[sc]===s&&lines157.get(s)===L
+ const source=URL.createObjectURL(s.file)
+ v.url86=source;v.style.cssText='position:fixed;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none';document.body.appendChild(v)
+ try{
+  await new Promise((ok,no)=>{v.onloadeddata=ok;v.onerror=no;v.src=source;wake86(v);setTimeout(no,11000)})
+  if(!active())return
+  const table=await frames37(s.file).catch(()=>null)
+  const times=table?.pts&&Math.abs(table.pts.at(-1)-v.duration)<.5?table.pts:null
+  v.clock35=C;v.pts37=times
+  const count=Math.max(0,Math.floor((Math.min(8,v.duration-hit-.055)-end)/STEP101))
+  const replay=tail159(s).slice(),seen=L.when.slice()
+  for(let i=replay.length+1;i<=count&&active();i++){
+   const t=end+i*STEP101
+   await frame(v,hit+t+.00001)
+   replay.push(pic112(v));seen.push((v.at37??(hit+t))-hit)
+  }
+  if(!active())return
+  if(replay.length>tail159(s).length){more159.set(s,replay);L.when=seen;$('#seek').max=last101(s)}
+  if(!L.ok||s.ball38?.track165)return
+  const pts=L.pts.slice(0,L.base),last=pts.at(-1)[0]+L.left
+  if(last<.22)return
+  const cv=document.createElement('canvas'),z=Math.min(1,960/Math.max(v.videoWidth,v.videoHeight))
+  const w=cv.width=Math.round(v.videoWidth*z),h=cv.height=Math.round(v.videoHeight*z),g=cv.getContext('2d',{willReadFrequently:true})
+  const imgs=[],clock=[]
+  let limit=Math.min(8,v.duration-hit-.055,L.when.at(-1)+.001)
+  const at=times?times.filter(c=>c-hit>=last-.5&&c-hit<=limit):Array.from({length:Math.max(0,Math.floor((limit-last+.5)*30))},(_,i)=>hit+last-.5+i/30)
+  let extra=pts.slice()
+  for(const c of at){
+   if(!active())return
+   if(clock.length&&c-hit-clock.at(-1)<.029)continue
+   await frame(v,c+.00001);g.drawImage(v,0,0,w,h)
+   const rgba=g.getImageData(0,0,w,h).data,A=new Uint8Array(w*h)
+   for(let j=0,i=0;j<A.length;j++,i+=4)A[j]=(77*rgba[i]+150*rgba[i+1]+29*rgba[i+2])>>8
+   imgs.push(A);clock.push(c-hit)
+   if(clock.length>=45){
+    extra=continue159(extra,[],imgs,clock,L.left,w,h)
+    if(clock.at(-1)-L.left-extra.at(-1)[0]>.38)break
+    imgs.splice(0,21);clock.splice(0,21)
+   }
+  }
+  extra=continue159(extra,[],imgs,clock,L.left,w,h)
+  if(active()&&extra.at(-1)[0]>L.pts.at(-1)[0]){
+   L.pts=extra;projection159(s,L)
+  }
+ }finally{shut86(v)}
+}
+$('#read159').onclick=async()=>{
+ const s=displayed[sc],L=lines157.get(s)
+ if(!s||!L||L.reading)return
+ if(s.file&&!s.ball38?.track165&&!s.ball38?.quick&&back6(s)){setPlay(false);await find38(s,true);return}
+ L.reading=true;setPlay(false);render3()
+ try{await read159(s,L);L.read=true}catch{L.error=true}
+ finally{L.reading=false;if(displayed[sc]===s)sync()}
+}
+
+const panel159=$('#tools159'),edit159=$('#mark159'),note159=$('#hint159'),auto159=$('#predict159')
+const traces159=new WeakMap()
+let editing159=null,active159=null,allow159=true
+function user159(s){
+ if(!traces159.has(s)){
+  const marks=get6('marks159.'+s.id,[])
+  traces159.set(s,Array.isArray(marks)?marks.filter(p=>Array.isArray(p)&&p.length===3&&Number.isInteger(p[0])&&p[0]>=26&&p[0]<220&&p.slice(1).every(v=>Number.isFinite(v)&&v>=0&&v<=1)):[])
+ }
+ return traces159.get(s)
+}
+function keep159(s){
+ try{localStorage.setItem(localKey6('marks159.'+s.id),JSON.stringify(user159(s)));return true}catch{return false}
+}
+function path159(s,L,k){
+ const marks=user159(s).slice().sort((a,b)=>a[0]-b[0])
+ const past=L?.ok?L.pts:[]
+ if(!marks.length)return {visible:past.filter(p=>p[0]<=k+.00051),manual:false}
+ const first=marks[0][0]
+ const measured=past.filter(p=>p[0]<first-.00051)
+ return {visible:[...measured,...marks].filter(p=>p[0]<=k+.00051),manual:true}
+}
+function framePath159(s,L,k){
+ const when=L?.when||[],at=t=>{let i=0;while(i<when.length-1&&when[i]-L.left+.00051<t)i++;return i}
+ const timed=L?.ok?L.pts.filter(p=>p[0]+L.left<=when.at(-1)+.00051).map(p=>[at(p[0]),p[1],p[2]]):[]
+ return path159(s,{ok:true,pts:timed},k)
+}
+function refresh159(s,L,k){
+ if(L&&(k!==L.when?.length-1||!allow159||!on157||editing159||active159!==s))delete L.hold161
+ if(active159!==s){active159=s;editing159=null}
+ panel159.hidden=!!s.demo||stillImg.hidden||s.frames?.length!==48
+ if(panel159.hidden)return
+ const manual=user159(s).length>0,editing=editing159===s
+ const read=$('#read159')
+ read.hidden=!s.file||!!L?.pending||s.slow>1||!!s.unsure35||s.marks35?.some(m=>m[1]>1)||!!L?.read
+ read.disabled=!!L?.reading
+ read.textContent=L?.reading?'กำลังอ่านภาพ…':L?.error?'ลองอีกครั้ง':L?.ok?'ตามต่อ':'ดูช่วงท้าย'
+ edit159.textContent=editing?'เสร็จ':'ชี้ลูก'
+ edit159.setAttribute('aria-pressed',String(editing))
+ $('#back159').hidden=!manual
+ $('#step159').hidden=$('#prev159').hidden=!editing
+ auto159.hidden=!L?.projection?.length||manual||editing||!on157
+ auto159.setAttribute('aria-pressed',String(allow159))
+ const msg=editing?'เลื่อนภาพแล้วแตะลูกทีละจุด · แตะค้างแล้วลากเพื่อขยาย':manual?'เส้นที่คุณชี้เอง · เฉพาะเครื่องนี้':L?.pending?'กำลังตรวจแนวลูก…':!L?.ok?'จับลูกไม่ชัด · กดชี้ลูกเพื่อวาดเอง':!on157?'':!auto159.hidden&&allow159?'ช่วงท้ายจำลองกรณีไม่มีตาข่าย': 'เส้นทึบถึงจุดที่ตรวจพบ'
+ if(note159.textContent!==msg)note159.textContent=msg
+}
+function paint159(s,L,k,g,W,H){
+ const editing=editing159===s,marks=user159(s)
+ const {visible:P,manual}=framePath159(s,L,k)
+ const w=stillImg.naturalWidth||L?.w,h=stillImg.naturalHeight||L?.h
+ if(!w||!h)return
+ const fit=getComputedStyle(stillImg).objectFit==='cover'?Math.max:Math.min,z=fit(W/w,H/h),ox=(W-w*z)/2,oy=(H-h*z)/2
+ const x=p=>ox+p[1]*w*z,y=p=>oy+p[2]*h*z
+ box157.style.pointerEvents=editing?'auto':'none'
+ box157.style.touchAction=editing?'none':'auto'
+ box157.style.cursor=editing?'crosshair':''
+ box157._rect159={s,k,ox,oy,width:w*z,height:h*z,W,H}
+ const sim=!editing&&!manual&&allow159&&L?.projection?.length&&P.length===L.pts.length&&P.length>=2
+ let extra=[]
+ if(sim){
+  // Use the same clock before and after tracking loss, in seconds since launch.
+  let t=(L.when[k]??L.when.at(-1))-L.left
+  if(k===L.when.length-1&&typeof requestAnimationFrame==='function'){
+   const now=performance.now()
+   L.hold161??=now
+   t+=(now-L.hold161)/1000
+   if(t<L.projection.at(-1)[0]&&!L.tick161){
+    L.tick161=requestAnimationFrame(()=>{
+     L.tick161=null
+     if(displayed[sc]===s&&lines157.get(s)===L&&Math.round(f)===k)draw157(s,Math.max(0,k-47))
+    })
+   }
+  }
+  extra=L.projection.slice(1).filter(p=>p[0]<=t+.00051)
+ }
+ draw160(g,P.concat(extra),x,y,Math.min(w,h)*z)
+ if(editing)for(const p of marks)if(p[0]<=k){g.beginPath();g.arc(x(p),y(p),3,0,7);g.fillStyle='#adffd9';g.fill()}
+ if(extra.length){
+  g.save();g.font='600 13px system-ui';g.fillStyle='rgba(10,16,19,.72)'
+  const text='ช่วงท้ายจำลอง',width=g.measureText(text).width+18
+  const top=W>width+130?16:64
+  g.fillRect(10,top,width,29);g.fillStyle='#fff';g.textBaseline='middle';g.fillText(text,19,top+14);g.restore()
+ }
+}
+function toggle159(){
+ const s=displayed[sc];if(!s||s.demo)return
+ setPlay(false);on157=true;$('#tracer157').setAttribute('aria-pressed','true')
+ editing159=editing159===s?null:s
+ if(editing159&&f<26)f=26
+ sync()
+}
+edit159.onclick=toggle159
+auto159.onclick=()=>{allow159=!allow159;sync()}
+$('#back159').onclick=()=>{const s=displayed[sc];user159(s).pop();const ok=keep159(s);sync();if(!ok)note159.textContent='บันทึกในเครื่องไม่ได้'}
+for(const [id,step] of [['#prev159',-1],['#step159',1]])$(id).onclick=()=>{setPlay(false);f=Math.min(last101(displayed[sc]),Math.max(26,Math.round(f)+step));sync()}
+let drag159=null
+function locate159(e){
+ const r=box157._rect159,rect=box157.getBoundingClientRect()
+ if(!r||r.s!==editing159||r.s!==displayed[sc]||!rect.width||!rect.height)return
+ const u=(e.clientX-rect.left)*r.W/rect.width,v=(e.clientY-rect.top)*r.H/rect.height
+ const x=(u-r.ox)/r.width,y=(v-r.oy)/r.height
+ if(x<0||x>1||y<0||y>1)return
+ return {x,y,u,v,r}
+}
+box157.onpointerdown=e=>{
+ if(!e.isPrimary||!editing159||e.button!==0)return
+ setPlay(false);const p=locate159(e);if(!p)return
+ box157.setPointerCapture(e.pointerId);drag159=e.pointerId;box157.onpointermove(e)
+}
+box157.onpointermove=e=>{
+ if(e.pointerId!==drag159)return
+ const p=locate159(e);render3();if(!p||!stillImg.complete||!stillImg.naturalWidth)return
+ const {x,y,u,v,r}=p,g=box157.getContext('2d'),X=Math.min(r.W-44,Math.max(44,u)),Y=v>112?v-65:v+65
+ g.save();g.beginPath();g.arc(X,Y,40,0,Math.PI*2);g.clip();g.fillStyle='#222';g.fillRect(X-40,Y-40,80,80)
+ g.drawImage(stillImg,X-r.width*3*x,Y-r.height*3*y,r.width*3,r.height*3)
+ g.strokeStyle='#fff';g.lineWidth=2;g.stroke();g.beginPath();g.arc(X,Y,5,0,Math.PI*2);g.strokeStyle='#67ffc0';g.stroke();g.restore()
+}
+box157.onpointercancel=()=>{drag159=null;sync()}
+box157.onpointerup=e=>{
+ if(e.pointerId!==drag159)return
+ drag159=null;const p=locate159(e)
+ if(!p||p.r.k<26){sync();return}
+ const s=p.r.s,M=user159(s),i=M.findIndex(q=>q[0]===p.r.k)
+ if(i>=0)M.splice(i,1)
+ M.push([p.r.k,p.x,p.y]);const ok=keep159(s);sync()
+ if(!ok)note159.textContent='บันทึกในเครื่องไม่ได้'
+}
+
 function points157(s){
  const b=s?.ball38,ok=p=>Array.isArray(p)&&p.length>=2&&p.slice(0,2).every(x=>Number.isFinite(x)&&x>=0&&x<=1)
- if(!b?.n||b.why||b.faint||b.quick||s.demo||!Array.isArray(b.points)||b.points.length<3||s.frames?.length!==48||s.times?.length!==4||!s.times.every(Number.isFinite)||!Number.isFinite(b.left)||!ok(b.ball))return null
+ if(!b?.n||b.why||s.demo||!Array.isArray(b.points)||b.points.length<3||s.frames?.length!==48||s.times?.length!==4||!s.times.every(Number.isFinite)||!Number.isFinite(b.left)||!ok(b.ball))return null
  const pts=[[0,b.ball[0],b.ball[1]]]
  for(const p of b.points){if(!Number.isFinite(p?.[0])||!ok(p.slice(1)))return null;if(p[0]<=0)continue;if(p[0]<=pts.at(-1)[0]||p[0]-pts.at(-1)[0]>.15)break;pts.push(p)}
  if(pts.length<4)return null
@@ -6671,40 +7307,47 @@ function points157(s){
 }
 // A second look at the saved pictures. It can only throw a line away.
 async function check157(s){
+ const first=await inspect159(s,s.frames).catch(()=>null)
+ if(first?.ok||s.pics112?.length!==48||!points157(s))return first
+ return await inspect159(s,s.pics112).catch(()=>null)||first
+}
+async function inspect159(s,pictures){
  const L=points157(s);if(!L)return null
  const im=new Image(),cv=document.createElement('canvas'),imgs=[];let w,h,g
- for(const u of [...s.frames,...(s.tail101||[])]){
+ for(const u of [...pictures,...(s.tail101||[])]){
   await new Promise((ok,no)=>{im.onload=ok;im.onerror=()=>no(Error('pic'));im.src=u})
   if(!g){w=cv.width=im.naturalWidth;h=cv.height=im.naturalHeight;g=cv.getContext('2d',{willReadFrequently:true})}
-  g.drawImage(im,0,0,w,h);const d=g.getImageData(0,0,w,h).data,q=new Uint8Array(w*h);for(let j=0,o=0;j<q.length;j++,o+=4)q[j]=Math.min(d[o],d[o+1],d[o+2]);imgs.push(q)
+  g.drawImage(im,0,0,w,h);const d=g.getImageData(0,0,w,h).data,q=new Uint8Array(w*h);if(!imgs.length&&L.pts.length)L.ground162=turf162(d,w,h,L.pts.at(-1)[1],L.pts[0][2],s.hor88);for(let j=0,o=0;j<q.length;j++,o+=4)q[j]=Math.min(d[o],d[o+1],d[o+2]);imgs.push(q)
  }
- const b=s.ball38,r=judge157({imgs,clock:L.when,w,h,ball:b.ball,points:L.pts.slice(1),left:b.left})
- return {...L,w,h,left:b.left,ok:r.verdict==='ผ่าน',why:r.why,m:r.m}
+ const b=s.ball38,r=judge157({imgs,clock:L.when,w,h,ball:b.ball,points:L.pts.slice(1),left:b.left,sky:b.sky164===true})
+ const borderline=b.quick||b.faint
+ const ok=r.verdict==='ผ่าน'&&(!borderline||(L.pts.length>=10&&L.pts.at(-1)[0]>=.3&&r.m.round>=(b.sky164?5:7)&&r.m.straight>(b.sky164?.95:.91)&&r.m.empty<.22&&r.m.crowd<.045&&Math.hypot((L.pts.at(-1)[1]-b.ball[0])*w,(L.pts.at(-1)[2]-b.ball[1])*h)>.13*h))
+ const n=L.pts.length
+ if(ok)continue159(L.pts,b.late96,b.track165?[]:imgs,L.when,b.left,w,h)
+ const base=L.pts.filter(p=>p[0]<=Math.max(L.pts[n-1][0],b.late96?.at(-1)?.[0]||0)).length
+ return projection159(s,{...L,w,h,base,left:b.left,ok,why:r.why,m:r.m})
 }
 function draw157(s,over){
  if(!tracer157)return
  const btn=$('#tracer157')
  // An old shot is shown before its pictures arrive, so the line is checked again once they do.
- const key=(s.frames?.length||0)+'/'+(s.tail101?.length||0)
+ const key=(s.frames?.length||0)+'/'+(s.tail101?.length||0)+'/'+(s.pics112?.length||0)+'/'+(s.ball38?.points?.length||0)+'/'+(s.ball38?.late96?.length||0)+'/'+[s.ci,s.ballMph,s.ball86,s.m?.mph,s.hor88,s.fly96?.la,s.fly96?.sp].join()
  if(lines157.get(s)?.key!==key){
-  lines157.set(s,{key,ok:false})
-  if(s.frames?.length)check157(s).catch(()=>null).then(r=>{if(lines157.get(s)?.key!==key)return;lines157.set(s,{...(r||{ok:false}),key});if(displayed[sc]===s)draw157(s,Math.max(0,f-s.w.length+1))})
+  lines157.set(s,{key,ok:false,pending:!!s.frames?.length})
+  if(s.frames?.length)check157(s).catch(()=>null).then(r=>{if(lines157.get(s)?.key!==key)return
+   if(!r){let when=[];try{when=clock86(s);for(let i=1;i<=tail159(s).length;i++)when.push(when[47]+i*STEP101)}catch{}r={ok:false,when}}
+   lines157.set(s,{...r,key});if(displayed[sc]===s)draw157(s,Math.max(0,f-s.w.length+1))})
  }
  const L=lines157.get(s),g=box157.getContext('2d'),W=stillImg.offsetWidth,H=stillImg.offsetHeight,dpr=Math.min(2,devicePixelRatio||1)
- btn.hidden=!L?.ok||stillImg.hidden;box157.hidden=btn.hidden||!on157
+ const k=over>=.5?47+Math.round(over):Math.min(47,Math.round(f))
+ refresh159(s,L,k)
+ btn.hidden=stillImg.hidden||s.demo||(!L?.ok&&!user159(s).length)||editing159===s
+ box157.hidden=editing159!==s&&(btn.hidden||!on157)
  if(box157.hidden||!W||!H)return
  if(box157.width!==Math.round(W*dpr)||box157.height!==Math.round(H*dpr)){box157.width=Math.round(W*dpr);box157.height=Math.round(H*dpr)}
  Object.assign(box157.style,{left:stillImg.offsetLeft+'px',top:stillImg.offsetTop+'px',width:W+'px',height:H+'px'})
  g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H)
- const k=over>=.5?47+Math.round(over):Math.min(47,Math.round(f)),t=L.when[Math.min(k,L.when.length-1)]-L.left,P=t<0?[]:L.pts.filter(p=>p[0]<=t+1e-6)
- if(P.length<2)return
- const fit=getComputedStyle(stillImg).objectFit==='cover'?Math.max:Math.min,z=fit(W/L.w,H/L.h),x=p=>(W-L.w*z)/2+p[1]*L.w*z,y=p=>(H-L.h*z)/2+p[2]*L.h*z
- g.lineCap=g.lineJoin='round'
- for(const [c,n] of [['rgba(0,0,0,.45)',6],['#fff',3]]){
-  g.strokeStyle=c;g.lineWidth=n;g.beginPath();g.moveTo(x(P[0]),y(P[0]))
-  for(let i=1;i<P.length-1;i++)g.quadraticCurveTo(x(P[i]),y(P[i]),(x(P[i])+x(P[i+1]))/2,(y(P[i])+y(P[i+1]))/2)
-  g.lineTo(x(P.at(-1)),y(P.at(-1)));g.stroke()
- }
+ paint159(s,L,k,g,W,H)
 }
 $('#tracer157').onclick=()=>{on157=!on157;$('#tracer157').setAttribute('aria-pressed',on157);render3()}
 function render3(){
@@ -6732,7 +7375,7 @@ function paint3(s,over){
  if(cur||!t)ballS.visible=true
  draw157(s,over)
  const k=f<16?0:f<26?1:2,frames=[0,16,26,47],seconds=s.times[k]+(f-frames[k])/(frames[k+1]-frames[k])*(s.times[k+1]-s.times[k])
- if(s.frames?.length){const fr=over>=.5&&s.tail101?.[Math.round(over)-1]||(s.pics112||s.frames)[Math.min(s.frames.length-1,Math.round(f))];if(stillImg.getAttribute('src')!==fr)stillImg.src=fr}
+ if(s.frames?.length){const fr=over>=.5&&tail159(s)[Math.round(over)-1]||(s.pics112||s.frames)[Math.min(s.frames.length-1,Math.round(f))];if(stillImg.getAttribute('src')!==fr)stillImg.src=fr}
  else if(!s.lite141&&video.readyState>=1&&Math.abs(video.currentTime-seconds)>.026&&!video.seeking)video.currentTime=seconds
 }
 function pick(i,keep){
@@ -6776,7 +7419,7 @@ function pick(i,keep){
  }
  {
   const typical=mass(a.filter(normalTraining154),x=>x.m.mph),fallback=typical||Math.round(85*CL[s.ci].r)
-  st.club=s.ci;st.ballMph=s.ballMph||s.ball86;st.chs=(m.mph||fallback)/CL[s.ci].r
+  st.club=s.ci;st.ballMph=speed163(s);st.chs=(m.mph||fallback)/CL[s.ci].r
   if(!m.mph&&!st.ballMph)$('#selection').textContent=s.club+' · อ่านความเร็วไม่ได้ จำลองด้วย'+(typical?'ค่าเฉลี่ยของคุณ ':'ความเร็วสมมติ ')+Math.round(fallback)+' mph · ไม่นับในสถิติ'
   $('#unavailable').hidden=true;$('#hit').disabled=false;hit()
  }
@@ -6784,7 +7427,7 @@ function pick(i,keep){
  const known=$('#knownSpeed')
  known.hidden=demoMode
  known.textContent=s.ballMph?'แก้ความเร็วลูกจากเครื่องวัด':'เพิ่มความเร็วลูกจากเครื่องวัด (ถ้ามี)'
- $('#modelNote').textContent=demoMode?'':(s.ballMph?'ใช้ความเร็วลูก '+s.ballMph+' mph จากเครื่องวัด · ':s.ball86?'ความเร็วลูก '+s.ball86+' mph วัดจากลูกใน clip · ':m.mph?'ไม่ได้วัดความเร็วลูก ระยะเดาจากความเร็วมือ · ':'')+
+ $('#modelNote').textContent=demoMode?'':contact163(s)?'ประมาณความเร็วจากลูกช่วงแรก '+contact163(s)+' mph · ระยะกลิ้งขึ้นกับพื้นสนาม':low88(s)&&!speed163(s)?'ลูกออกต่ำ · ความเร็วลูกไม่ชัด ระยะจากวงสวิงอาจสูงเกินจริง':(s.ballMph?'ใช้ความเร็วลูก '+s.ballMph+' mph จากเครื่องวัด · ':s.ball86?'ความเร็วลูก '+s.ball86+' mph วัดจากลูกใน clip · ':m.mph?'ไม่ได้วัดความเร็วลูก ระยะเดาจากความเร็วมือ · ':'')+
  (s.fly96?'เวลาลอยและจุดตกคำนวณจากเส้นทางลูกใน clip':s.fit>0?'ใช้ model CaddieSet ร่วมกับวิถีจำลองสำหรับ '+'Carry'+' · สมมติหน่วยชุดฝึกเป็น meter และ meter ต่อวินาที ยังไม่ยืนยันความแม่นจาก clip มือถือ':s.carry?'ใช้สูตรวิถีจำลอง เนื่องจากไม้หรือความเร็วอยู่นอกช่วง model':'')+(s.carry?' · ระยะเด้งและกลิ้งคำนวณจากความเร็ว มุมตก และสปินโดยประมาณ บนพื้น fairway ปกติ':'')
  known.onclick=()=>{
   if(demoMode)return
