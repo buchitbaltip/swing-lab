@@ -1744,12 +1744,26 @@ html #modal:has(.card141[data-tier=gold]) .close{color:#392503;background:#fff4}
  html #modal .card141[data-tier=gold] span{font-size:12px;padding-right:46px}
  html #modal .card141[data-tier=gold] i{font-size:15px;right:16px;bottom:16px}
 }
-</style>
+</style><style id="v147">
+.hero #demoLink147{display:block;width:auto;min-height:0;margin:20px auto 0;padding:4px 0;border:0;border-radius:0;background:none;color:inherit;font:inherit;text-align:center;text-decoration:underline;text-underline-offset:5px}
+#demoLink147::after{content:"  →"}#demoLink147[aria-expanded=true]::after{content:"  ←"}
+@media(max-width:760px){#demoLink147::after{content:"  ↓"}#demoLink147[aria-expanded=true]::after{content:"  ↑"}}
+/* the light of the whole page passes behind the picture, which has its own sun and moon */
+.vt143::view-transition-group(hero143){z-index:1}.vt143::view-transition-group(nav143),.vt143::view-transition-group(sub143){z-index:2}.vt143::view-transition-group(tab143),.vt143::view-transition-group(sw143){z-index:3}
+/* the light goes on while the page is scrolled: each part below the picture is its own layer, so its old colours move with it */
+@property --line147{syntax:"<length>";inherits:false;initial-value:0px}@property --top147{syntax:"<length>";inherits:false;initial-value:0px}
+.vt143 #swing{view-transition-name:swing147;background-color:var(--bg)}.vt143 #tips{view-transition-name:tips147;background-color:var(--bg)}.vt143 #mybag{view-transition-name:mybag147;background-color:var(--bg)}.vt143 #pack{view-transition-name:pack147;background-color:var(--bg)}.vt143 #oncourse{view-transition-name:oncourse147;background-color:var(--bg)}.vt143 #rounds{view-transition-name:rounds147;background-color:var(--bg)}
+.vt143::view-transition-old(swing147),.vt143::view-transition-old(tips147),.vt143::view-transition-old(mybag147),.vt143::view-transition-old(pack147),.vt143::view-transition-old(oncourse147),.vt143::view-transition-old(rounds147){animation:none;opacity:1;mix-blend-mode:normal}
+.vt143::view-transition-new(swing147),.vt143::view-transition-new(tips147),.vt143::view-transition-new(mybag147),.vt143::view-transition-new(pack147),.vt143::view-transition-new(oncourse147),.vt143::view-transition-new(rounds147){opacity:1;mix-blend-mode:normal;-webkit-mask:linear-gradient(#000 calc(var(--line147) - var(--top147)),transparent calc(var(--line147) - var(--top147) + 52vh));mask:linear-gradient(#000 calc(var(--line147) - var(--top147)),transparent calc(var(--line147) - var(--top147) + 52vh))}
+.vt143.toN::view-transition-new(swing147),.vt143.toN::view-transition-new(tips147),.vt143.toN::view-transition-new(mybag147),.vt143.toN::view-transition-new(pack147),.vt143.toN::view-transition-new(oncourse147),.vt143.toN::view-transition-new(rounds147){animation:fall147 2.6s linear both}
+.vt143.toD::view-transition-new(swing147),.vt143.toD::view-transition-new(tips147),.vt143.toD::view-transition-new(mybag147),.vt143.toD::view-transition-new(pack147),.vt143.toD::view-transition-new(oncourse147),.vt143.toD::view-transition-new(rounds147){animation:lift147 2.6s linear both}
+@keyframes fall147{0%,34%{--line147:-56vh}92%,100%{--line147:104vh}}@keyframes lift147{0%,10%{--line147:-56vh}68%,100%{--line147:104vh}}
+</style><style id="line147"></style>
 </head><body><i id="warm143" aria-hidden="true"></i><nav id="nav"><b class="brand14"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="currentColor" opacity=".12"/><path d="M18 6v15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M18.6 6.5l7 2.6-7 2.6z" fill="#62c08c"/><circle cx="12" cy="22" r="5.2" fill="currentColor"/></svg>Swing Lab</b><div class="lk"><a href="#swing" data-tab="swing"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="4.5" r="2"/><path d="M12 7v6l-3 7M12 13l3 7M12 9l-5 3M12 9l6-4M18 5l2.5-2"/></svg><span><span class="nb39">วิเคราะห์</span><wbr><span class="nb39">สวิง</span></span></a><a href="#pack" data-tab="play"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 20V3l9 3.500L8 10"/><ellipse cx="11" cy="20" rx="7.500" ry="1.800"/></svg><span>ออกรอบ</span></a><a href="#lessons" data-tab="lessons"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5C4 4.7 4.7 4 5.5 4H11v15H5.5C4.7 19 4 19.7 4 20.5z"/><path d="M20 5.5c0-.8-.7-1.5-1.5-1.5H13v15h5.5c.8 0 1.5.7 1.5 1.5z"/></svg><span>บทเรียน</span></a></div><div class="navR14"><button id="bell14" aria-label="การแจ้งเตือน update ใหม่" aria-expanded="false" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><i id="bellDot14" hidden></i></button><button id="theme141" type="button" role="switch" aria-checked="false" aria-label="Dark theme"><i aria-hidden="true"></i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.8"/><path d="M12 3.5v1.8M12 18.700v1.800M3.500 12h1.800M18.700 12h1.800M6 6l1.300 1.300M16.700 16.700L18 18M18 6l-1.300 1.300M7.300 16.700L6 18"/></svg><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14.300A7.500 7.500 0 0 1 9.700 5a7.500 7.500 0 1 0 9.300 9.300z"/></svg></button><script>{const t=document.currentScript;t.previousElementSibling.setAttribute('aria-checked',document.documentElement.hasAttribute('data-night'));t.remove()}</script><button id="login" aria-label="Login"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c1.2-3.6 4-5 7-5s5.8 1.4 7 5"/></svg><span>Login</span></button></div><div id="notice14" role="dialog" aria-label="Update ใหม่" hidden></div></nav>
 
 <header class="hero">
 <div><h1>Swing ของคุณ</h1><p>Upload หนึ่ง shot ดูทางลูก คะแนนวงสวิง และระยะของแต่ละไม้</p></div>
-<div><div class="cta"><select id="club" aria-label="เลือกไม้"><option value="">เลือกไม้ที่ใช้</option></select><button class="btn p" id="upload">Upload  video</button><button class="btn s" id="guide">วิธีถ่าย clip</button></div><p id="info"></p><div hidden id="move86"></div><p role="status" id="storage6"></p><a hidden id="exampleLink" href="#swing">ดูผลวิเคราะห์ตัวอย่าง ↓</a><input id="file" type="file" accept="video/*" hidden></div><figure id="demoCard" hidden>
+<div><div class="cta"><select id="club" aria-label="เลือกไม้"><option value="">เลือกไม้ที่ใช้</option></select><button class="btn p" id="upload">Upload  video</button><button class="btn s" id="guide">วิธีถ่าย clip</button></div><p id="info"></p><div hidden id="move86"></div><p role="status" id="storage6"></p><a hidden id="exampleLink" href="#swing">ดูผลวิเคราะห์ตัวอย่าง ↓</a><button hidden id="demoLink147" aria-expanded="false" aria-controls="demoCard">ดูวิดีโอตัวอย่าง</button><input id="file" type="file" accept="video/*" hidden></div><figure id="demoCard" hidden>
 <video id="demoMovie" muted playsinline loop preload="metadata" aria-label="ตัวอย่างการตี Driver"></video>
 <figcaption><span>ตัวอย่าง · Driver</span><button id="demoToggle">เล่นต่อ</button></figcaption>
 <div id="moments"><button>ตั้งท่า</button><button>ขึ้นไม้</button><button>กระทบ</button><button>จบวง</button></div>
@@ -4040,10 +4054,14 @@ $('#theme141').onclick=e=>{
  turn143?.skipTransition()
  if(!document.startViewTransition||matchMedia('(prefers-reduced-motion:reduce)').matches){theme141(v);return}
  de.classList.remove('toN','toD');de.classList.add('vt143',v==='dark'?'toN':'toD')
- const t=turn143=document.startViewTransition(()=>theme141(v)),stop=()=>t.skipTransition() // scrolling goes on at once in the new light
- for(const k of ['wheel','touchmove'])addEventListener(k,stop,{once:true,passive:true})
+ const parts=['swing','tips','mybag','pack','oncourse','rounds'].filter(k=>$('#'+k).offsetHeight),rules=$('#line147').sheet
+ while(rules.cssRules.length)rules.deleteRule(0)
+ for(const k of parts)rules.insertRule(`::view-transition-new(${k}147){--top147:0px}`,rules.cssRules.length)
+ const follow=()=>parts.forEach((k,i)=>rules.cssRules[i].style.setProperty('--top147',$('#'+k).getBoundingClientRect().top+'px')) // the light stays in place on the screen while the page moves
+ follow();addEventListener('scroll',follow,{passive:true})
+ const t=turn143=document.startViewTransition(()=>theme141(v)),stop=()=>t.skipTransition()
  setTimeout(stop,4200) // a device too slow for it just gets the new colours
- t.ready.catch(()=>{});t.finished.catch(()=>{}).then(()=>{for(const k of ['wheel','touchmove'])removeEventListener(k,stop);if(turn143===t){turn143=null;de.classList.remove('vt143','toN','toD')}})
+ t.ready.catch(()=>{});t.finished.catch(()=>{}).then(()=>{removeEventListener('scroll',follow);if(turn143===t){turn143=null;de.classList.remove('vt143','toN','toD')}})
 }
 matchMedia('(prefers-color-scheme:dark)').addEventListener('change',()=>theme141())
 theme141();if(who141()){member={...who141(),local:1};label141()}
@@ -4054,8 +4072,31 @@ const sample=$('#demoMovie'),demoKey='sl-first-upload',listKey='sl-custom-clubs-
 function remember(k,v){try{localStorage.setItem(localKey6(k),v);push29()}catch{}}
 function recall(k){try{return localStorage.getItem(localKey6(k))}catch{return null}}
 let playedOnce=!!recall(demoKey)
+let open147=null // the sample video slid open: {id: account, on, a: running animations}
+function label147(){const b=$('#demoLink147'),on=!!open147?.on;b.setAttribute('aria-expanded',on);b.textContent=on?'ซ่อนวิดีโอตัวอย่าง':'ดูวิดีโอตัวอย่าง'}
+function stop147(){if(open147)for(const x of open147.a)x.cancel();$('.hero').style.alignContent=$('.hero').style.gridTemplateRows=''}
+$('#demoLink147').onclick=()=>{
+ const hero=$('.hero'),card=$('#demoCard'),still=matchMedia('(prefers-reduced-motion:reduce)').matches
+ const done=()=>{if(!open147)return;stop147();open147.a=[];if(!open147.on){open147=null;displaySample()}}
+ if(open147?.a.length){open147.on=!open147.on;label147();for(const x of open147.a)x.reverse();return}
+ const on=!open147,parts=[...hero.querySelectorAll('h1,h1+p,.cta,#info,#demoLink147')]
+ const lay=v=>{card.hidden=!v;hero.classList.toggle('withDemo',v);const top=hero.getBoundingClientRect().top;return {h:hero.offsetHeight,at:parts.map(e=>{const g=document.createRange();g.selectNodeContents(e);const r=(e.matches('.cta')?e:g).getBoundingClientRect();return [r.left,r.top-top]})}}
+ if(on)open147={id:owner6,on,a:[]};else open147.on=false
+ label147()
+ const shut=lay(false),wide=lay(true)
+ if(on){sample.src=$('#sampleData').textContent.trim();if(!still)sample.play().catch(()=>{})}
+ if(still){done();return}
+ const o={duration:950,easing:'cubic-bezier(.45,.05,.2,1)',fill:'both',direction:on?'normal':'reverse'},down=matchMedia('(max-width:760px)').matches
+ const from=down?{transform:'translateY(-100%)',clipPath:'inset(100% 0 0 0)'}:{transform:'translateX(-100%)',clipPath:'inset(0 0 0 100%)'}
+ hero.style.gridTemplateRows=getComputedStyle(hero).gridTemplateRows;hero.style.alignContent='start' // rows keep their full size while the hero grows
+ const grow=hero.animate([{height:shut.h+'px'},{height:wide.h+'px'}],o)
+ open147.a=[grow,card.animate([from,{...from,offset:down?0:.3},{transform:'none',clipPath:'inset(0)'}],o),...parts.map((e,i)=>e.animate([{transform:`translate(${shut.at[i][0]-wide.at[i][0]}px,${shut.at[i][1]-wide.at[i][1]}px)`},{transform:'none'}],o))]
+ grow.onfinish=done
+}
 function displaySample(){
  if(S.length){playedOnce=true;remember(demoKey,'1')}
+ $('#demoLink147').hidden=!playedOnce||!owner6
+ if(open147){if(playedOnce&&open147.id===owner6)return;stop147();open147=null;label147()}
  $('#demoCard').hidden=playedOnce
  $('.hero').classList.toggle('withDemo',!playedOnce)
  if(playedOnce){sample.pause();sample.removeAttribute('src');sample.load();return}
@@ -6177,7 +6218,7 @@ function pick(i){
  if(src)URL.revokeObjectURL(src);src=s.demo||!s.file?null:URL.createObjectURL(s.file)
  const useStill=!!s.frames?.length||!!s.lite141;stillImg.hidden=!useStill||!!s.lite141;video.hidden=useStill;$('#load141').hidden=true
  if(s.lite141)wait141(s);else if(!s.demo)keepNow141(s)
- if(useStill)video.pause();else{video.src=src||sample.src;video.onloadedmetadata=()=>{video.currentTime=s.times[0]}}
+ if(useStill)video.pause();else{video.src=src||(s.demo?sample.src:'');video.onloadedmetadata=()=>{video.currentTime=s.times[0]}}
  for(const id of ['#clubs']){
  $(id).innerHTML=groups().map(g=>'<button data-ci="'+g.i+'" aria-pressed="'+(s.ci===g.i)+'">'+g.c.n+' · '+g.a.length+'</button>').join('')
  $(id).onclick=e=>{const b=e.target.closest('button');if(b&&!demoMode)pick(S.findIndex(r=>r.ci===+b.dataset.ci))}
