@@ -8675,11 +8675,11 @@ html #clip87 #app,html #clip87 #feedback,html #bagl,html #bagl .dist14{max-width
 @media (max-width:880px){html #clip87.band{padding-inline:max(16px,4vw)}}
 
 /* the melting edge, one for each light, so both can be there while the light changes */
-html .hero::after{content:none}html .fd143{position:absolute;z-index:-1;left:0;right:0;bottom:-1px;height:240px;pointer-events:none;opacity:0}
+html .fd143{position:absolute;z-index:-1;left:0;right:0;bottom:-1px;height:240px;pointer-events:none;opacity:0}
 .fd143.d{background:linear-gradient(color-mix(in srgb,#fafaf9 0%,transparent) 0%,color-mix(in srgb,#fafaf9 4%,transparent) 14%,color-mix(in srgb,#fafaf9 14%,transparent) 28%,color-mix(in srgb,#fafaf9 32%,transparent) 43%,color-mix(in srgb,#fafaf9 55%,transparent) 58%,color-mix(in srgb,#fafaf9 78%,transparent) 73%,color-mix(in srgb,#fafaf9 93%,transparent) 87%,color-mix(in srgb,#fafaf9 100%,transparent) 100%)}.fd143.n{background:linear-gradient(color-mix(in srgb,#0f0f0f 0%,transparent) 0%,color-mix(in srgb,#0f0f0f 4%,transparent) 14%,color-mix(in srgb,#0f0f0f 14%,transparent) 28%,color-mix(in srgb,#0f0f0f 32%,transparent) 43%,color-mix(in srgb,#0f0f0f 55%,transparent) 58%,color-mix(in srgb,#0f0f0f 78%,transparent) 73%,color-mix(in srgb,#0f0f0f 93%,transparent) 87%,color-mix(in srgb,#0f0f0f 100%,transparent) 100%)}html:not([data-night]) .fd143.d,html[data-night] .fd143.n{opacity:1}
 @media (max-width:740px){html .fd143.n{height:170px}html .fd143.d{height:84px;background:linear-gradient(color-mix(in srgb,#fafaf9 0%,transparent) 0%,color-mix(in srgb,#fafaf9 5%,transparent) 22%,color-mix(in srgb,#fafaf9 16%,transparent) 42%,color-mix(in srgb,#fafaf9 38%,transparent) 62%,color-mix(in srgb,#fafaf9 70%,transparent) 80%,color-mix(in srgb,#fafaf9 92%,transparent) 92%,color-mix(in srgb,#fafaf9 100%,transparent) 100%)}}
 /* The whole page follows the sun: warm while it goes down, dark as the moon comes up, and back. Same 2.6 s as the picture. */
-#warm143{display:none;position:fixed;inset:0;z-index:8;background:#ff9a4d;pointer-events:none}.vt143 #warm143{display:block;view-transition-name:warm143}
+#warm143{display:none;position:fixed;inset:0;z-index:8;pointer-events:none}.vt143 #warm143{display:block;view-transition-name:warm143}
 .vt143 .hero{view-transition-name:hero143}.vt143 #nav{view-transition-name:nav143}.vt143 #theme141{view-transition-name:sw143}.vt143 #sub72{view-transition-name:sub143}@media (max-width:740px){.vt143 #nav .lk{view-transition-name:tab143}}
 .vt143::view-transition{pointer-events:none}
 .vt143::view-transition-group(*),.vt143::view-transition-image-pair(*){animation:none}
@@ -8688,19 +8688,25 @@ html .hero::after{content:none}html .fd143{position:absolute;z-index:-1;left:0;r
 .vt143::view-transition-new(root){mix-blend-mode:normal;opacity:1;-webkit-mask:linear-gradient(#000 40%,transparent 60%) 0 100%/100% 260% no-repeat;mask:linear-gradient(#000 40%,transparent 60%) 0 100%/100% 260% no-repeat}
 .vt143.toN::view-transition-new(root){animation:fall143 2.6s linear both}.vt143.toN::view-transition-new(nav143),.vt143.toN::view-transition-new(tab143),.vt143.toN::view-transition-new(sub143),.vt143.toN .fd143.n{animation:in143 2.6s linear both}
 .vt143.toN::view-transition-old(nav143),.vt143.toN::view-transition-old(tab143),.vt143.toN::view-transition-old(sub143),.vt143.toN .fd143.d{animation:out143 2.6s linear both}
-.vt143.toN::view-transition-new(warm143){animation:warm143 2.6s linear both}
+.vt143::view-transition-new(warm143){display:none}.vt143::view-transition-group(warm143){background:#ff9a4d;opacity:0}
+.vt143.toN::view-transition-group(warm143){animation:warm143 2.6s linear both}
 .vt143.toD::view-transition-new(root){animation:lift143 2.6s linear both}.vt143.toD::view-transition-new(nav143),.vt143.toD::view-transition-new(tab143),.vt143.toD::view-transition-new(sub143),.vt143.toD .fd143.d{animation:din143 2.6s linear both}
 .vt143.toD::view-transition-old(nav143),.vt143.toD::view-transition-old(tab143),.vt143.toD::view-transition-old(sub143),.vt143.toD .fd143.n{animation:dout143 2.6s linear both}
-.vt143.toD::view-transition-new(warm143){animation:dawn143 2.6s linear both}
+.vt143.toD::view-transition-group(warm143){animation:dawn143 2.6s linear both}
 @keyframes in143{0%,46%{opacity:0}78%,100%{opacity:1}}@keyframes out143{0%,46%{opacity:1}78%,100%{opacity:0}}
 @keyframes din143{0%,20%{opacity:0}52%,100%{opacity:1}}@keyframes dout143{0%,20%{opacity:1}52%,100%{opacity:0}}
 @keyframes warm143{0%{opacity:0}42%{opacity:.34}80%,100%{opacity:0}}@keyframes dawn143{0%,14%{opacity:0}50%{opacity:.3}100%{opacity:0}}
 @keyframes fall143{0%,34%{-webkit-mask-position:0 100%;mask-position:0 100%}92%,100%{-webkit-mask-position:0 0;mask-position:0 0}}@keyframes lift143{0%,10%{-webkit-mask-position:0 100%;mask-position:0 100%}68%,100%{-webkit-mask-position:0 0;mask-position:0 0}}
 /* room for the longest line about syncing, so the page does not jump when it changes */
-@media (max-width:740px){html .hero #info{min-height:42px}}
+@media (max-width:740px){html .hero #info{min-height:42px;min-height:2lh}}
 .vt143.toN::view-transition-new(tab143),.vt143.toN::view-transition-old(tab143),.vt143.toN::view-transition-new(sub143),.vt143.toN::view-transition-old(sub143){animation-delay:.4s}.vt143.toD::view-transition-new(tab143),.vt143.toD::view-transition-old(tab143),.vt143.toD::view-transition-new(sub143),.vt143.toD::view-transition-old(sub143){animation-delay:.6s}
 /* phone: choose the shot first, the flight comes under it */
 @media (max-width:900px){html #distance .sim>#shots87{order:-1}html #flightbox{scroll-margin-top:72px}}
 html #ball38,html #clip87 #feedback:empty{display:none}
 html #find38:not([hidden]){margin-top:14px}
+/* the shade behind the words is there twice, one for each light, so it fades too instead of switching off */
+html .hero::before,html[data-night] .hero::before{background:linear-gradient(90deg,rgb(14 34 22/.05),rgb(14 34 22/.5) 22%,rgb(14 34 22/.42) 46%,transparent 62%);opacity:1}html .hero::after{content:"";position:absolute;inset:0;height:auto;z-index:-2;pointer-events:none;background:linear-gradient(90deg,transparent,rgb(3 6 20/.3) 30%,transparent 62%);opacity:0}
+html[data-night] .hero::before{opacity:0}html[data-night] .hero::after{opacity:1}
+@media (max-width:740px){html .hero::before,html[data-night] .hero::before{background:linear-gradient(rgb(14 34 22/.05) 90px,rgb(14 34 22/.34) 150px,rgb(14 34 22/.4) 440px,transparent 560px)}html .hero::after{height:auto;background:none}}
+.vt143.toN .hero::before{animation:out143 2.6s linear both}.vt143.toN .hero::after{animation:in143 2.6s linear both}.vt143.toD .hero::before{animation:din143 2.6s linear both}.vt143.toD .hero::after{animation:dout143 2.6s linear both}
 </style><style id="focus139">html:not(.keys139) body #rounds #roundList14 :focus-visible{outline:none}</style></body></html>
