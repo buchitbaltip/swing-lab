@@ -1567,7 +1567,7 @@ html #theme141:focus-visible{outline:3px solid #4f8fe0;outline-offset:2px}html #
 @media (prefers-reduced-motion:reduce){html #theme141 i,html #theme141 svg{transition:none}}
 @media (max-width:740px){html #login:not([data-in]){width:auto;padding:0 13px;border-radius:18px}html #login:not([data-in]) span{display:inline;font-size:14px}html #login:not([data-in]) svg{display:none}}
 @media (max-width:374px){html .navR14{gap:5px}html #nav{gap:6px}}
-html #login[data-tier=gold]{border-color:#d9a92c;box-shadow:inset 0 0 0 1px #d9a92c}
+
 html .realPane{position:relative}html #load141{position:absolute;inset:0;z-index:2;display:grid;place-items:center;margin:0;background:light-dark(#e9e9e6,#1c1e22);color:var(--mute);font-size:16px;animation:load141 .3s .12s both}html #load141[hidden]{display:none}@keyframes load141{0%{opacity:0}100%{opacity:1}}
 html .wait141{color:var(--mute)}
 html .md141{display:block;font-size:12px;font-weight:400;line-height:1.3;color:var(--mute);overflow-wrap:anywhere}
@@ -1665,7 +1665,87 @@ html #clip87 #seek::-webkit-slider-thumb{-webkit-appearance:none;width:18px;heig
 @media (min-width:881px){html #clip87 #app{grid-template-columns:minmax(0,min(440px,(100svh - 96px)*.5625)) minmax(0,1fr)}}
 /* what to fix first: the picture sits right under the tabs */
 html #fixes .tabs90{margin-bottom:0}
-</style></head><body><i id="warm143" aria-hidden="true"></i><nav id="nav"><b class="brand14"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="currentColor" opacity=".12"/><path d="M18 6v15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M18.6 6.5l7 2.6-7 2.6z" fill="#62c08c"/><circle cx="12" cy="22" r="5.2" fill="currentColor"/></svg>Swing Lab</b><div class="lk"><a href="#swing" data-tab="swing"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="4.5" r="2"/><path d="M12 7v6l-3 7M12 13l3 7M12 9l-5 3M12 9l6-4M18 5l2.5-2"/></svg><span><span class="nb39">วิเคราะห์</span><wbr><span class="nb39">สวิง</span></span></a><a href="#pack" data-tab="play"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 20V3l9 3.500L8 10"/><ellipse cx="11" cy="20" rx="7.500" ry="1.800"/></svg><span>ออกรอบ</span></a><a href="#lessons" data-tab="lessons"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5C4 4.7 4.7 4 5.5 4H11v15H5.5C4.7 19 4 19.7 4 20.5z"/><path d="M20 5.5c0-.8-.7-1.5-1.5-1.5H13v15h5.5c.8 0 1.5.7 1.5 1.5z"/></svg><span>บทเรียน</span></a></div><div class="navR14"><button id="bell14" aria-label="การแจ้งเตือน update ใหม่" aria-expanded="false" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><i id="bellDot14" hidden></i></button><button id="theme141" type="button" role="switch" aria-checked="false" aria-label="Dark theme"><i aria-hidden="true"></i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.8"/><path d="M12 3.5v1.8M12 18.700v1.800M3.500 12h1.800M18.700 12h1.800M6 6l1.300 1.300M16.700 16.700L18 18M18 6l-1.300 1.300M7.300 16.700L6 18"/></svg><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14.300A7.500 7.500 0 0 1 9.700 5a7.500 7.500 0 1 0 9.300 9.300z"/></svg></button><script>{const t=document.currentScript;t.previousElementSibling.setAttribute('aria-checked',document.documentElement.hasAttribute('data-night'));t.remove()}</script><button id="login" aria-label="Login"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c1.2-3.6 4-5 7-5s5.8 1.4 7 5"/></svg><span>Login</span></button></div><div id="notice14" role="dialog" aria-label="Update ใหม่" hidden></div></nav>
+</style><style id="v146">
+html body #nav .navR14 :is(#login,#theme141,#bell14){
+ box-sizing:border-box;height:36px;min-height:36px;max-height:36px;border-radius:18px;
+ border:1px solid color-mix(in srgb,currentColor 35%,transparent);box-shadow:none;background:transparent;
+ flex:none;transform:none;opacity:1
+}
+html body #nav .navR14 #bell14{min-width:36px;width:36px;max-width:36px;padding:0;-webkit-tap-highlight-color:transparent}
+html body #nav .navR14 #bell14:is(:active,[aria-expanded=true]){border-color:white}
+html body #nav.solid .navR14 #bell14:is(:active,[aria-expanded=true]),
+html body:is(.page2,[data-page=bag],[data-page=rounds],[data-page=pack],[data-page=play]) #nav .navR14 #bell14:is(:active,[aria-expanded=true]){
+ box-shadow:0 0 0 1px light-dark(#0002,transparent),inset 0 0 0 1px light-dark(#0002,transparent)
+}
+html body #nav .navR14 #bell14:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+@media(min-width:741px){html body #nav .navR14 #login{padding:0 13px}}
+html #modal:has(.accessSL){
+ box-sizing:border-box;width:min(410px,calc(100vw - 28px));max-width:100%;max-height:calc(100vh - 32px);
+ max-height:calc(100dvh - 32px);overflow:auto;overscroll-behavior:contain;padding:clamp(18px,5vw,28px);
+ background:#0c0c0e;color:#fafafa;color-scheme:dark;border:1px solid #303033;border-radius:22px;
+ box-shadow:0 18px 70px #0005;text-align:left
+}
+html #modal:has(.accessSL) .close{
+ position:absolute;right:12px;top:12px;z-index:2;float:none;display:grid;place-items:center;
+ width:40px;height:40px;min-height:40px;padding:0;border:0;border-radius:50%;
+ background:transparent;color:#ccc;font-size:25px;line-height:1
+}
+html #modal .accessSL{display:flex;flex-direction:column;align-items:stretch;margin:0;gap:0;text-align:left;color:#f9f9fa}
+html #modal .accessSL h3{margin:0 34px 4px 0;font-size:27px;letter-spacing:-.7px;font-weight:700;line-height:1.25;color:inherit}
+html #modal .accessSL label{display:block;color:#eeeef2;margin:19px 0 7px;font-size:11px;line-height:1.4;font-weight:700;letter-spacing:.07em;text-transform:uppercase}
+html #modal .accessSL .fieldSL{display:flex;align-items:center;box-sizing:border-box;gap:10px;padding:0 0 0 14px;height:48px;border:1px solid #303034;background:#19191c;border-radius:10px;color:#9c9ca4}
+html #modal .accessSL .fieldSL:focus-within{border-color:#dedee4}
+html #modal .accessSL .fieldSL:has([aria-invalid=true]){border-color:#f89b98}
+html #modal .accessSL svg{flex:none}
+html #modal .accessSL input{flex:1;box-sizing:border-box;min-width:0;width:100%;height:44px;min-height:0;border:none;padding:0 8px 0 0;margin:0;background:transparent;box-shadow:none;color:#fafafa;outline:none;font:inherit;font-size:16px}
+html #modal .accessSL input::placeholder{color:#99999f;opacity:1;font-size:15px}
+html #modal .accessSL button{display:inline-flex;align-items:center;justify-content:center;gap:10px;width:auto;min-height:0;padding:0;margin:0;border:0;border-radius:10px;box-shadow:none;background:transparent;color:inherit;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+html #modal .accessSL button:focus-visible{outline:2px solid #ddd;outline-offset:3px}
+html #modal .accessSL button:disabled{opacity:.6;cursor:wait}
+html #modal .accessSL .eyeSL{width:46px;height:44px;flex:none;color:#ddd}
+html #modal .accessSL .linkSL{font-size:13px;min-height:34px;line-height:1.4}
+html #modal .accessSL .linkSL:hover{text-decoration:underline}
+html #modal .accessSL .forgotSL{align-self:flex-end;color:#ccc;margin-top:4px;font-weight:400}
+html #modal .accessSL :is(.tipSL,#authMsg6){margin:8px 0 0;color:#babac2;font-size:13px;line-height:1.55}
+html #modal .accessSL #authMsg6{color:#ffb9ac}
+html #modal .accessSL #authMsg6:empty{display:none}
+html #modal .accessSL :is([aria-busy=true] #authMsg6,#authMsg6[data-info]){color:#d8d8df}
+html #modal .accessSL :is(.mainSL,#sign6){min-height:46px;width:100%;font-size:15px}
+html #modal .accessSL .mainSL{margin-top:18px;background:#fafafa;color:#111}
+html #modal .accessSL .forgotSL+#authMsg6:empty+.mainSL{margin-top:8px}
+html #modal .accessSL #sign6{border:1px solid #424247;background:#171719;color:white}
+html #modal .accessSL :is(.mainSL,#sign6):hover{filter:brightness(.92)}
+html #modal .accessSL .orSL{display:flex;align-items:center;gap:13px;color:#aaaab3;font-size:12px;margin:13px 0}
+html #modal .accessSL .orSL:before,html #modal .accessSL .orSL:after{content:"";flex:1;height:1px;background:#303034}
+html #modal .accessSL .joinSL{margin:13px 0 -6px;text-align:center;font-size:13px;color:#aaaab3}
+html #modal .accessSL .joinSL button{margin-left:3px;color:white}
+html #modal .accessSL .leaveSL{color:#bbb;margin-top:8px}
+html #modal .card141 .linksSL{display:none}
+html #modal .card141[data-tier=gold]{
+ isolation:isolate;min-height:196px;gap:5px;padding:21px;color:#342109;
+ background:repeating-linear-gradient(109deg,#fff1 0 1px,transparent 1px 3px),
+ radial-gradient(ellipse at 12% 94%,#f9e1a6,transparent 63%),
+ linear-gradient(118deg,#c69245 0%,#e7bd73 17%,#ffefc5 42%,#dbaf61 63%,#bf8c3d 84%,#f0ca80);
+ box-shadow:inset 0 0 0 1px #fff7,inset 0 -3px 9px #80530e26
+}
+html #modal .card141[data-tier=gold]:before{content:none}
+html #modal .card141[data-tier=gold] .linksSL{display:block;position:absolute;z-index:-1;right:0;top:0;width:auto;height:196px;max-width:none;mask-image:linear-gradient(90deg,transparent 24%,#000 72%)}
+html #modal .card141[data-tier=gold] small{left:21px;top:20px;opacity:1;text-transform:uppercase;letter-spacing:.18em;font-size:12px;line-height:1.3;font-weight:750}
+html #modal .card141[data-tier=gold] small:after{content:"Membership";display:block;font-size:9px;letter-spacing:.24em;margin-top:4px;font-weight:500}
+html #modal .card141[data-tier=gold] b{font:normal 54px/1 Georgia,serif;letter-spacing:-.045em;text-shadow:0 1px #fff7}
+html #modal .card141[data-tier=gold] span{font-size:14px;line-height:1.45;font-weight:500;text-shadow:0 0 4px #ffe4a0}
+html #modal .card141[data-tier=gold] i{right:20px;bottom:20px;font-size:17px;line-height:1.3}
+html #modal:has(.card141[data-tier=gold]) .close{color:#392503;background:#fff4}
+@media(max-width:375px){
+ html #modal .card141[data-tier=gold]{padding:16px}
+ html #modal .card141[data-tier=gold] .linksSL{height:158px;top:17px;right:-15px}
+ html #modal .card141[data-tier=gold] small{left:16px}
+ html #modal .card141[data-tier=gold] b{font-size:44px}
+ html #modal .card141[data-tier=gold] span{font-size:12px;padding-right:46px}
+ html #modal .card141[data-tier=gold] i{font-size:15px;right:16px;bottom:16px}
+}
+</style>
+</head><body><i id="warm143" aria-hidden="true"></i><nav id="nav"><b class="brand14"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="currentColor" opacity=".12"/><path d="M18 6v15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M18.6 6.5l7 2.6-7 2.6z" fill="#62c08c"/><circle cx="12" cy="22" r="5.2" fill="currentColor"/></svg>Swing Lab</b><div class="lk"><a href="#swing" data-tab="swing"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="4.5" r="2"/><path d="M12 7v6l-3 7M12 13l3 7M12 9l-5 3M12 9l6-4M18 5l2.5-2"/></svg><span><span class="nb39">วิเคราะห์</span><wbr><span class="nb39">สวิง</span></span></a><a href="#pack" data-tab="play"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 20V3l9 3.500L8 10"/><ellipse cx="11" cy="20" rx="7.500" ry="1.800"/></svg><span>ออกรอบ</span></a><a href="#lessons" data-tab="lessons"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5C4 4.7 4.7 4 5.5 4H11v15H5.5C4.7 19 4 19.7 4 20.5z"/><path d="M20 5.5c0-.8-.7-1.5-1.5-1.5H13v15h5.5c.8 0 1.5.7 1.5 1.5z"/></svg><span>บทเรียน</span></a></div><div class="navR14"><button id="bell14" aria-label="การแจ้งเตือน update ใหม่" aria-expanded="false" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><i id="bellDot14" hidden></i></button><button id="theme141" type="button" role="switch" aria-checked="false" aria-label="Dark theme"><i aria-hidden="true"></i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.8"/><path d="M12 3.5v1.8M12 18.700v1.800M3.500 12h1.800M18.700 12h1.800M6 6l1.300 1.300M16.700 16.700L18 18M18 6l-1.300 1.300M7.300 16.700L6 18"/></svg><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14.300A7.500 7.500 0 0 1 9.700 5a7.500 7.500 0 1 0 9.300 9.300z"/></svg></button><script>{const t=document.currentScript;t.previousElementSibling.setAttribute('aria-checked',document.documentElement.hasAttribute('data-night'));t.remove()}</script><button id="login" aria-label="Login"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c1.2-3.6 4-5 7-5s5.8 1.4 7 5"/></svg><span>Login</span></button></div><div id="notice14" role="dialog" aria-label="Update ใหม่" hidden></div></nav>
 
 <header class="hero">
 <div><h1>Swing ของคุณ</h1><p>Upload หนึ่ง shot ดูทางลูก คะแนนวงสวิง และระยะของแต่ละไม้</p></div>
@@ -3512,7 +3592,7 @@ const svg141=k=>'<svg viewBox="0 0 24 24" width="24" height="24" fill="none" str
 const PAGES141={
  guide:['คู่มือการใช้งาน','<h4>วิเคราะห์สวิง</h4><p>เลือกไม้ แล้วกด Upload เลือก clip จากมือถือ ระบบหาจังหวะ ท่าทาง และลูกให้เอง ถ่ายจากด้านหลังตามแนวตี ตั้งกล้องนิ่ง แนวตั้ง ความเร็วปกติ</p><h4>ถุงกอล์ฟของฉัน</h4><p>แตะไม้เพื่อใส่ถุง กด ⋯ บนไม้เพื่อใส่รุ่นกับระยะ จุดสีบนไม้คือระยะที่มาจาก clip</p><h4>ออกรอบ</h4><p>เลือกสนาม tee และแบบที่ใช้ แล้วกดเริ่มออกรอบ</p><p>อัตโนมัติ: GPS ตามให้เอง หยุดนิ่ง 3 วินาที แผนของ shot นี้จะขึ้น ถ้าหลุมไม่ตรง กด ‹ หรือ › ได้เลย ยังเป็นอัตโนมัติอยู่</p><p>กดเอง: กด TEE OFF พอเดินถึงลูกกด AT BALL จบหลุมกด HOLE</p><p>ปิดหน้าเว็บระหว่างรอบได้ กลับเข้ามาจะอยู่หลุมเดิม</p><h4>Scorecard</h4><p>กดเพิ่มรอบ แล้วถ่ายรูปใบ score ระบบอ่านให้ ตรวจตัวเลขก่อนบันทึก</p><h4>บทเรียน</h4><p>ท่าพื้นฐานกับบทฝึก เลือกตามสิ่งที่ clip ของคุณควรแก้</p>'],
  report:['แจ้งปัญหา','<label for="say141r">เจออะไร เกิดตอนทำอะไรอยู่</label><textarea id="say141r" rows="5" maxlength="2000"></textarea><p class="small141">ส่งไปพร้อมรุ่นของเว็บกับชนิด browser เพื่อช่วยหาสาเหตุ ไม่ส่ง clip หรือตำแหน่งของคุณ</p><button class="btn p" id="send141">ส่ง</button><p id="sent141" role="status"></p>'],
- privacy:['Privacy Policy','<h4>เก็บอะไร</h4><p>Email จาก Google ที่ใช้ login ผลวิเคราะห์และภาพนิ่งจาก clip ถุงกอล์ฟ ระยะไม้ scorecard รูปบัตรคะแนน checklist และการตั้งค่า</p><h4>เก็บที่ไหน</h4><p>ใน browser ของคุณ และใน Google Firebase เมื่อ login เพื่อเปิดได้ทุกเครื่อง ไฟล์ clip ต้นฉบับอยู่เฉพาะเครื่องที่ upload</p><h4>GPS</h4><p>ใช้บนเครื่องเพื่อหาหลุมกับระยะตอนออกรอบ ไม่บันทึกและไม่ส่งตำแหน่งออกไป เครื่องจำแค่สนาม หลุม และแบบที่เลือก เพื่อกลับมาเล่นต่อได้</p><h4>ใครเห็นได้</h4><p>เฉพาะคุณที่ login และผู้ดูแล Swing Lab เมื่อต้องแก้ปัญหา เราไม่ขายข้อมูลและไม่มีโฆษณา</p><h4>บริการภายนอก</h4><p>เว็บโหลดโปรแกรมและ font จาก Google, jsDelivr และ cdnjs บริการเหล่านี้เห็น IP ของคุณเหมือนการเปิดเว็บทั่วไป</p><h4>ลบข้อมูล</h4><p>ลบ shot รอบ และรูปได้เองในแต่ละหน้า ถ้าต้องการลบทั้งบัญชี บอกเราที่แจ้งปัญหา</p>']
+ privacy:['Privacy Policy','<h4>เก็บอะไร</h4><p>ชื่อผู้ใช้หรืออีเมลที่ใช้เข้าสู่ระบบผ่าน Firebase หรือ Google ผลวิเคราะห์และภาพนิ่งจาก clip ถุงกอล์ฟ ระยะไม้ scorecard รูปบัตรคะแนน checklist และการตั้งค่า</p><h4>เก็บที่ไหน</h4><p>ใน browser ของคุณ และใน Google Firebase เมื่อ login เพื่อเปิดได้ทุกเครื่อง ไฟล์ clip ต้นฉบับอยู่เฉพาะเครื่องที่ upload</p><h4>GPS</h4><p>ใช้บนเครื่องเพื่อหาหลุมกับระยะตอนออกรอบ ไม่บันทึกและไม่ส่งตำแหน่งออกไป เครื่องจำแค่สนาม หลุม และแบบที่เลือก เพื่อกลับมาเล่นต่อได้</p><h4>ใครเห็นได้</h4><p>เฉพาะคุณที่ login และผู้ดูแล Swing Lab เมื่อต้องแก้ปัญหา เราไม่ขายข้อมูลและไม่มีโฆษณา</p><h4>บริการภายนอก</h4><p>เว็บโหลดโปรแกรมและ font จาก Google, jsDelivr และ cdnjs บริการเหล่านี้เห็น IP ของคุณเหมือนการเปิดเว็บทั่วไป</p><h4>ลบข้อมูล</h4><p>ลบ shot รอบ และรูปได้เองในแต่ละหน้า ถ้าต้องการลบทั้งบัญชี บอกเราที่แจ้งปัญหา</p>']
 }
 function sub141(k){
  const [t,h]=PAGES141[k];show('<div class="acc141 page141"><button class="back141" id="back141" aria-label="กลับ">'+svg141('back')+'</button><h3>'+t+'</h3>'+h+'</div>');modal.scrollTop=0
@@ -3524,17 +3604,141 @@ function sub141(k){
   e.target.disabled=false
  }
 }
+// Firebase owns credentials. Handles use a reserved, non-deliverable namespace.
+const handleDomainSL='@id.swinglab.invalid'
+function accountIdSL(raw){
+ const key=raw.trim().toLowerCase()
+ if(key.includes('@')){
+  if(key.length>254||!/^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+$/.test(key)||key.endsWith('.invalid'))return null
+  return {address:key,handle:false}
+ }
+ if(!/^[a-z0-9][a-z0-9._-]{2,23}$/.test(key)||key.endsWith('.')||key.includes('..'))return null
+ return {address:'u-'+key+handleDomainSL,handle:true}
+}
+function accountNameSL(address){
+ return address.startsWith('u-')&&address.endsWith(handleDomainSL)?address.slice(2,-handleDomainSL.length):address
+}
+const authIconsSL={
+ user:'<path d="M3 5h18v14H3zM3 6l9 7 9-7"/>',
+ lock:'<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/>',
+ eye:'<path d="M2 12q10-15 20 0-10 15-20 0Z"/><circle cx="12" cy="12" r="3"/>',
+ hidden:'<path d="M3 3l18 18M9 5.5Q16 3 22 12q-1 2-3 4m-3 2Q8 22 2 12l3-4m5 2a3 3 0 0 0 4 4"/>'
+}
+const iconSL=id=>'<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">'+authIconsSL[id]+'</svg>'
+const googleSL='<svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path fill="#4285f4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.33v2.77h3.57c2.09-1.92 3.27-4.75 3.27-8.11Z"/><path fill="#34a853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.99.66-2.25 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.15v2.84A11 11 0 0 0 12 23Z"/><path fill="#fbbc05" d="M5.84 14.1a6.6 6.6 0 0 1 0-4.2V7.06H2.15a11 11 0 0 0 0 9.88Z"/><path fill="#ea4335" d="M12 5.37c1.62 0 3.06.56 4.2 1.64l3.15-3.15A10.57 10.57 0 0 0 12 1a11 11 0 0 0-9.85 6.06L5.84 9.9C6.71 7.3 9.14 5.37 12 5.37Z"/></svg>'
+function passwordSL(id,label,hint,ac){
+ return '<label for="'+id+'">'+label+'</label><div class="fieldSL">'+iconSL('lock')+'<input type="password" id="'+id+'" name="'+id+'" required autocomplete="'+ac+'" placeholder="'+hint+'"><button type="button" class="eyeSL" aria-label="แสดง'+(id==='repeatSL'?'รหัสผ่านยืนยัน':'รหัสผ่าน')+'" aria-controls="'+id+'" aria-pressed="false">'+iconSL('hidden')+'</button></div>'
+}
+const authErrorsSL={
+ 'auth/operation-not-allowed':'ยังไม่ได้เปิดบริการอีเมลและรหัสผ่านใน Firebase กรุณาใช้ Google ก่อน',
+ 'auth/email-already-in-use':'สมัครด้วยชื่อนี้หรืออีเมลนี้ไม่ได้ ลองเข้าสู่ระบบหรือใช้ Google',
+ 'auth/weak-password':'รหัสผ่านยังไม่ปลอดภัยพอ ลองเพิ่มความยาว ตัวเลข และสัญลักษณ์',
+ 'auth/password-does-not-meet-requirements':'ลองใช้รหัสผ่านที่ยาวขึ้น มีตัวพิมพ์ใหญ่ พิมพ์เล็ก ตัวเลข และสัญลักษณ์',
+ 'auth/invalid-email':'กรุณาตรวจชื่อผู้ใช้หรืออีเมล',
+ 'auth/too-many-requests':'ลองหลายครั้งเกินไป กรุณารอสักครู่แล้วลองใหม่',
+ 'auth/network-request-failed':'เชื่อมต่อไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองอีกครั้ง',
+ 'auth/popup-closed-by-user':'ปิดหน้าต่าง Google แล้ว ลองใหม่ได้',
+ 'auth/popup-blocked':'อนุญาตป๊อปอัปในเบราว์เซอร์แล้วลองอีกครั้ง',
+ 'auth/unauthorized-domain':'กรุณาเปิดเว็บ Swing Lab ที่เผยแพร่บน GitHub Pages',
+ 'auth/account-exists-with-different-credential':'กรุณาเข้าสู่ระบบด้วยวิธีเดิมที่เคยสมัคร'
+}
+let authBusySL=false
+function loginPanelSL(mode='login',saved='',msg=''){
+ const signup=mode==='register',reset=mode==='reset',last=owner6?who141():null
+ const title=signup?'Register':reset?'Reset password':'Login'
+ const help=signup?'ใช้ชื่อภาษาอังกฤษหรือตัวเลข 3–24 ตัว หรือใช้อีเมลเพื่อกู้รหัสผ่านได้':''
+ const action=reset?'ส่งลิงก์ตั้งรหัสผ่าน':signup?'สร้างบัญชี':'Login'
+ show('<form class="accessSL" id="accessSL" aria-labelledby="titleSL" method="post" novalidate>'+
+  '<h3 id="titleSL">'+title+'</h3>'+
+  (last&&!signup&&!reset?'<p class="tipSL">เข้าสู่ระบบอีกครั้งเพื่อซิงก์ข้อมูลเดิม</p>':'')+
+  '<label for="identitySL">'+(reset?'Email':'Username or email')+'</label>'+
+  '<div class="fieldSL">'+iconSL('user')+'<input required id="identitySL" name="username" autocomplete="username" autocorrect="off" autocapitalize="none" spellcheck="false" maxlength="254" '+(reset?'type="email"':'type="text"')+' placeholder="'+(reset?'Enter your email':'Username or email')+'"></div>'+
+  (signup?'<p id="hintSL" class="tipSL">'+help+'</p>':'')+
+  (reset?'<p class="tipSL">ใช้ได้กับบัญชีที่สมัครด้วยอีเมลและรหัสผ่าน</p>':passwordSL('passSL','Password',signup?'อย่างน้อย 8 ตัวอักษร':'Enter your password',signup?'new-password':'current-password'))+
+  (signup?passwordSL('repeatSL','Confirm password','ยืนยันรหัสผ่าน','new-password'):'')+
+  (!signup&&!reset?'<button type="button" class="linkSL forgotSL" id="forgotSL">ลืมรหัสผ่าน?</button>':'')+
+  '<p id="authMsg6" role="status" aria-live="polite"></p><button type="submit" class="mainSL">'+action+'</button>'+
+  (reset?'':'<div class="orSL">หรือ</div><button type="button" id="sign6">'+googleSL+'Login with Google</button>')+
+  '<div class="joinSL">'+(reset?'':signup?'มีบัญชีแล้ว? ':'ยังไม่มีบัญชี? ')+'<button class="linkSL" type="button" id="toggleSL">'+(signup||reset?'กลับไป Login':'Register')+'</button></div>'+
+  (last&&!signup&&!reset?'<button type="button" class="linkSL leaveSL" id="leave141">ออกจากบัญชีเดิมในเครื่องนี้</button>':'')+'</form>')
+ modal.scrollTop=0
+ const form=$('#accessSL'),user=$('#identitySL'),pass=$('#passSL'),repeat=$('#repeatSL'),status=$('#authMsg6')
+ const current=()=>modal.open&&form===$('#accessSL')
+ user.value=saved||(!signup?accountNameSL(last?.email||''):'')
+ status.textContent=msg
+ const bad=(text,field)=>{status.textContent=text;if(field){field.setAttribute('aria-invalid','true');field.focus()}}
+ const hint=()=>{if(signup)$('#hintSL').textContent=accountIdSL(user.value)?.handle?'ชื่อผู้ใช้อย่างเดียวกู้รหัสผ่านทางอีเมลไม่ได้ หากต้องการกู้บัญชีให้ใช้อีเมลแทน':help}
+ hint()
+ form.oninput=e=>{e.target.removeAttribute('aria-invalid');status.textContent='';status.removeAttribute('data-info');hint()}
+ for(const eye of form.querySelectorAll('.eyeSL'))eye.onclick=()=>{
+  const input=document.getElementById(eye.getAttribute('aria-controls')),reveal=input.type==='password'
+  input.type=reveal?'text':'password';eye.setAttribute('aria-pressed',String(reveal))
+  eye.innerHTML=iconSL(reveal?'eye':'hidden')
+ }
+ $('#toggleSL').onclick=()=>loginPanelSL(signup||reset?'login':'register',user.value)
+ if($('#forgotSL'))$('#forgotSL').onclick=()=>loginPanelSL('reset',user.value.includes('@')?user.value:'')
+ if($('#leave141'))$('#leave141').onclick=()=>{keepWho141(null);switch6(null)}
+ async function submit(google){
+  status.removeAttribute('data-info')
+  if(authBusySL)return bad('กำลังดำเนินการ กรุณารอสักครู่')
+  const id=accountIdSL(user.value)
+  if(!google){
+   if(!id||(reset&&id.handle))return bad(reset?'กรุณากรอกอีเมลที่ใช้สมัคร':'กรอกอีเมล หรือชื่อผู้ใช้ 3–24 ตัว เริ่มด้วย a–z หรือ 0–9 ใช้ . _ - ได้',user)
+   if(!reset&&!pass.value)return bad('กรุณากรอกรหัสผ่าน',pass)
+   if(signup&&pass.value.length<8)return bad('ใช้รหัสผ่านอย่างน้อย 8 ตัวอักษร',pass)
+   if(signup&&pass.value!==repeat.value)return bad('รหัสผ่านทั้งสองช่องไม่ตรงกัน',repeat)
+  }
+  authBusySL=true
+  const busy=v=>{form.setAttribute('aria-busy',String(v));for(const e of form.querySelectorAll('button,input'))e.disabled=v}
+  busy(true);status.textContent='กำลังเชื่อมต่อ…'
+  try{
+   if(!auth6){
+    await connect6()
+    if(!current()||member)return
+    if(!auth6)return bad('เชื่อม Firebase ไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองใหม่')
+    if(google)return bad('พร้อมแล้ว กด Login with Google อีกครั้ง')
+   }
+   if(google){
+    const provider=new sdk6.GoogleAuthProvider()
+    provider.setCustomParameters({prompt:'select_account'})
+    await sdk6.signInWithPopup(auth6,provider)
+   }else if(reset){
+    await sdk6.sendPasswordResetEmail(auth6,id.address)
+   }else if(signup){
+    await sdk6.createUserWithEmailAndPassword(auth6,id.address,pass.value)
+   }else{
+    await sdk6.signInWithEmailAndPassword(auth6,id.address,pass.value)
+   }
+   if(!current())return
+   if(reset){status.setAttribute('data-info','');status.textContent='หากอีเมลนี้มีบัญชี โปรดตรวจกล่องจดหมายและสแปม';return}
+   modal.close()
+  }catch(e){
+   if(!current())return
+   if(reset&&e.code==='auth/user-not-found'){status.setAttribute('data-info','');status.textContent='หากอีเมลนี้มีบัญชี โปรดตรวจกล่องจดหมายและสแปม';return}
+   status.textContent=authErrorsSL[e.code]||(!google&&!signup&&!reset?'ชื่อผู้ใช้ อีเมล หรือรหัสผ่านไม่ถูกต้อง หากเคยใช้ Google ให้เลือก Google':'ทำรายการไม่สำเร็จ กรุณาลองใหม่')
+  }finally{authBusySL=false;if(current())busy(false)}
+ }
+ form.onsubmit=e=>{e.preventDefault();return submit(false)}
+ if($('#sign6'))$('#sign6').onclick=()=>submit(true)
+}
+modal.addEventListener('close',()=>{
+ if(!modal.open&&$('#accessSL'))$('#panel').replaceChildren()
+})
 function accountPanel(msg=''){
- const signed=!!member,left=!signed&&owner6?who141():null
- show(signed?'<div class="acc141"><div class="card141" data-tier=""><small>Swing Lab</small><b id="tier141">Member</b><span id="who6"></span><i id="price141"></i></div><p id="sync29"></p><div class="tiles141">'+[['guide','คู่มือการใช้งาน'],['report','แจ้งปัญหา'],['privacy','Privacy Policy']].map(([k,t])=>'<button data-page141="'+k+'">'+svg141(k)+'<span>'+t+'</span></button>').join('')+'</div>'+
-  '<label class="sex141"><span>เพศ (ไม่บังคับ)<small>ใช้เลือกกลุ่มเปรียบเทียบความเร็ว</small></span><select id="profile6"><option value="">ไม่ระบุ</option><option value="w">หญิง</option><option value="m">ชาย</option></select></label><p id="authMsg6" role="status"></p><button class="out141" id="exit6">'+svg141('out')+'<span>Logout</span></button></div>':
- '<h3>'+(left?'Login อีกครั้ง':'Login')+'</h3><p id="who6"></p><p>'+(left?'Browser ออกจากบัญชีให้เอง ข้อมูลในเครื่องนี้ยังอยู่ครบ Login อีกครั้งเพื่อซิงก์ต่อ':'เปิดใช้ free ทุก feature ระหว่างทดสอบ ถ้าไม่ login ข้อมูลจะอยู่ใน browser นี้เท่านั้น ล้างข้อมูลเว็บแล้วจะหาย Login เพื่อเปิดได้ทุกเครื่อง')+'</p>'+(left?'':'<p>ครั้งแรก Google จะสร้างบัญชี Swing Lab ให้อัตโนมัติ</p>')+'<button class="btn p" id="sign6">Login ด้วย Google</button><p id="authMsg6" role="status"></p>'+(left?'<button class="link15" id="leave141">ออกจากบัญชีนี้ในเครื่องนี้</button>':''))
- $('#who6').textContent=member?.email||left?.email||''
- if(signed){text29();tier141(member).then(t=>{const c=$('.card141');if(!c||!t)return;c.dataset.tier=t;$('#tier141').textContent=TIERS141[t][0];$('#price141').textContent=TIERS141[t][1]})}
- if(left)$('#leave141').onclick=()=>{keepWho141(null);switch6(null)}
+ if(!member)return loginPanelSL('login','',msg)
+ show('<div class="acc141"><div class="card141" data-tier=""><svg class="linksSL" aria-hidden="true" viewBox="0 0 410 196" fill="none"><circle cx="299" cy="83" r="42" fill="#fff6cc" opacity=".4"/><g stroke="#77461b" stroke-width=".8" opacity=".46"><path d="M-8 94 C104 149 182 45 287 99 S387 65 438 66"/><path d="M-8 98 C104 153 182 51 287 102 S387 71 438 72"/><path d="M-8 102 C104 157 182 57 287 105 S387 77 438 78"/><path d="M-8 106 C104 161 182 63 287 108 S387 83 438 84"/><path d="M-8 110 C104 165 182 69 287 111 S387 89 438 90"/><path d="M-8 114 C104 169 182 75 287 114 S387 95 438 96"/><path d="M-8 118 C104 173 182 81 287 117 S387 101 438 102"/><path d="M-8 122 C104 177 182 87 287 120 S387 107 438 108"/><path d="M-8 126 C104 181 182 93 287 123 S387 113 438 114"/><path d="M-8 130 C104 185 182 99 287 126 S387 119 438 120"/><path d="M-8 134 C104 189 182 105 287 129 S387 125 438 126"/><path d="M-8 138 C104 193 182 111 287 132 S387 131 438 132"/><path d="M-8 142 C104 197 182 117 287 135 S387 137 438 138"/><path d="M-8 146 C104 201 182 123 287 138 S387 143 438 144"/><path d="M-8 150 C104 205 182 129 287 141 S387 149 438 150"/><path d="M-8 154 C104 209 182 135 287 144 S387 155 438 156"/><path d="M-8 158 C104 213 182 141 287 147 S387 161 438 162"/><path d="M-8 162 C104 217 182 147 287 150 S387 167 438 168"/><path d="M-8 166 C104 221 182 153 287 153 S387 173 438 174"/><path d="M-8 170 C104 225 182 159 287 156 S387 179 438 180"/><path d="M-8 174 C104 229 182 165 287 159 S387 185 438 186"/><path d="M-8 178 C104 233 182 171 287 162 S387 191 438 192"/><path d="M-8 182 C104 237 182 177 287 165 S387 197 438 198"/><path d="M-8 186 C104 241 182 183 287 168 S387 203 438 204"/></g><path d="M299 60v64" stroke="#674116" stroke-width="2"/><path d="M299 59l34 10-34 11z" fill="#674116"/><ellipse cx="299" cy="124" rx="9" ry="2.2" fill="#674116"/><ellipse cx="299" cy="124" rx="22" ry="5" stroke="#fff4c7"/></svg><small>Swing Lab</small><b id="tier141">Member</b><span id="who6"></span><i id="price141"></i></div><p id="sync29"></p><div class="tiles141">'+[['guide','คู่มือการใช้งาน'],['report','แจ้งปัญหา'],['privacy','Privacy Policy']].map(([k,t])=>'<button data-page141="'+k+'">'+svg141(k)+'<span>'+t+'</span></button>').join('')+'</div>'+
+  '<label class="sex141"><span>เพศ (ไม่บังคับ)<small>ใช้เลือกกลุ่มเปรียบเทียบความเร็ว</small></span><select id="profile6"><option value="">ไม่ระบุ</option><option value="w">หญิง</option><option value="m">ชาย</option></select></label><p id="authMsg6" role="status"></p><button class="out141" id="exit6">'+svg141('out')+'<span>Logout</span></button></div>')
+ const user=member,c=$('.card141')
+ const name=accountNameSL(user.email||''),at=name.indexOf('@')
+ if(at>0)$('#who6').append(name.slice(0,at),document.createElement('wbr'),name.slice(at))
+ else $('#who6').textContent=name
+ text29()
+ tier141(user).then(t=>{
+  if(!t||c!==$('.card141')||user.uid!==member?.uid)return
+  c.dataset.tier=t;$('#tier141').textContent=TIERS141[t][0];$('#price141').textContent=TIERS141[t][1]
+ })
  for(const b of $$('[data-page141]'))b.onclick=()=>sub141(b.dataset.page141)
  $('#authMsg6').textContent=msg
- if(signed){
   $('#profile6').value=get6('profile').sex||''
   $('#profile6').onchange=e=>{const sex=e.target.value;save6('profile',{sex});save6('bench',sex==='w'?1:0);if(displayed[sc])bench6(displayed[sc])}
   if(S.length&&new URLSearchParams(location.search).get('test')==='motion'){
@@ -3551,18 +3755,6 @@ function accountPanel(msg=''){
    }
   }
   $('#exit6').onclick=async()=>{try{if(!auth6)await connect6();bye141=true;await sdk6.signOut(auth6)}catch{bye141=false;$('#authMsg6').textContent='ออกจากระบบไม่สำเร็จ ลองใหม่อีกครั้ง'}}
- }else $('#sign6').onclick=async e=>{
-  if(!auth6){e.target.disabled=true;$('#authMsg6').textContent='กำลังเชื่อม Google…';await connect6();if(!auth6){accountPanel('เชื่อม Firebase ไม่ได้ ลองเปิดใน Chrome หรือ Safari แล้วตรวจ internet');return}if(!member)accountPanel('พร้อมแล้ว กดเข้าสู่ระบบอีกครั้ง');return}
-  try{
-   const provider=new sdk6.GoogleAuthProvider()
-   provider.setCustomParameters({prompt:'select_account'})
-   e.target.disabled=true
-   await sdk6.signInWithPopup(auth6,provider)
-  }catch(err){
-   const msg={'auth/popup-closed-by-user':'ปิดหน้าต่างแล้ว ลองใหม่ได้','auth/popup-blocked':'อนุญาตหน้าต่างป๊อปอัป หรือเปิด link ใน Chrome หรือ Safari','auth/unauthorized-domain':'กรุณาเข้าสู่ระบบจาก web Swing Lab บน GitHub Pages'}[err.code]
-   if(!member)accountPanel(msg||'เข้าสู่ระบบไม่สำเร็จ ลองเปิดใน Chrome หรือ Safari แล้วลองใหม่')
-  }
- }
 }
 let epoch6=0
 // Shots made on this device before signing in stay in the guest store. Offer to copy them into the account.
@@ -3589,8 +3781,9 @@ async function offer86(){
 async function switch6(user){
  if(!switching6 && (user?.uid||'')===owner6)return
  const token=++epoch6
- switching6=true;locked=false;gen++;modal.close();setPlay(false)
- $('#panel').innerHTML='';$('#upload').disabled=true
+ switching6=true;locked=false;gen++
+ if(user||owner6||!$('#accessSL')){modal.close();$('#panel').innerHTML=''}
+ setPlay(false);$('#upload').disabled=true
  if(dbOpen)dbOpen.then(old=>old?.close())
  dbOpen=null;member=user;owner6=user?.uid||''
  label141();first141=owner6&&!localStorage.getItem(localKey6(metaName29))?2:0;theme141()
