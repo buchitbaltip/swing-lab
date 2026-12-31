@@ -2904,7 +2904,7 @@ function showFlight(prog) { // prog 0..1 flight, 1..1.35 roll
 let lastShot9=null
 function hit() {
   optic7=displayed[sc]?.vp7||null;const prev = null; cur = shot(st.club, st.chs, false,st.ballMph,displayed[sc]?.ci===st.club?launch163(displayed[sc]):null,displayed[sc]?.ci===st.club?path38(displayed[sc]).curve:0); const b38=path38(displayed[sc]);cur.seen38=b38.seen;cur.start6=Math.tan(b38.start*Math.PI/180)/.053;cur.curve6=b38.curve/.062
-  $('#ball38').textContent=note38(displayed[sc],cur.carry)+(contact163(displayed[sc])?' · ระยะประมาณจากลูกช่วงแรก':near99(displayed[sc])?' · ความเร็วลูกไม่ชัด ระยะ ≈ จึงเดาจากความเร็วมือ ลูกที่ตีเบาหรือไม่เต็มหน้าไม้อาจต่างจากจริงมาก':'');{const q=displayed[sc],go=$('#find38');const n=S.filter(lost86).length;go.hidden=!lost86(q);go.textContent=n>1?'วัดลูกจาก clip ทั้ง '+n+' shot':'วัดลูกจาก clip นี้';go.onclick=()=>find38(q)}
+  $('#ball38').textContent=note38(displayed[sc],cur.carry)+(contact163(displayed[sc])?' · ระยะประมาณจากลูกช่วงแรก':near99(displayed[sc])?' · ความเร็วลูกไม่ชัด ระยะ ≈ จึงเดาจากความเร็วมือ ลูกที่ตีเบาหรือไม่เต็มหน้าไม้อาจต่างจากจริงมาก':'');{const q=displayed[sc],go=$('#find38');const n=S.filter(lost86).length;go.hidden=true;go.textContent=n>1?'วัดลูกจาก clip ทั้ง '+n+' shot':'วัดลูกจาก clip นี้';go.onclick=()=>find38(q)}
   const base = shot(st.club, st.chs, false);
   {const g=near99(displayed[sc]);$("#rCarry").textContent=g+Math.round(cur.carry);$("#rTotal").textContent=g+Math.round(cur.total)}
   $("#rApex").textContent = Math.round(cur.apex); $("#rHang").textContent = cur.hang.toFixed(1);
@@ -3975,9 +3975,9 @@ async function switch6(user){
    prepare(s);S.push(s)
   }catch{$('#storage6').textContent='มี clip เดิมบางรายการที่เปิดไม่ได้'}
  }
- fuse86();saveModels();refreshModels('');info();pick(0);page6()
+ mine166();fuse86();saveModels();refreshModels('');info();pick(0);page6()
  switching6=false;$('#upload').disabled=false
- setTimeout(()=>{if(token===epoch6)later86()},3500);offer86()
+ setTimeout(()=>{if(token===epoch6)Promise.resolve(later86()).then(()=>{if(token===epoch6)renew166()})},3500);offer86()
  if(owner6)navigator.storage?.persist?.().catch(()=>{})
  if(!owner6)state29='';else if(token===epoch6)setTimeout(()=>sync29(),0)
  if(location.hash==='#tips')$('#fix88').scrollIntoView()
@@ -4746,6 +4746,24 @@ function track38(imgs,clock,w,h,balls,scale=1,faint=false,early=null,cover=null,
 }
 // Everything between the pixels and the answer; runs in a worker so the page stays responsive.
 // clock: real seconds from the estimated impact. The exact moment is when the ball leaves its place.
+// The short finder on pictures two thirds the size: as sure, and quick enough for a phone.
+function seek166(im,t,w,h,balls,old=null,loose=0){
+ const k=Math.min(1,640/Math.max(w,h)),W=Math.round(w*k),H=Math.round(h*k)
+ const small=k===1?im:im.map(L=>{const o=new Uint8Array(W*H);for(let y=0;y<H;y++){const a=Math.floor(y/k),b=Math.max(a+1,Math.min(h,Math.floor((y+1)/k)));for(let x=0;x<W;x++){const c=Math.floor(x/k),d=Math.max(c+1,Math.min(w,Math.floor((x+1)/k)));let s=0;for(let Y=a;Y<b;Y++)for(let X=c;X<d;X++)s+=L[Y*w+X];o[y*W+x]=s/((b-a)*(d-c))}}return o})
+ const r=brief166(small,t,W,H,balls.map(b=>({...b,x:b.x*k,y:b.y*k,w:b.w*k,h:b.h*k})),Math.max(W,H)/960,loose)
+ if(!r?.n)return old
+ if(!old)return r
+ // Both finders on the same ball: keep the longer track, now confirmed.
+ const same=old.points.filter(p=>r.points.some(q=>Math.abs(q[0]+r.left-p[0]-old.left)<.012&&Math.hypot((p[1]-q[1])*w,(p[2]-q[2])*h)<.012*Math.max(w,h))).length
+ return same>=3?(old.n>=r.n?{...old,brief166:1}:r):old
+}
+// When the ball left its place, read from the pictures: halfway between the last one that shows it there and the next.
+function leave166(imgs,clock,w,b,pre,post){
+ const x0=Math.round(b.x-b.w/4),x1=Math.round(b.x+b.w/4),y0=Math.round(b.y-b.h/4),y1=Math.round(b.y+b.h/4)
+ const mean=L=>{let s=0,n=0;for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){s+=L[y*w+x];n++}return s/n},half=(mean(pre)+mean(post))/2,gone=imgs.map(L=>mean(L)<=half)
+ for(let i=1;i<imgs.length-2;i++)if(clock[i]>-.13&&clock[i]<.24&&gone[i]&&gone[i+1]&&gone[i+2]&&!gone[i-1])return (clock[i-1]+clock[i])/2
+ return null
+}
 function ball38(imgs,clock,w,h,zone){
  const some=(a,b)=>imgs.filter((_,i)=>clock[i]>a&&clock[i]<b),pre=some(-.5,-.14),post=some(.2,.95)
  if(pre.length<4||post.length<6)return {why:'short'}
@@ -4765,10 +4783,11 @@ function ball38(imgs,clock,w,h,zone){
   if(bright>A.length*.1/83){
    skyTried=true
    const sky=dark164(im,t,w,h,balls)
-   if(sky)return sky
+   if(sky)return seek166(im,t,w,h,balls,sky)
   }
  }
- return track38(im,t,w,h,balls,scale)||track38(im,t,w,h,balls,scale,true)||(zone[8]?track38(im,t,w,h,balls,scale,false,null,k.map(i=>zone[8][i])):null)||(zone[5]?track38(im,t,w,h,balls,scale,false,{pace:zone[5],lo:zone[6],hi:zone[7]}):null)||(!skyTried&&dark164(im,t,w,h,balls))||dark()||{why:'lost'}
+ const wide=track38(im,t,w,h,balls,scale)||track38(im,t,w,h,balls,scale,true)||(zone[8]?track38(im,t,w,h,balls,scale,false,null,k.map(i=>zone[8][i])):null)||(zone[5]?track38(im,t,w,h,balls,scale,false,{pace:zone[5],lo:zone[6],hi:zone[7]}):null)||(!skyTried&&dark164(im,t,w,h,balls))||dark()||{why:'lost'}
+ return !wide.n||wide.quick||wide.faint||wide.sky164?seek166(im,t,w,h,balls,wide.n?wide:null)||wide:wide
  // Against a bright sky the ball is the darker one: look for any change, lighter or darker, under the same rules.
  function dark(){
   const bg=median38(im.length>17?Array.from({length:17},(_,i)=>im[Math.round(i*(im.length-1)/16)]):im),any=im.map(L=>{const o=new Uint8Array(L.length);for(let i=0;i<o.length;i++)o[i]=Math.abs(L[i]-bg[i]);return o})
@@ -4806,7 +4825,7 @@ async function flight38(s,tell=()=>{},eye=null){
   {const veil=veil101(s,h,body),when=clock86(s);zone.push(clock.map(t=>veil[when.reduce((b,x,i)=>Math.abs(x-t)<Math.abs(when[b]-t)?i:b,0)]))}
   const r=await away38(imgs,clock,w,h,zone)
   if(r?.n&&near86(s,w,h))try{const z=await ruler97(v,s,r.ball,C,away86(s,Math.max(w,h)/h));if(z)r.size97=z}catch(e){if(e.message==='ยกเลิก')throw e}
-  if(r?.n&&!r.quick&&r.seconds>=.3){
+  if(r?.n&&(!r.quick&&r.seconds>=.3||r.brief166&&r.n>5&&r.seconds>=.22)){
    try{const F=await follow165(r,imgs,clock,w,h,async(a,b2)=>{
     const got=[],when=[],end=v.duration-.05,list=[]
     if(P){let last=clock.at(-1);for(const c of P){const t=C.real(c)-hit;if(c<=end&&t>a&&t<=b2&&t-last>.0292){list.push(c);last=t}}}
@@ -5026,7 +5045,7 @@ async function target38(v,s,w,h){
 async function away38(imgs,clock,w,h,zone,job='ball38'){
  let work,url
  try{
-  url=URL.createObjectURL(new Blob([[blobs38,median38,solve38,at38,fit38,rest38,track38,dark164,ball38,small86].map(String).join('\n')+'\nonmessage=e=>postMessage('+job+'(...e.data))'],{type:'text/javascript'}));work=new Worker(url)
+  url=URL.createObjectURL(new Blob([[blobs38,median38,solve38,at38,fit38,rest38,track38,dark164,brief166,seek166,leave166,ball38,small86].map(String).join('\n')+'\nonmessage=e=>postMessage('+job+'(...e.data))'],{type:'text/javascript'}));work=new Worker(url)
   return await new Promise((ok,no)=>{work.onmessage=e=>ok(e.data);work.onerror=()=>no(Error('worker'));setTimeout(()=>no(Error('slow')),60000);work.postMessage([imgs,clock,w,h,zone])})
  }catch(e){if(e.message==='slow')return {why:'slow'};return (job==='small86'?small86:ball38)(imgs,clock,w,h,zone)}
  finally{work?.terminate();if(url)URL.revokeObjectURL(url)}
@@ -5343,24 +5362,117 @@ function clock86(s){
 // Runs in the worker: the ball in the saved stills.
 // Where the golfer's head is in each still, as circles in a picture h high. A ball flying behind it cannot be seen.
 function veil101(s,h,body){let p=null;return s.xy.map(x=>{const n=x?.[0];if(n?.[2]>.3)p=n;return p?[[p[0]*h,p[1]*h-.03*body,.11*body]]:[]})}
+// A ball that is in plain sight for only four to nine pictures: low, against a busy background, or soon behind the golfer.
+// Few sightings are enough when they come one after the other right from the tee, sit on one flight, are there for one
+// picture only, get smaller as the ball goes away, and nothing else in the pictures explains them as well.
+// loose: seconds a saved picture's time may be off (the 48 stills sit on the nearest video frame). It only excuses errors along the path.
+function brief166(im,t,w,h,balls,scale,loose=0){
+ if(!balls.length||im.length<8)return null
+ const f=.76*Math.max(w,h),use=im.map((_,i)=>i).filter(i=>t[i]>-.02&&t[i]<.46);if(use.length<5)return null
+ const px=(L,x,y)=>x<0||y<0||x>=w||y>=h?0:L[y*w+x],R=Math.max(1,Math.round(1.2*scale))
+ // Compared with the pictures just before and after, so a moving golfer and his shadow drop out.
+ const all=im.map((L,i)=>{
+  if(!use.includes(i))return []
+  const near=[i-3,i-2,i+2,i+3,i+4].filter(j=>j>=0&&j<im.length).map(j=>im[j]),bg=median38(near)
+  return [1,-1].flatMap(sign=>{
+   const a=sign>0?L:bg,b=sign>0?bg:L
+   return blobs38(a,b,w,h,11,Math.round(420*scale*scale)).filter(o=>o.top>=20).map(o=>{
+    // Direction and width of the streak.
+    let xx=0,yy=0,xy=0,s=0;const r=Math.ceil(Math.max(o.w,o.h)/2)+1,X=Math.round(o.x),Y=Math.round(o.y)
+    for(let y=Y-r;y<=Y+r;y++)for(let x=X-r;x<=X+r;x++){const v=Math.max(0,px(a,x,y)-px(b,x,y)-8);s+=v;xx+=v*(x-o.x)**2;yy+=v*(y-o.y)**2;xy+=v*(x-o.x)*(y-o.y)}
+    if(!s)return null
+    xx/=s;yy/=s;xy/=s;const m=(xx+yy)/2,d=Math.hypot((xx-yy)/2,xy),long=Math.sqrt(12*(m+d)),wide=Math.sqrt(12*Math.max(.08,m-d)),dir=.5*Math.atan2(2*xy,xx-yy)
+    return {x:o.x,y:o.y,n:o.n,top:o.top,long,wide,dir,sign}
+   }).filter(Boolean)
+  }).sort((a,b)=>b.top*Math.min(b.n,12)-a.top*Math.min(a.n,12)).slice(0,120)
+ })
+ const found=[]
+ for(const p of balls){
+  const size=Math.max(p.w,p.h),T=t.map(x=>x-(p.t||0)),hyp=[]
+  // Is this blob what a ball of that distance looks like, moving along the path?
+  const fits=(c,z,vx,vy)=>{
+   if(c.wide>1.5*size/z+2.6*scale||c.n>5*size*size/z+14*scale*scale)return 0
+   const blur=c.long-c.wide;if(blur>2.5*scale&&c.long>1.8*c.wide){let a=Math.abs(c.dir-Math.atan2(vy,vx))%Math.PI;a=Math.min(a,Math.PI-a);if(a>.42)return 0;return 1.15}
+   return .8
+  }
+  for(const i of use){
+   if(T[i]<.02||T[i]>.15)continue
+   for(const b of all[i]){
+    if(b.y>p.y-.6*size)continue
+    for(let lr=1.8;lr<3.8;lr+=.1)for(const t0 of [-.02,0,.02]){
+     const q=[0,0,0,0,lr,.27,t0],Z=at38(q,p,T[i])[2];if(Z<1.12)continue
+     q[0]=(b.x*Z-p.x)/(Z-1);q[2]=(b.y*Z-p.y)/(Z-1)
+     if(q[0]<-.05*w||q[0]>1.05*w||q[2]>p.y-.09*h||q[2]<-.6*h)continue
+     let score=0,seen=0,miss=0
+     for(const j of use){
+      if(T[j]<.02||T[j]>.3)continue
+      const [x,y,z]=at38(q,p,T[j]);if(x<2||x>w-3||y<2||y>h-3)continue
+      const V=loose?at38(q,p,T[j]+.01):null,tol=(3+9*T[j]+4/z)*scale+(V?Math.min(.05*h,loose*100*Math.hypot(V[0]-x,V[1]-y)):0);let hit=0
+      for(const c of all[j]){const dx=c.x-x,dy=c.y-y;if(dx>tol||dx<-tol||dy>tol||dy<-tol)continue;const d=Math.sqrt(dx*dx+dy*dy);if(d<tol){const [x2,y2]=at38(q,p,T[j]+.01),g=fits(c,z,x2-x,y2-y);if(g){const v=g*(1-.5*d/tol)*Math.min(1,.4+c.top/90);if(v>hit)hit=v}}}
+      if(hit){score+=hit;seen++}else if(seen<4)miss++
+     }
+     if(seen>2)hyp.push([score-.5*miss,q])
+    }
+   }
+  }
+  hyp.sort((a,b)=>b[0]-a[0]);const used=[]
+  for(const [,q0] of hyp){
+   if(used.length>=10)break
+   if(used.some(u=>Math.hypot(u[0]-q0[0],u[2]-q0[2])<10*scale&&Math.abs(u[4]-q0[4])<.15))continue
+   used.push(q0);let q=q0,got=[],fit=null
+   for(const [until,tol] of [[.2,7],[.24,5],[.3,4],[.36,3.2],[.46,2.8],[.46,2.4]]){
+    got=[];let lost=0
+    for(const j of use){
+     if(T[j]<.018||T[j]>until||lost>1)continue
+     const [x,y,z]=at38(q,p,T[j]),[x2,y2]=at38(q,p,T[j]+.01),lim=tol*scale+Math.min(.5*size,2.5*size/z/z)+Math.min(.05*h,loose*100*Math.hypot(x2-x,y2-y));if(x<2||x>w-3||y<2||y>h-3){lost++;continue}
+     let best=null;for(const c of all[j]){const d=Math.hypot(c.x-x,c.y-y);if(d<lim&&fits(c,z,x2-x,y2-y)&&(!best||d-.02*c.top<best.d-.02*best.c.top))best={d,c}}
+     if(best){lost=0;got.push({t:T[j],x:best.c.x,y:best.c.y,n:best.c.n,top:best.c.top,wide:best.c.wide,long:best.c.long,sign:best.c.sign,blur:Math.max(0,.12*best.c.long-.4*scale)+.6*loose*100*Math.hypot(x2-x,y2-y)})}else if(got.length)lost++
+    }
+    if(got.length<4)break
+    fit=fit38(got,p,q,f,.7*scale,false);q=fit.q
+   }
+   if(!fit||got.length<4)continue
+   // Seen, missed twice, seen again: only the unbroken part from the tee counts.
+   {let miss=0,at=got.length;const free=got.length>6?1:0;for(const j of use){if(T[j]<=got[0].t||T[j]>=got.at(-1).t||got.some(a=>a.t===T[j]))continue;if(++miss>free){at=got.findIndex(a=>a.t>T[j]);break}}
+    if(at<got.length&&at>=4){got=got.slice(0,at);fit=fit38(got,p,q,f,.7*scale,false);q=fit.q}}
+   // How far the sightings lie from the flight. Close to the tee the ball is a big streak, so its middle may be off a little.
+   const miss=()=>Math.sqrt(got.reduce((s,a)=>{const [x,y,z]=at38(q,p,a.t),[x2,y2]=at38(q,p,a.t+.01),v=Math.hypot(x2-x,y2-y)||1e-6,ux=(x2-x)/v,uy=(y2-y)/v,l=Math.abs((a.x-x)*ux+(a.y-y)*uy),c=Math.abs((a.y-y)*ux-(a.x-x)*uy),b=.2*size/z;return s+Math.max(0,c-b)**2+Math.max(0,l-b-loose*100*v)**2},0)/got.length)
+   let off=miss()
+   // The first one is often half club: leave it out when the others agree without it.
+   if(off>1.45*scale+.1&&got.length>5&&got[1].t<.13){const g0=got,f0=fit,o0=off;got=got.slice(1);fit=fit38(got,p,q,f,.7*scale,false);q=fit.q;off=miss();if(off>1.45*scale+.1){got=g0;fit=f0;q=f0.q;off=o0}}
+   const end=got.at(-1),frames=use.filter(j=>T[j]>=got[0].t&&T[j]<=end.t).length,r=Math.exp(q[4]),step=got.slice(1).map((a,i)=>Math.hypot(a.x-got[i].x,a.y-got[i].y)/(a.t-got[i].t))
+   const away=Math.hypot(end.x-p.x,end.y-p.y)/h,up=(p.y-end.y)/h,slow=loose?Math.hypot(end.x-got.at(-2).x,end.y-got.at(-2).y)<1.3*Math.hypot(got[1].x-got[0].x,got[1].y-got[0].y)+2*scale:step.every((v,i)=>!i||v<1.12*step[i-1]+25*scale),turns=got.slice(1).filter((a,i)=>a.sign!==got[i].sign).length
+   const why=got[0].t>.13?'late':got.length<frames-(got.length>6?1:0)?'gaps':off>1.45*scale+.1?'rms':r<6||r>44?'speed':away<.1||up<.05?'short':Math.abs(end.x-p.x)>.8*(p.y-end.y)?'sideways':!slow?'pace':turns>1?'mixed':got.filter(a=>a.top>=30).length<4?'dim':end.t<.12?'brief':''
+   found.push({p,q,got,fit,why,r,score:got.reduce((s,a)=>s+Math.min(1,a.top/70)*(a.long>1.8*a.wide?1.2:.9),0)-1.2*off/scale})
+  }
+ }
+ found.sort((a,b)=>b.score-a.score);const ok=found.filter(x=>!x.why),win=ok[0]
+ if(!win)return {why:'none',near:found.slice(0,3).map(x=>[x.why,x.got.length,+(x.fit.rms/scale).toFixed(2),+x.r.toFixed(1),+x.score.toFixed(2)])}
+ // Another path that shares hardly any sighting and is nearly as good: then nobody knows which one is the ball.
+ const other=ok.find(x=>x!==win&&x.got.filter(a=>win.got.some(b=>Math.hypot(a.x-b.x,a.y-b.y)<3*scale)).length<=.34*x.got.length)
+ if(other&&other.score>.72*win.score)return {why:'two',near:[[win.got.length,+win.score.toFixed(2)],[other.got.length,+other.score.toFixed(2)]]}
+ const {q,sd,rms}=win.fit,r=win.r,g=Math.max(1,rms/(.5*scale)),b=win.p
+ return {start:Math.atan((q[0]-w/2)/f)*180/Math.PI,startSd:1.5*sd[0]*g/f*180/Math.PI,curve:0,curveSd:.3,speed:r,seconds:win.got.at(-1).t,n:win.got.length,rms,faint:false,quick:1,brief166:1,left:b.t||0,ball:[b.x/w,b.y/h,Math.max(b.w,b.h)/w],points:win.got.map(a=>[+a.t.toFixed(3),+(a.x/w).toFixed(4),+(a.y/h).toFixed(4)])}
+}
 function small86(imgs,clock,w,h,where){
  const [mid,feet,body,sign,pace]=where,pre=median38(imgs.slice(0,20)),post=median38(imgs.slice(33))
- const from=blobs38(pre,post,w,h,30,400).filter(b=>b.top>45&&sign*(b.x-mid)>.35*body&&sign*(b.x-mid)<1.4*body&&Math.abs(b.y-feet)<.3*body&&b.w<12&&b.h<12).sort((p,q)=>q.top*Math.sqrt(q.n)-p.top*Math.sqrt(p.n)).slice(0,2)
+ const from=blobs38(pre,post,w,h,30,400).filter(b=>b.top>45&&sign*(b.x-mid)>.35*body&&sign*(b.x-mid)<1.4*body&&Math.abs(b.y-feet)<.3*body&&b.w<12*Math.max(1,h/427)&&b.h<12*Math.max(1,h/427)).sort((p,q)=>q.top*Math.sqrt(q.n)-p.top*Math.sqrt(p.n)).slice(0,2)
  let best=null
  for(const b of from)for(const t of [0,.017]){const r=track38(imgs.slice(24),clock.slice(24),w,h,[{...b,t}],h/960);if(r&&r.n>8&&(!best||r.n-4*r.rms>best.n-4*best.rms))best=r}
  if(!best&&where[5])for(const b of from)for(const t of [-.017,0,.017]){const r=track38(imgs.slice(24),clock.slice(24),w,h,[{...b,t}],h/960,false,null,where[5].slice(24));if(r&&(!best||r.n-4*r.rms>best.n-4*best.rms))best=r}
  if(!best&&pace)for(const b of from)for(const t of [-.017,0,.017]){const r=track38(imgs.slice(24),clock.slice(24),w,h,[{...b,t}],h/960,false,{pace,lo:sign>0?mid+.25*body:0,hi:sign>0?w:mid-.25*body});if(r&&(!best||r.n-4*r.rms>best.n-4*best.rms))best=r}
+ if(!best||best.quick||best.faint){let more=null;for(const t of [null,0,.017,-.017]){const list=from.map(b=>({...b,t:t??leave166(imgs,clock,w,b,pre,post)})).filter(b=>b.t!==null),r=list.length?[0,.015].map(e=>seek166(imgs.slice(20),clock.slice(20),w,h,list,best,e)).filter(x=>x?.brief166).sort((a,b)=>b.n-a.n)[0]:null;if(r?.brief166&&(!more||r.n>more.n))more=r;if(more&&t===null)break}if(more)return more}
  return best||{why:'lost'}
 }
-async function still86(s,again=false){
- const a=s.xy?.[0];if(s.frames?.length!==48||!back6(s)||![0,7,8,11,12].every(i=>a?.[i]?.[2]>.3))return null
+async function still86(s,again=false,big=false){
+ const a=s.xy?.[0];if(big&&s.pics112?.length!==48)return null;if(s.frames?.length!==48||!back6(s)||![0,7,8,11,12].every(i=>a?.[i]?.[2]>.3))return null
  const imgs=[],pics=[],cv=document.createElement('canvas'),im=new Image();let w,h,g
- for(let n=0;n<48;n++){await new Promise((ok,no)=>{im.onload=ok;im.onerror=no;im.src=s.frames[n]});if(!g){w=cv.width=im.naturalWidth;h=cv.height=im.naturalHeight;g=cv.getContext('2d',{willReadFrequently:true})}
+ for(let n=0;n<48;n++){await new Promise((ok,no)=>{im.onload=ok;im.onerror=no;im.src=(big?s.pics112:s.frames)[n]});if(!g){w=cv.width=im.naturalWidth;h=cv.height=im.naturalHeight;g=cv.getContext('2d',{willReadFrequently:true})}
   g.drawImage(im,0,0);const d=g.getImageData(0,0,w,h).data,L=new Uint8Array(w*h);for(let j=0,o=0;j<L.length;j++,o+=4)L[j]=Math.min(d[o],d[o+1],d[o+2]);imgs.push(L);if([0,6,12,18,24,30,36,42,47].includes(n))pics.push(d)}
  const feet=(a[11][1]+a[12][1])*h/2,far=away86(s,Math.max(w,h)/h),near=far>1.2&&far<9
- if(near)s.hor88=edge88(pics,w,h,[0,16,26,36,47].map(i=>s.xy[i]).filter(p=>p?.length>12),feet+.03*h,far,.8*Math.max(w,h))||0
- if(near){const m=mat89(pics,w,h,[0,16,26,36,47].map(i=>s.xy[i]),s.hor88,feet);s.mat89=m&&m.v>9&&m.v>1.25*m.o?m:null}
- if(s.ball38?.n||s.try88&&!again)return s.ball38
+ if(near&&!big)s.hor88=edge88(pics,w,h,[0,16,26,36,47].map(i=>s.xy[i]).filter(p=>p?.length>12),feet+.03*h,far,.8*Math.max(w,h))||0
+ if(near&&!big){const m=mat89(pics,w,h,[0,16,26,36,47].map(i=>s.xy[i]),s.hor88,feet);s.mat89=m&&m.v>9&&m.v>1.25*m.o?m:null}
+ if(!big&&(s.ball38?.n||s.try88)&&!again)return s.ball38
  const where=[(a[7][0]+a[8][0])*h/2,feet,feet-a[0][1]*h,s.left?-1:1,near?pace88(s,far):0,veil101(s,h,feet-a[0][1]*h)]
  const r=await away38(imgs,clock86(s),w,h,where,'small86')
  return {...r,still:true,wf:w/(.76*Math.max(w,h)),long:Math.max(w,h)/h}
@@ -5385,6 +5497,43 @@ async function later86(){
   await new Promise(r=>setTimeout(r,60))
  }}finally{busy86=false}
  if(found&&token===epoch6&&!locked){fuse86();if(!modal.open&&S.length)pick(sc,!!displayed[sc]?.demo)}
+}
+// Each device notes what it has read; the account only gets a shot whose ball was found better. Old values stay in old166.
+let busy166=false
+const read166=()=>get6('read166',{}),seen166=b=>b?.n?Math.max(b.points?.at(-1)?.[0]||0,b.late96?.at(-1)?.[0]||0):0
+const weak166=b=>!b?.n||(b.quick||b.faint||b.sky164)&&!b.brief166
+function take166(q,b){
+ const old=q.ball38;if(!b?.n||old?.n&&!(seen166(b)>=.9*seen166(old)&&(seen166(b)>seen166(old)+.03||b.brief166&&!old.brief166)))return false
+ if(!q.old166)q.old166={mph:q.m?.mph??null,carry:Number.isFinite(q.carry)?Math.round(q.carry):null,ball38:old||null}
+ q.ball38=b;return true
+}
+async function renew166(){
+ if(busy166)return
+ busy166=true;const token=epoch6;let found=false
+ const live=()=>token===epoch6,mark=(id,k)=>{const m=read166();m[id]=(m[id]||'')+k;try{localStorage.setItem(localKey6('read166'),JSON.stringify(m))}catch{}}
+ try{for(const s of [...S]){
+  if(s.demo||s.slow>1||s.unsure35||s.marks35?.some(m=>m[1]>1)||!back6(s))continue
+  const m=read166()[s.id]||'',clip=!m.includes('v')&&!s.ball38?.track165&&!!(s.file||s.lite141&&s.clip141),still=!m.includes('s')&&!s.far141&&weak166(s.ball38)
+  if(!clip&&!still)continue
+  for(let i=0;i<3;i++){
+   while(locked&&live())await new Promise(r=>setTimeout(r,1500))
+   if(!live()||!S.includes(s))return
+   const lite=!!s.lite141;let took=false,stop=false
+   try{
+    if(!await full141(s))break
+    if(clip&&s.file){const b=await flight38(s,()=>{if(!live()||locked)throw Error('ยกเลิก')});if(!live())return;took=take166(s,b);if(b&&b.why!=='slow')mark(s.id,'v')
+     if(took&&b.late96?.at(-1)[0]>2.6){const t=await tail101(s,()=>{if(!live()||locked)throw Error('ยกเลิก')}).catch(()=>null);if(t?.length>(s.tail101?.length||0))s.tail101=t}}
+    if(still&&weak166(s.ball38)){for(const big of [true,false]){const b=await still86(s,true,big);if(!live())return;if(take166(s,b)){took=true;break}}mark(s.id,'s')}
+   }catch(e){stop=e.message!=='ยกเลิก'}
+   if(!live())return
+   if(took){found=true;if(persistent)try{await storeShot('put',bare86(s))}catch{}}
+   // Its pictures were only needed for this reading.
+   if(lite&&persistent&&!s.lite141&&s!==displayed[sc]&&!locked){const j=kept141.indexOf(s);if(j>=0)kept141.splice(j,1);s.clip141=!!s.file;for(const k of HEAVY141)delete s[k];s.lite141=1}
+   if(stop||!locked)break
+  }
+  await new Promise(r=>setTimeout(r,120))
+ }}finally{busy166=false}
+ if(found&&live()&&!locked){fuse86();if(!modal.open&&S.length)pick(sc,!!displayed[sc]?.demo)}
 }
 const lost86=s=>!!s&&!s.demo&&!!(s.file||s.lite141&&s.clip141)&&(!s.ball38||/error|front/.test(s.ball38.why||'')||s.ball38.still)&&back6(s)
 async function find38(s,only=false){
@@ -6799,7 +6948,20 @@ function bench6(s){
 const stillImg=$('#still')
 // ---- v157 Tracer, trial only: off unless this device was opened once with #tracer. #tracer-off hides it again ----
 // It joins ball positions that were measured in the clip. Nothing is drawn past the last one, and no landing spot is guessed.
-const tracer157=(()=>{if(location.protocol==='file:'&&location.hash!=='#tracer-off')return true;try{if(location.hash==='#tracer')localStorage.setItem('SwingLab.tracer157','1');if(location.hash==='#tracer-off')localStorage.removeItem('SwingLab.tracer157');return localStorage.getItem('SwingLab.tracer157')==='1'}catch{return location.hash==='#tracer'}})()
+let tracer157=(()=>{if(location.protocol==='file:'&&location.hash!=='#tracer-off')return true;try{if(location.hash==='#tracer')localStorage.setItem('SwingLab.tracer157','1');if(location.hash==='#tracer-off')localStorage.removeItem('SwingLab.tracer157');return localStorage.getItem('SwingLab.tracer157')==='1'}catch{return location.hash==='#tracer'}})()
+const MINE166='cc8051dbd17f8ac5a389d0578c8fff0028ee874940ebcd960073e11fee6ff329';let own166=false
+async function mine166(){
+ const u=owner6;if(own166){own166=false;tracer157=false}
+ if(!u||tracer157||location.hash==='#tracer-off')return
+ try{const d=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('swingbro.'+u)),x=[...new Uint8Array(d)].map(v=>v.toString(16).padStart(2,'0')).join('');if(x===MINE166&&owner6===u&&!tracer157){tracer157=own166=true;if(displayed[sc])render3()}}catch{}
+}
+// The #tracer link also works when the app is already open: then only the end of the address changes and nothing reloads.
+addEventListener('hashchange',()=>{
+ if(location.hash==='#tracer'){tracer157=true;try{localStorage.setItem('SwingLab.tracer157','1')}catch{}}
+ else if(location.hash==='#tracer-off'){tracer157=false;try{localStorage.removeItem('SwingLab.tracer157')}catch{}}
+ else return
+ if(displayed[sc])render3()
+})
 const lines157=new WeakMap(),box157=$('#trace157');let on157=true
 function judge157({imgs,clock,w,h,ball,points,left=0,sky=false}){
  if(!points?.length)return {verdict:'ไม่มีผล',why:['app ไม่ให้เส้น'],m:{}}
@@ -7059,7 +7221,7 @@ function shape162(fit,p){
 // Project the unconstrained flight onto the camera image, stopping at launch elevation.
 // Predictions are display-only.
 function estimate159(s,pts,w,h,ground=0){
- if(!s||s.demo||s.unsure35||s.slow>1||s.marks35?.some(m=>m[1]>1)||pts.length<8||pts.at(-1)[0]<.3)return []
+ if(!s||s.demo||s.unsure35||s.slow>1||s.marks35?.some(m=>m[1]>1)||(s.ball38?.brief166?pts.length<5||pts.at(-1)[0]<.13:pts.length<8||pts.at(-1)[0]<.3))return []
  const start=pts[0],last=pts.at(-1),far=far97(s),hor=ground||s.hor88
  if(!(far>1.2&&far<9&&hor>.08&&hor<.92&&start[2]>hor&&start[2]-last[2]>.06))return []
  const long=Math.max(w,h)/h,b={ball:start.slice(1),points:pts.slice(1),long,wf:w/(.76*long*h),still:s.ball38?.still}
@@ -7321,7 +7483,7 @@ async function inspect159(s,pictures){
  }
  const b=s.ball38,r=judge157({imgs,clock:L.when,w,h,ball:b.ball,points:L.pts.slice(1),left:b.left,sky:b.sky164===true})
  const borderline=b.quick||b.faint
- const ok=r.verdict==='ผ่าน'&&(!borderline||(L.pts.length>=10&&L.pts.at(-1)[0]>=.3&&r.m.round>=(b.sky164?5:7)&&r.m.straight>(b.sky164?.95:.91)&&r.m.empty<.22&&r.m.crowd<.045&&Math.hypot((L.pts.at(-1)[1]-b.ball[0])*w,(L.pts.at(-1)[2]-b.ball[1])*h)>.13*h))
+ const ok=b.brief166&&r.m.straight>.85||r.verdict==='ผ่าน'&&(!borderline||(L.pts.length>=10&&L.pts.at(-1)[0]>=.3&&r.m.round>=(b.sky164?5:7)&&r.m.straight>(b.sky164?.95:.91)&&r.m.empty<.22&&r.m.crowd<.045&&Math.hypot((L.pts.at(-1)[1]-b.ball[0])*w,(L.pts.at(-1)[2]-b.ball[1])*h)>.13*h))
  const n=L.pts.length
  if(ok)continue159(L.pts,b.late96,b.track165?[]:imgs,L.when,b.left,w,h)
  const base=L.pts.filter(p=>p[0]<=Math.max(L.pts[n-1][0],b.late96?.at(-1)?.[0]||0)).length
