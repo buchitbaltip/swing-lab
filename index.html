@@ -6684,9 +6684,11 @@ async function check157(s){
 function draw157(s,over){
  if(!tracer157)return
  const btn=$('#tracer157')
- if(!lines157.has(s)){
-  lines157.set(s,null)
-  check157(s).catch(()=>null).then(r=>{lines157.set(s,r||{ok:false});if(displayed[sc]===s)draw157(s,Math.max(0,f-s.w.length+1))})
+ // An old shot is shown before its pictures arrive, so the line is checked again once they do.
+ const key=(s.frames?.length||0)+'/'+(s.tail101?.length||0)
+ if(lines157.get(s)?.key!==key){
+  lines157.set(s,{key,ok:false})
+  if(s.frames?.length)check157(s).catch(()=>null).then(r=>{if(lines157.get(s)?.key!==key)return;lines157.set(s,{...(r||{ok:false}),key});if(displayed[sc]===s)draw157(s,Math.max(0,f-s.w.length+1))})
  }
  const L=lines157.get(s),g=box157.getContext('2d'),W=stillImg.offsetWidth,H=stillImg.offsetHeight,dpr=Math.min(2,devicePixelRatio||1)
  btn.hidden=!L?.ok||stillImg.hidden;box157.hidden=btn.hidden||!on157
