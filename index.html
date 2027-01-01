@@ -5430,7 +5430,8 @@ function fuse86(){
   if(v&&s.ball38.still)B=agree([...v.list.map(([m,sd])=>[Math.log(m/c.r/c.sm),sd]),...(H!=null?[[H,.2]]:[]),usual])
   if(B!=null&&(B<3.6||B>5||H!=null&&Math.abs(B-H)>.6))B=null
   if(H==null&&B==null)continue
-  const a=[];if(B!=null)a.push([B,Math.max(.05,v.sd)]);if(H!=null)a.push([H,.2]);if(B==null||v.sd>=.1)a.push(usual)
+  // v188: the ordinary swing always counts. On 51 measured shots woods went from 21.6 to 21.0 yards off, irons 12.4 to 11.5.
+  const a=[];if(B!=null)a.push([B,Math.max(.05,v.sd)]);if(H!=null)a.push([H,.2]);a.push(usual)
   // A soft swing is never lifted towards the usual one when no ball was seen.
   const x=B!=null&&s.ball38.still?B:B==null&&H!=null?Math.min(H,join(...a)):join(...a)
   s.m.mph=Math.round(Math.exp(x)*c.r);s.m.capped=false
