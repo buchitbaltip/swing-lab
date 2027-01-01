@@ -4389,9 +4389,11 @@ async function run(file,ci,left,old=null,times=null,slow=0,cam=null){
  const step86=(p,msg)=>{if(gen!==id)throw Error('ยกเลิก');$('#message').textContent=msg;$('#progress').value=p}
  const look86=async()=>{
   s.ball38=await flight38(s,step86,eye).catch(e=>({why:'error',msg:String(e?.message||e).slice(0,90)}))
-  if(gen===id&&!/front|body/.test(s.ball38?.why||'')){const b=await still86(s,true).catch(()=>null);if(b?.n)s.ball38=b;s.try88=s.try89=s.try101=1}
+  if(gen===id&&!/front|body/.test(s.ball38?.why||'')){const clip=s.ball38,b=await still86(s,true).catch(()=>null);if(b?.n&&!better172(b,clip))s.ball38=b;s.try88=s.try89=s.try101=1
+   if(weak166(s.ball38))for(const big of [true,false]){const c=await still86(s,true,big).catch(()=>null);if(better172(s.ball38,c)){s.ball38=c;break}}
+   done172=(clip&&!/slow|error/.test(clip.why||'')?'v':'')+'s'}
  }
- await look86()
+ let done172='';await look86()
  if(id!==gen)return
  s.tail101=await tail101(s,step86,eye).catch(e=>{if(e.message==='ยกเลิก')throw e;return []})
  if(id!==gen)return
@@ -4409,7 +4411,8 @@ async function run(file,ci,left,old=null,times=null,slow=0,cam=null){
 
  }
  if(navigator.locks)await navigator.locks.request('swinglab.dailylimit',save);else await save()
- if(userEpoch!==epoch6)return;saved=true;if(s.unsaved27)setTimeout(()=>{$('#storage6').textContent='ผลนี้ดูได้จนกว่าจะปิดหน้า · เครื่องนี้บันทึก clip ไม่ได้ ลองเพิ่มพื้นที่ว่างหรือใช้ Chrome'},0);S=S.filter(x=>x.id!==s.id);S.push(s);S.sort((a,b)=>b.id-a.id);prepare(s);fuse86();info();modal.close();pick(S.indexOf(s));if(s.unsure35&&s.file)check35(s);show112();
+ if(userEpoch!==epoch6)return;saved=true;if(done172&&s.id)try{const m=read166();m[s.id]=done172;localStorage.setItem(localKey6('read166'),JSON.stringify(m))}catch{}
+ if(s.unsaved27)setTimeout(()=>{$('#storage6').textContent='ผลนี้ดูได้จนกว่าจะปิดหน้า · เครื่องนี้บันทึก clip ไม่ได้ ลองเพิ่มพื้นที่ว่างหรือใช้ Chrome'},0);S=S.filter(x=>x.id!==s.id);S.push(s);S.sort((a,b)=>b.id-a.id);prepare(s);fuse86();info();modal.close();pick(S.indexOf(s));if(s.unsure35&&s.file)check35(s);show112();
  }catch(err){if(id===gen){show('<h3>'+(saved?'แสดงผลไม่สำเร็จ':'ยังไม่ใช้สิทธิ์')+'</h3><p id="problem"></p>');$('#problem').textContent=err.message}}
  finally{shut86(eye);if(userEpoch===epoch6)locked=false}
 }
@@ -5551,8 +5554,10 @@ async function later86(){
 let busy166=false
 const read166=()=>get6('read166',{}),seen166=b=>b?.n?Math.max(b.points?.at(-1)?.[0]||0,b.late96?.at(-1)?.[0]||0):0
 const weak166=b=>!b?.n||(b.quick||b.faint||b.sky164)&&!b.brief166
+// Is reading b of a ball better than the one there is? Used for a new clip and for the later second look, so both end the same.
+const better172=(old,b)=>!!b?.n&&(!old?.n||seen166(b)>=.9*seen166(old)&&(seen166(b)>seen166(old)+.03||!!b.brief166&&!old.brief166))
 function take166(q,b){
- const old=q.ball38;if(!b?.n||old?.n&&!(seen166(b)>=.9*seen166(old)&&(seen166(b)>seen166(old)+.03||b.brief166&&!old.brief166)))return false
+ const old=q.ball38;if(!better172(old,b))return false
  if(!q.old166)q.old166={mph:q.m?.mph??null,carry:Number.isFinite(q.carry)?Math.round(q.carry):null,ball38:old||null}
  q.ball38=b;return true
 }
