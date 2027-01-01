@@ -2697,7 +2697,9 @@ function shot(ci, chs, fix, ballMph, up=null, bend=0) {
    f.carry=base+f.weight*((a+b*x)/.9144-base)
   }else f.carry=base
   if(seen||own96||lift<1)f.carry*=own/base
-  const g=bounce100(f.vx,f.vy,own96&&up.top?-f.w:f.w);f.total=f.carry+g.run;f.path100=g.path;f.rt=Math.max(.05,g.time/Math.max(.1,f.hang))
+  // A wood that seems to spin more than measured ones do at that launch: for the bounce both count, so it runs on further.
+  const b182=own96&&wood175(c)&&!up.top&&up.seen>1.2&&up.sp>1.6*wood182(up.la)?fly(speed,up.la,Math.sqrt(up.sp*wood182(up.la)),st.wind):f
+  const g=bounce100(b182.vx,b182.vy,own96&&up.top?-b182.w:b182.w);f.total=f.carry+g.run;f.path100=g.path;f.rt=Math.max(.05,g.time/Math.max(.1,f.hang))
   if(f.carry!==own)for(const p of f.pts)p[0]*=f.carry/own
   f.roll=f.total-f.carry;return f
 }
@@ -5268,6 +5270,7 @@ function sim96(v,la,az,rpm,tilt,T,dt){
 // Spin measured on a launch monitor against the tour table: irons 0.64 and 0.67 for two golfers (41 shots), hybrid 0.58, woods 0.76 but all over.
 const iron174=c=>/^(5i|6i|7i|8i|9i|PW)$/.test(c.id),wood175=c=>/^(D|3W|5W|4H)$/.test(c.id)
 // Most spin seen on a measured Driver was 5525 rpm, 2.2 times its ordinary value, so a wood's fit stops there.
+const wood182=la=>Math.exp(7.307+.0274*clamp(la,4,45))
 const spin174=(c,mph)=>spin96(c,mph)*(iron174(c)?.65:c.id==='4H'?.6:wood175(c)?.8:.75)
 function see96(q,g,times){
  const f=g.f*Math.exp(q[7]),D=g.far*Math.exp(q[6]+q[7]),pitch=Math.atan((g.hor-.5)/f),c=Math.cos(pitch),s=Math.sin(pitch),v=Math.exp(q[0])
@@ -5278,8 +5281,8 @@ function see96(q,g,times){
 function fit96(b,o,from=null){
  if(!b?.points||!(o.far>0)||!(o.hor>0))return null
  const c=CL[o.ci],g={c,b:b.ball,f:.8*b.long,far:o.far,hor:o.hor,ar:b.wf*.76*b.long,top:!!o.top},most=wood175(c)?.77:1,pts=[...b.points,...(b.late96||[])],times=pts.map(p=>p[0]),n=8
- const usual=c.l*Math.PI/180,prior=[[1,usual,.11],[3,0,iron174(c)?.25:.4],[4,0,.26],[5,0,b.still?.03:.012],[6,0,.08],[7,0,.05],[0,Math.log((o.v||90)/2.23694),o.sv||.2]],near=b.still?.0022:.0014,many=Math.sqrt(Math.max(1,times.filter(t=>t>1.3).length))
- const rows=q=>{const S=see96(q,g,times),r=[];pts.forEach((p,i)=>{const w=1/(near*(p[0]>1.3?(1+5*(p[0]-1.3))*many:1)+.005*Math.exp(-p[0]/.05)),h=v=>v*w/Math.sqrt(1+(v*w/3)**2);r.push(h((S[i][0]-p[1])*g.ar),h(S[i][1]-p[2]))});for(const [i,m,d] of prior)r.push((q[i]-m)/d);return r}
+ const usual=c.l*Math.PI/180,expect=q=>wood175(c)?Math.log(wood182(q[1]*180/Math.PI)/spin174(c,Math.exp(q[0])*2.23694)):0,prior=[[1,usual,.11],[3,0,iron174(c)?.25:.4],[4,0,.26],[5,0,b.still?.03:.012],[6,0,.08],[7,0,.05],[0,Math.log((o.v||90)/2.23694),o.sv||.2]],near=b.still?.0022:.0014,many=Math.sqrt(Math.max(1,times.filter(t=>t>1.3).length))
+ const rows=q=>{const S=see96(q,g,times),r=[];pts.forEach((p,i)=>{const w=1/(near*(p[0]>1.3?(1+5*(p[0]-1.3))*many:1)+.005*Math.exp(-p[0]/.05)),h=v=>v*w/Math.sqrt(1+(v*w/3)**2);r.push(h((S[i][0]-p[1])*g.ar),h(S[i][1]-p[2]))});for(const [i,m,d] of prior)r.push((q[i]-(i===3?expect(q):m))/d);return r}
  const cost=r=>r.reduce((s,x)=>s+x*x,0),step=[1e-3,1e-3,1e-3,.01,.01,1e-4,1e-3,1e-3];let best=null
  for(const q0 of from?[from]:[Math.log((o.v||90)/2.23694)].flatMap(v=>o.sv<.05?[[v,usual],[v,usual*1.5]]:[[v,usual],[v+.25,usual*1.3]]).map(([v,l])=>[v,l,Math.atan((b.points.at(-1)[1]-.5)*g.ar/g.f),0,0,0,0,0])){
   let q=q0.slice(),r=rows(q),C=cost(r),lam=1e-3,H=null
@@ -5426,7 +5429,7 @@ function fuse86(){
   // Topped: the ball says nothing about the club's speed, so that one stays with the hands.
   const T181=top181(s)
   if(T181){if(H!=null)s.m.mph=Math.round(Math.exp(Math.min(H,join([H,.2],usual)))*c.r);s.ball86=Math.round(T181.mph);s.fly96={la:T181.la,sp:T181.sp,az:T181.q[2]*180/Math.PI,bend:bend176(T181),top:true};far86(s);continue}
-  if(s.ball86){const r=whole96(s,s.ballMph||s.ball86);s.fly96=r?{la:r.la,sp:r.sp,az:r.q[2]*180/Math.PI,bend:bend176(r)}:null}
+  if(s.ball86){const r=whole96(s,s.ballMph||s.ball86);s.fly96=r?{la:r.la,sp:r.sp,az:r.q[2]*180/Math.PI,bend:bend176(r),seen:seen166(s.ball38)}:null}
   far86(s)
  }
 }
@@ -5600,14 +5603,29 @@ function take166(q,b){
  if(!q.old166)q.old166={mph:q.m?.mph??null,carry:Number.isFinite(q.carry)?Math.round(q.carry):null,ball38:old||null}
  q.ball38=b;return true
 }
+// v182 the line on the clip often follows the ball much longer than the first reading did. Those sightings are a reading too:
+// when one real flight goes through all of them, they replace the short one. The old reading stays in old166.
+async function longer182(s){
+ const b=s.ball38;if(!b?.n||!(b.still||b.quick)||b.late96?.length||b.track165||user159(s).length||s.frames?.length!==48||!s.tail101?.length||!(s.hor88>0))return null
+ const L=await check157(s).catch(()=>null);if(!L?.ok)return null
+ const old=b.points.at(-1)[0],all=L.pts.filter(p=>p[0]>0).map(p=>p.map((v,i)=>+v.toFixed(i?5:4))),near=all.filter(p=>p[0]<=1.31),late=all.filter(p=>p[0]>1.31)
+ if(!all.length||all.at(-1)[0]<Math.max(.9,old+.3)||near.length<8)return null
+ const c={...b,still:true,points:near,n:near.length,seconds:near.at(-1)[0],more182:1};delete c.quick;if(late.length>4)c.late96=late
+ const far=far97({...s,ball38:c}),r=far>1.2&&far<9?fit96(c,{far,hor:s.hor88,ci:s.ci,v:expect96(s),sv:.35}):null
+ if(!r||!(r.rms<.003)||!(r.la>2&&r.la<55)||Math.abs(r.q[6])>.2)return null
+ const S=see96(r.q,r.g,all.map(p=>p[0])),miss=Math.sqrt(all.reduce((t,p,i)=>t+((S[i][0]-p[1])*r.g.ar)**2+(S[i][1]-p[2])**2,0)/all.length)
+ if(!(miss<.012))return null
+ const a=aim88(c,pace88(s,far));if(a)c.speed=a.r
+ return c
+}
 async function renew166(){
  if(busy166)return
  busy166=true;const token=epoch6;let found=false
  const live=()=>token===epoch6,mark=(id,k)=>{const m=read166();m[id]=(m[id]||'')+k;try{localStorage.setItem(localKey6('read166'),JSON.stringify(m))}catch{}}
  try{for(const s of [...S]){
   if(s.demo||s.slow>1||s.unsure35||s.marks35?.some(m=>m[1]>1)||!back6(s))continue
-  const m=read166()[s.id]||'',clip=!m.includes('v')&&!s.ball38?.track165&&!!(s.file||s.lite141&&s.clip141),still=!m.includes('s')&&!s.far141&&weak166(s.ball38)
-  if(!clip&&!still)continue
+  const m=read166()[s.id]||'',clip=!m.includes('v')&&!s.ball38?.track165&&!!(s.file||s.lite141&&s.clip141),still=!m.includes('s')&&!s.far141&&weak166(s.ball38),more=!m.includes('t')&&!s.far141&&!!s.ball38?.n&&!!(s.ball38.still||s.ball38.quick)&&!s.ball38.late96?.length
+  if(!clip&&!still&&!more)continue
   for(let i=0;i<3;i++){
    while(locked&&live())await new Promise(r=>setTimeout(r,1500))
    if(!live()||!S.includes(s))return
@@ -5617,6 +5635,7 @@ async function renew166(){
     if(clip&&s.file){const b=await flight38(s,()=>{if(!live()||locked)throw Error('ยกเลิก')});if(!live())return;took=take166(s,b);if(b&&b.why!=='slow')mark(s.id,'v')
      if(took&&b.late96?.at(-1)[0]>2.6){const t=await tail101(s,()=>{if(!live()||locked)throw Error('ยกเลิก')}).catch(()=>null);if(t?.length>(s.tail101?.length||0))s.tail101=t}}
     if(still&&weak166(s.ball38)){for(const big of [true,false]){const b=await still86(s,true,big);if(!live())return;if(take166(s,b)){took=true;break}}mark(s.id,'s')}
+     if(more){const b=await longer182(s);if(!live())return;if(b&&take166(s,b))took=true;mark(s.id,'t')}
    }catch(e){stop=e.message!=='ยกเลิก'}
    if(!live())return
    if(took){found=true;if(persistent)try{await storeShot('put',bare86(s))}catch{}}
@@ -7569,6 +7588,23 @@ function own176(s){
  if(r.land176===undefined){const T=Array.from({length:301},(_,i)=>i*.04),S=see96(r.q,r.g,T);let k=S.findIndex((p,i)=>i>4&&p[2]<=0);r.land176=k<1?null:{t:T[k-1]+.04*S[k-1][2]/(S[k-1][2]-S[k][2])};if(r.land176)r.land176.y=see96(r.q,r.g,[r.land176.t])[0][1]}
  return r.land176?r:null
 }
+// v182 a ball followed well past its highest point is already falling: carry on at the speed, direction and bend of its last
+// second down to the ground, instead of slowing it down to meet a flight time worked out elsewhere.
+function fall182(pts,target,end=0){
+ const t0=pts.at(-1)[0],top=pts.reduce((a,p)=>p[2]<a[2]?p:a),P=pts.filter(p=>p[0]>=top[0]+.1&&p[0]>=t0-.9)
+ if(P.length<6||t0-top[0]<.4||pts.at(-1)[2]-top[2]<.02)return null
+ // Straight line plus a fixed bend c, far-off points counting little.
+ const line=(k,c)=>{let w=P.map(()=>1),a=0,b=0;for(let z=0;z<6;z++){let S=0,X=0,Y=0,A=0,B=0;P.forEach((p,i)=>{const d=p[0]-t0,v=p[k]-c*d*d;S+=w[i];X+=w[i]*d;Y+=w[i]*v;A+=w[i]*d*d;B+=w[i]*d*v});b=(S*B-X*Y)/Math.max(1e-9,S*A-X*X);a=(Y-b*X)/S;const e=P.map(p=>p[k]-a-b*(p[0]-t0)-c*(p[0]-t0)**2);w=e.map(v=>1/(1+(v/.0015)**2));line.e=e.reduce((s,v,i)=>s+w[i]*v*v,0)}return {a,b,c,e:line.e}}
+ let y=null;for(let c=0;c<=.0601;c+=.005){const r=line(2,c);if(!y||r.e<y.e)y=r}
+ const x=line(1,0);if(!(y.b>.03)||y.a>=target-.003||Math.abs(x.b)>.2)return null
+ const time=()=>y.c>1e-6||y.c<-1e-6&&y.b*y.b+4*y.c*(target-y.a)>0?(-y.b+Math.sqrt(y.b*y.b+4*y.c*(target-y.a)))/(2*y.c):(target-y.a)/y.b
+ let T=time()
+ // The worked-out landing counts as well when it agrees with what was seen, as far as that needs no braking.
+ const other=end-t0;if(T>.04&&other>.04&&Math.abs(other-T)<.6){const u=(T+other)/2;y.c=bounded167((target-y.a-y.b*u)/(u*u),-.012,.09);T=time()}
+ if(!(T>.04&&T<2.5))return null
+ const n=Math.max(2,Math.ceil(T*30)),out=[];for(let j=0;j<=n;j++){const u=T*j/n,X=x.a+x.b*u;if(X<0||X>1)return null;out.push([t0+u,X,y.a+y.b*u+y.c*u*u])}
+ return out
+}
 function extend167(s,L,pts,flight,hor,D,ar){
  const p=pts.at(-1),t0=p[0],t1=flight.hang
  const project=camera167(pts[0],hor,D,ar)
@@ -7633,7 +7669,9 @@ function solve167(s,L){
    extra=[];landed=true;break
   }
  }
- if(!landed&&flight&&(!extra.length||Math.abs(extra.at(-1)[2]-target)>.025||Math.abs(extra.at(-1)[0]-flight.hang)>.35)){
+ const drop=landed||marks.length?null:fall182(pts,target,own?own.land176.t:flight?.hang||0)
+ if(drop){extra=drop;pts=pts.slice(0,-1).concat([drop[0]])}
+ else if(!landed&&flight&&(!extra.length||Math.abs(extra.at(-1)[2]-target)>.025||Math.abs(extra.at(-1)[0]-flight.hang)>.35)){
   if(pts.at(-1)[0]>=flight.hang-.04)pts=pts.filter(p=>p[0]<flight.hang-.12||p===a)
   extra=extend167(s,L,pts,flight,hor,D,ar)
  }
@@ -7837,8 +7875,8 @@ async function fallback167(s){
   const feet=(a[11][1]+a[12][1])/2,height=feet-a[0][1],mid=(a[7][0]+a[8][0])/2
   const dir=s.left?-1:1,min=mid+dir*.15*height,max=mid+dir*1.2*height
   const zone=[Math.min(min,max)*h,(feet-.3*height)*h,Math.max(min,max)*h,(feet+.3*height)*h,.09*height*h]
-  const post=await get(42)
-  const source=rest38(pre.B,post.B,w,h,zone)[0]
+  const many=async K=>{const o=[];for(const k of K)o.push((await get(k)).B);return median38(o)}
+  const source=rest38(await many([2,5,8,11,14,17,20]),await many([33,36,39,42,45]),w,h,zone).find(p=>dir*(p.x-mid*h)>.35*height*h)
   const x=source?source.x/w:(mid+dir*.67*height)*h/w,y=source?source.y/h:feet+.025*height
   if(Number.isFinite(x+y))ball=[bounded167(x,.035,.965),bounded167(y,.2,.97)]
  }
