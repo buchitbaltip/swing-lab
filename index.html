@@ -1139,7 +1139,7 @@ html #clip87 #detailsReport{margin:26px 0 0;max-width:none}
 #tools159{display:flex;align-items:center;gap:5px 12px;flex-wrap:wrap;padding:8px 0;font-size:13px;line-height:1.45;color:var(--mute)}
 #tools159[hidden],#tools159 [hidden]{display:none!important}
 html #clip87 #tools159 button{padding:6px 11px;min-height:40px;width:auto;border:1px solid var(--rule);border-radius:10px;cursor:pointer;color:var(--ink);background:transparent;font:inherit}
-html #clip87 #tools159 button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+html #clip87 #tools159 [hidden]{display:none!important} html #clip87 #tools159 #save167{background:var(--ink);color:var(--bg);font-weight:600} html #clip87 #tools159 button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 #hint159{flex:1 1 175px}
 #trace157{position:absolute;pointer-events:none;z-index:2}
 #trace157[hidden],#tracer157[hidden]{display:none!important}
@@ -1955,7 +1955,7 @@ html .film154 .ask153 h3{margin-top:0}
      </div>
     </div>
    </div>
-   <div class="nums88"><div id="tools159" hidden><button type="button" id="mark159">ชี้ลูก</button><button type="button" id="read159">ตามต่อ</button><button type="button" id="prev159" aria-label="ย้อนหนึ่งเฟรม">‹</button><button type="button" id="step159" aria-label="ถัดไปหนึ่งเฟรม">›</button><button type="button" id="back159">ลบจุดล่าสุด</button><button type="button" id="predict159" aria-pressed="true">จำลองวิถี</button><span id="hint159" role="status"></span></div><div id="score88" hidden></div>
+   <div class="nums88"><div id="tools159" hidden><button type="button" id="mark159">ชี้ลูก</button><button type="button" id="read159">ตามต่อ</button><button type="button" id="prev159" aria-label="ย้อนหนึ่งเฟรม">‹</button><button type="button" id="step159" aria-label="ถัดไปหนึ่งเฟรม">›</button><button type="button" id="back159">ลบจุดล่าสุด</button><button type="button" id="predict159" aria-pressed="true">จำลองวิถี</button><button id="lens167" type="button" hidden aria-pressed="false">ขยาย 4×</button><button id="save167" type="button" hidden>Save video</button><button id="share167" type="button" hidden>Share</button><span id="hint159" role="status"></span></div><div id="score88" hidden></div>
 <section id="detailsReport" aria-labelledby="statsTitle10"><div class="stats" id="stats"></div></section>
 <p id="modelNote" class="note"></p><div id="learning156" hidden><span id="why156" role="status"></span><button id="skip156" type="button"></button></div></div></div>
 <div id="feedback" class="sp"></div></div></section>
@@ -3564,7 +3564,7 @@ let S = [], sc = 0, gh = -1, f = 0, playing = false, last = 0, sOn = false;
 // Pictures from the finish until 3 seconds after impact. v102 kept 4 seconds, so a shot can hold more than are shown.
 const most101 = s => {const C=clip35(s.marks35?1:s.slow>1?s.slow:1,s.marks35||null);return Math.max(0,Math.round((C.real(s.times[2])+(s.ball38?.track165?Math.min(5,Math.max(3,(s.ball38.late96?.at(-1)?.[0]||0)+.35)):3)-C.real(s.times[3]))/STEP101))};
 const more159=new WeakMap();const more101 = s => more159.get(s)?.length ?? (s.tail101?.length ? Math.min(s.tail101.length, most101(s)) : 0);
-const last101 = s => s.w.length - 1 + more101(s);
+const last101 = s => Math.ceil(last167(s));
 const keys = s => { const p = s.phases; return [0, p.address, p.top, p.impact, p.finish, s.w.length - 1]; };
 const u2f = (s, u) => { const k = keys(s), i = Math.max(0, Math.min(4, Math.floor(u))); return k[i] + (k[i + 1] - k[i]) * (u - i); };
 const f2u = (s, fr) => { const k = keys(s); for (let i = 0; i < 5; i++) if (fr <= k[i + 1]) return i + (k[i + 1] === k[i] ? 0 : (fr - k[i]) / (k[i + 1] - k[i])); return 5; };
@@ -4022,7 +4022,7 @@ async function switch6(user){
    prepare(s);S.push(s)
   }catch{$('#storage6').textContent='มี clip เดิมบางรายการที่เปิดไม่ได้'}
  }
- mine166();fuse86();saveModels();refreshModels('');info();pick(0);page6()
+ fuse86();saveModels();refreshModels('');info();pick(0);page6()
  switching6=false;$('#upload').disabled=false
  setTimeout(()=>{if(token===epoch6)Promise.resolve(later86()).then(()=>{if(token===epoch6)renew166()})},3500);offer86()
  if(owner6)navigator.storage?.persist?.().catch(()=>{})
@@ -6987,19 +6987,13 @@ function bench6(s){
 }
 
 const stillImg=$('#still')
-// ---- v157 Tracer, trial only: off unless this device was opened once with #tracer. #tracer-off hides it again ----
+// ---- Tracer, on for everyone since v170. #tracer-off hides it on this device, #tracer shows it again ----
 // It joins ball positions that were measured in the clip. Nothing is drawn past the last one, and no landing spot is guessed.
-let tracer157=(()=>{if(location.protocol==='file:'&&location.hash!=='#tracer-off')return true;try{if(location.hash==='#tracer')localStorage.setItem('SwingLab.tracer157','1');if(location.hash==='#tracer-off')localStorage.removeItem('SwingLab.tracer157');return localStorage.getItem('SwingLab.tracer157')==='1'}catch{return location.hash==='#tracer'}})()
-const MINE166='cc8051dbd17f8ac5a389d0578c8fff0028ee874940ebcd960073e11fee6ff329';let own166=false
-async function mine166(){
- const u=owner6;if(own166){own166=false;tracer157=false}
- if(!u||tracer157||location.hash==='#tracer-off')return
- try{const d=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('swingbro.'+u)),x=[...new Uint8Array(d)].map(v=>v.toString(16).padStart(2,'0')).join('');if(x===MINE166&&owner6===u&&!tracer157){tracer157=own166=true;if(displayed[sc])render3()}}catch{}
-}
+let tracer157=(()=>{try{if(location.hash==='#tracer')localStorage.removeItem('SwingLab.noTracer');if(location.hash==='#tracer-off')localStorage.setItem('SwingLab.noTracer','1');return !localStorage.getItem('SwingLab.noTracer')}catch{return location.hash!=='#tracer-off'}})()
 // The #tracer link also works when the app is already open: then only the end of the address changes and nothing reloads.
 addEventListener('hashchange',()=>{
- if(location.hash==='#tracer'){tracer157=true;try{localStorage.setItem('SwingLab.tracer157','1')}catch{}}
- else if(location.hash==='#tracer-off'){tracer157=false;try{localStorage.removeItem('SwingLab.tracer157')}catch{}}
+ if(location.hash==='#tracer'){tracer157=true;try{localStorage.removeItem('SwingLab.noTracer')}catch{}}
+ else if(location.hash==='#tracer-off'){tracer157=false;try{localStorage.setItem('SwingLab.noTracer','1')}catch{}}
  else return
  if(displayed[sc])render3()
 })
@@ -7124,8 +7118,7 @@ function strip160(P,x,y,S){
   return [t,X,Y,-dy*r,dx*r]
  })
 }
-function draw160(g,P,x,y,S){
- const R=strip160(P,x,y,S)
+function draw160(g,P,x,y,S,R=strip160(P,x,y,S)){
  if(!R.length)return
  g.save()
  const [,X,Y]=R[0],p=R.find(q=>Math.hypot(q[1]-X,q[2]-Y)>S*.27)||R.at(-1)
@@ -7373,6 +7366,524 @@ $('#read159').onclick=async()=>{
 const panel159=$('#tools159'),edit159=$('#mark159'),note159=$('#hint159'),auto159=$('#predict159')
 const traces159=new WeakMap()
 let editing159=null,active159=null,allow159=true
+// Display-only geometry. Times in seconds from impact, distances in metres.
+const bounded167=(x,a,b)=>Math.max(a,Math.min(x,b))
+function trim167(P,ar){
+ // A distant ball cannot accelerate sideways several-fold in one frame.
+ // Work on the display copy only. Protect the rapid launch and manual marks.
+ const v=(a,b)=>[(b[1]-a[1])*ar/(b[0]-a[0]),(b[2]-a[2])/(b[0]-a[0])]
+ const result=[]
+ for(const p of P){
+  if(!p.slice(0,3).every(Number.isFinite))break
+  const a=result.at(-1)
+  if(a&&p[0]<=a[0])continue
+  if(a&&a[0]>.28&&result.length>=5){
+   let j=result.length-2
+   while(j>1&&a[0]-result[j][0]<.12)j--
+   const [dx,dy]=v(result[j],a),[x,y]=v(a,p),dt=p[0]-a[0]
+   if(dt<.25&&Math.hypot(x-dx,y-dy)*dt>.009+dt*(.09+Math.hypot(dx,dy)*.85))break
+  }
+  result.push(p)
+ }
+ return result
+}
+// Weighted straight-plus-bend fit around t. Keeps a fade or a draw, drops the shake.
+function local167(P,t,span){
+ const M=[[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0]];let n=0
+ for(const p of P){
+  const d=(p[0]-t)/span;if(Math.abs(d)>=1)continue
+  const w=(1-Math.abs(d)**3)**3,v=[1,d,d*d];n++
+  for(let i=0;i<3;i++){for(let k=0;k<3;k++)M[i][k]+=w*v[i]*v[k];M[i][3]+=w*v[i]*p[1];M[i][4]+=w*v[i]*p[2]}
+ }
+ if(n<5)return null
+ for(let i=0;i<3;i++)M[i][i]+=1e-6
+ for(let i=0;i<3;i++)for(let k=0;k<3;k++)if(k!==i){const r=M[k][i]/M[i][i];for(let c=i;c<5;c++)M[k][c]-=r*M[i][c]}
+ return {at:[M[0][3]/M[0][0],M[0][4]/M[0][0]],go:[M[1][3]/M[1][1]/span,M[1][4]/M[1][1]/span]}
+}
+function smooth167(pts,ar,free=false){
+ const clean=pts.filter((p,i)=>!i||i===pts.length-1||(()=>{
+  const a=pts[i-1],b=pts[i+1],d=(p,q)=>Math.hypot((p[1]-q[1])*ar,p[2]-q[2])
+  return d(a,p)+d(p,b)<1.65*d(a,b)+.006
+ })())
+ // The launch is too quick to round off. From .3 s on, slide into the local fit. The landing point stays fixed.
+ return clean.map((p,i)=>{
+  const k=bounded167((p[0]-.3)/.25,0,1),left=clean.at(-1)[0]-p[0]
+  if(!k||(!free&&i===clean.length-1))return p
+  const f=local167(clean,p[0],free?.3:Math.min(.22,Math.max(.05,left+.02)))
+  return f?[p[0],p[1]+k*bounded167(f.at[0]-p[1],-.012,.012),p[2]+k*bounded167(f.at[1]-p[2],-.012,.012)]:p
+ })
+}
+function camera167(start,hor,D,ar){
+ // y grows downwards. Correct for pitch, then project onto the image plane.
+ const F=.8*Math.max(1,ar),pitch=Math.atan((hor-.5)/F),c=Math.cos(pitch),s=Math.sin(pitch)
+ const e=(.5-start[2])/F,z=c-e*s,Y=(e*c+s)*D/z,X=(start[1]-.5)*ar*D/(z*F)
+ return (d,h=0,l=0)=>{
+  const Z=(D+d)*c+(Y+h)*s
+  return [.5+F*(X+l)/(Z*ar),.5-F*((Y+h)*c-(D+d)*s)/Z]
+ }
+}
+function model167(s,tracked=false){
+ if(!s||s.demo||s.unsure35||s.slow>1||s.marks35?.some(m=>m[1]>1)||!s.m||(!tracked&&!back6(s)))return null
+ const p=path38(s),speed=speed163(s),club=CL[s.ci]
+ const chs=s.m.mph||s.m.hand86*1.15||(!speed&&88*club.r)
+ const flight=flight163(s,{start:Number.isFinite(p.start)?p.start:0,curve:Number.isFinite(p.curve)?p.curve:0},(chs||0)/club.r)
+ if(!(flight.hang>.02&&flight.hang<=12&&flight.carry>0))return null
+ return flight
+}
+function extend167(s,L,pts,flight,hor,D,ar){
+ const p=pts.at(-1),t0=p[0],t1=flight.hang
+ const project=camera167(pts[0],hor,D,ar)
+ const vp=s.mat89?.x||s.ball38?.vp?.x||.5,F=.8*Math.max(1,ar)
+ const draw=t=>{
+  const [d,y]=ballAt(flight,t)
+  return project(d*.9144,y*.9144,.9144*(side6(flight,d)+d*(vp-.5)*ar/F))
+ }
+ const ground=project(flight.carry*.9144)[1]
+ if(t0>=t1-.04||!Number.isFinite(ground))return []
+ const [x0,y0]=draw(t0),dx=p[1]-x0,dy=p[2]-y0,T=t1-t0
+ const out=[p],n=Math.ceil(T*30)
+ // Leave the last seen point in the direction the ball was really going, then ease onto the same flight as the distance view.
+ const f=t0>.35?local167(pts,t0,.34):null,[x1,y1]=draw(t0+.02)
+ const vx=f?bounded167((f.go[0]-(x1-x0)/.02)*T,-.15,.15):0,vy=f?bounded167((f.go[1]-(y1-y0)/.02)*T,-.3,.3):0
+ const prior=pts.slice().reverse().find(q=>t0-q[0]>.12)
+ const descending=prior&&p[2]>prior[2]+.003&&p[2]<ground
+ for(let j=1;j<=n;j++){
+  const u=j/n,t=t0+T*u,[x,y]=draw(t)
+  const X=x+dx+vx*u*(1-u+u*u/3),yp=y+dy*(1-u*u*(3-2*u))+vy*u*(1-u)**2
+  const Y=descending?bounded167(yp,out.at(-1)[2],ground):yp
+  if(!Number.isFinite(X+Y)||X<0||X>1||Y<0||Y>1)return []
+  out.push([t,X,Y])
+ }
+ return out
+}
+function solve167(s,L){
+ if(!L||!L.when?.length||!L.w||!L.h)return
+ const ar=L.w/L.h,marks=user159(s).slice().sort((a,b)=>a[0]-b[0])
+ let pts=L.ok?trim167(L.pts,ar):[],left=L.left||0
+ const trimmed=L.ok&&pts.length!==L.pts.length
+ if(marks.length){
+  const edits=marks.map(([k,x,y])=>[time167(L,k)-left,x,y])
+  pts=pts.filter(p=>p[0]<edits[0][0]-.001).concat(edits)
+  if(!L.ok) {left+=pts[0][0];const dt=pts[0][0];pts=pts.map(([t,x,y])=>[t-dt,x,y])}
+ }
+ const full=pts.length<2
+ if(!pts.length&&L.tee167)pts=[[0,...L.tee167]]
+ if(!pts.length)return
+ pts=smooth167(pts,ar,!marks.length)
+ const D=bounded167(far97(s)||3.1,1.21,8.99),a=pts[0]
+ const hor=[L.ground162,s.hor88,a[2]-.8*Math.max(1,ar)*1.15/D].find(v=>v>.06&&v<a[2]-.012)
+ if(!hor)return
+ const flight=model167(s,L.ok)
+ const target=flight?camera167(a,hor,D,ar)(flight.carry*.9144)[1]:hor+.005
+ let extra=flight||marks.length||full||trimmed?[]:L.projection||[]
+ // Ignore late detections that have already bounced or switched to the net.
+ let landed=false
+ for(let i=2;i<pts.length;i++){
+  const b=pts[i-1],p=pts[i]
+  if(b[2]<target&&p[2]>=target&&p[0]>.25&&pts.slice(1,i).some(q=>q[2]<hor-.01)){
+   const u=(target-b[2])/(p[2]-b[2])
+   pts=pts.slice(0,i).concat([[b[0]+u*(p[0]-b[0]),b[1]+u*(p[1]-b[1]),target]])
+   extra=[];landed=true;break
+  }
+ }
+ if(!landed&&flight&&(!extra.length||Math.abs(extra.at(-1)[2]-target)>.025||Math.abs(extra.at(-1)[0]-flight.hang)>.35)){
+  if(pts.at(-1)[0]>=flight.hang-.04)pts=pts.filter(p=>p[0]<flight.hang-.12||p===a)
+  extra=extend167(s,L,pts,flight,hor,D,ar)
+ }
+ if(!landed&&!extra.length)return
+ const cut=pts.at(-1)[0]
+ const line=smooth167(pts.concat(extra.slice(1)),ar)
+ const end=line.at(-1)
+ if(end[2]<hor-.002||end.some(v=>!Number.isFinite(v)))return
+ return {line,cut,left,full:full||pts.length===1,landed,stop:end[0]+left+.5}
+}
+function plan167(s,L){
+ if(!L||L.pending)return null
+ const key=JSON.stringify(user159(s))
+ if(L.key167!==key||L.src167!==L.pts||L.tail167!==L.projection){
+  L.key167=key;L.src167=L.pts;L.tail167=L.projection
+  try{L.plan167=solve167(s,L)}catch{L.plan167=null}
+ }
+ return L.plan167
+}
+function time167(L,k){
+ if(k>=47)return L.when[47]+(k-47)*STEP101
+ const i=Math.max(0,Math.floor(k))
+ return L.when[i]+(L.when[i+1]-L.when[i])*(k-i)
+}
+function last167(s){
+ const L=lines157.get(s),plan=tracer157&&editing159!==s&&plan167(s,L)
+ if(!plan)return s.w.length-1+more101(s)
+ if(plan.stop>L.when[47])return 47+(plan.stop-L.when[47])/STEP101
+ const k=L.when.findIndex(t=>t>=plan.stop)
+ return k<=0?47:k-1+(plan.stop-L.when[k-1])/Math.max(.0001,L.when[k]-L.when[k-1])
+}
+function slice167(plan,t){
+ const u=t-plan.left,P=plan.line
+ if(u<0)return []
+ const i=P.findIndex(p=>p[0]>u)
+ if(i<0)return P
+ if(!i)return []
+ const a=P[i-1],b=P[i],v=(u-a[0])/(b[0]-a[0])
+ return P.slice(0,i).concat([[u,a[1]+v*(b[1]-a[1]),a[2]+v*(b[2]-a[2])]])
+}
+function label167(plan){return plan.full?'วิถีจำลองทั้งเส้น':plan.landed?'ตามลูกถึงพื้น':'ช่วงท้ายจำลอง'}
+// Freeze the complete ribbon, including its normals, then reveal only a prefix.
+// Screen and export canvases can have different scales and offsets.
+const strips167=new WeakMap()
+function ink167(g,plan,time,x,y,W,H,S){
+ const key=[W,H,S,x(plan.line[0]),y(plan.line[0])].join('/')
+ let cache=strips167.get(g)
+ if(cache?.plan!==plan||cache.key!==key){
+  cache={key,plan,R:strip160(plan.line,x,y,S)}
+  strips167.set(g,cache)
+ }
+ const R=cache.R,t=time-plan.left,i=R.findIndex(p=>p[0]>t)
+ if(i<0||i>0){
+  let visible=R
+  if(i>0){
+   const a=R[i-1],b=R[i],u=bounded167((t-a[0])/Math.max(.000001,b[0]-a[0]),0,1)
+   visible=R.slice(0,i)
+   if(u>0)visible.push(a.map((v,k)=>v+u*(b[k]-v)))
+  }
+  if(visible.length>1)draw160(g,null,x,y,S,visible)
+ }
+ if(!plan.landed&&(plan.full||time>=plan.cut+plan.left)){
+  g.save()
+  const sz=Math.max(12,Math.round(Math.min(W,H)*.035))
+  g.font='600 '+sz+'px system-ui';g.textBaseline='middle'
+  const text=label167(plan)
+  g.fillStyle='rgba(10,16,19,.65)';g.fillRect(sz,sz,g.measureText(text).width+sz*1.5,sz*2.2)
+  g.fillStyle='white';g.fillText(text,sz*1.75,sz*2.1);g.restore()
+ }
+ return slice167(plan,time).at(-1)
+}
+
+// Follow a distant ball past the last stored point. Display only: s.ball38 and every saved number stay as they are.
+// pics: grey pictures of one size. T: seconds since the ball left. seed: [[t,x,y]] in pixels of those pictures.
+function chase167(pics,T,seed,w,h,unit=Math.max(w,h)/640){
+ const N=pics.length
+ if(N<8||seed.length<5)return {add:[],why:'short'}
+ const u=unit,many=Math.min(17,N),pick=Array.from({length:many},(_,i)=>pics[Math.round(i*(N-1)/(many-1))])
+ const mid=new Int16Array(w*h).fill(-1),loud=new Uint8Array(w*h),row=new Array(many)
+ // What the camera always sees at a pixel, and how much it flickers there (lamps, net, leaves).
+ const back=p=>{
+  if(mid[p]<0){
+   for(let i=0;i<many;i++)row[i]=pick[i][p]
+   row.sort((a,b)=>a-b);const m=row[many>>1]
+   mid[p]=m;loud[p]=Math.max(row[many-3]-m,m-row[2])
+  }
+  return mid[p]
+ }
+ const diff=(L,x,y)=>{if(x<0||y<0||x>=w||y>=h)return 0;const p=y*w+x,b=back(p);return L[p]-b}
+ const near=t=>T.reduce((b,x,i)=>Math.abs(x-t)<Math.abs(T[b]-t)?i:b,0)
+ let side=0
+ for(const [t,x,y] of seed.slice(-7)){
+  const k=near(t);if(Math.abs(T[k]-t)>.02)continue
+  let hi=0,lo=0;for(let j=-2;j<3;j++)for(let i=-2;i<3;i++){const d=diff(pics[k],Math.round(x)+i,Math.round(y)+j);hi=Math.max(hi,d);lo=Math.max(lo,-d)}
+  side+=hi-lo
+ }
+ const sign=side<0?-1:1
+ const spots=(k,X,Y,lim)=>{
+  const L=pics[k],out=[],r=Math.ceil(lim),cx=Math.round(X),cy=Math.round(Y),at=(x,y)=>sign*diff(L,x,y)
+  for(let y=cy-r;y<=cy+r;y++)for(let x=cx-r;x<=cx+r;x++){
+   if(x<2||y<2||x>w-3||y>h-3||Math.hypot(x-X,y-Y)>lim+.7)continue
+   const v=at(x,y);if(v<9)continue
+   const z=v/(3+1.3*loud[y*w+x]);if(z<1.5)continue
+   let top=true;for(let j=-1;j<2&&top;j++)for(let i=-1;i<2;i++)if((i||j)&&(at(x+i,y+j)>v||(at(x+i,y+j)===v&&(j<0||(!j&&i<0))))){top=false;break}
+   if(!top)continue
+   // A far ball is a dot. A club, an arm or an edge is still bright a few pixels away.
+   let ring=0;const q=Math.max(3,4*u);for(let a=0;a<12;a++)if(at(Math.round(x+q*Math.cos(a*Math.PI/6)),Math.round(y+q*Math.sin(a*Math.PI/6)))>.5*v)ring++
+   if(ring>2)continue
+   let W=0,A=0,B=0;for(let j=-1;j<2;j++)for(let i=-1;i<2;i++){const d=Math.max(0,at(x+i,y+j));W+=d;A+=i*d;B+=j*d}
+   out.push([x+A/W,y+B/W,z])
+  }
+  return out.sort((a,b)=>b[2]-a[2]).slice(0,6)
+ }
+ // Where the last points say the ball is at t.
+ const guess=(P,t)=>{
+  const e=P.at(-1),Q=[],early=e[0]<.75
+  // Just after the strike the picture shrinks the path as 1/distance. Later a plain curve is enough.
+  const basis=c=>{const d=c-e[0];return early?[1,1/(c+.06)-1/(e[0]+.06),d]:[1,d,d*d]}
+  for(let i=P.length-1;i>=0&&Q.length<9;i--){if(e[0]-P[i][0]>.42&&Q.length>4)break;Q.push(P[i])}
+  const deg=Q.length>5&&e[0]-Q.at(-1)[0]>.17?3:2,M=Array.from({length:deg},()=>new Float64Array(deg+2))
+  for(const q of Q){const d=q[0]-e[0],f=Math.exp(d*3.2),v=basis(q[0]);for(let i=0;i<deg;i++){for(let j=0;j<deg;j++)M[i][j]+=f*v[i]*v[j];M[i][deg]+=f*v[i]*q[1];M[i][deg+1]+=f*v[i]*q[2]}}
+  for(let i=0;i<deg;i++)M[i][i]+=1e-7
+  for(let i=0;i<deg;i++)for(let j=0;j<deg;j++)if(j!==i){const r=M[j][i]/M[i][i];for(let c=i;c<deg+2;c++)M[j][c]-=r*M[i][c]}
+  const v=basis(t);let X=0,Y=0;for(let i=0;i<deg;i++){X+=v[i]*M[i][deg]/M[i][i];Y+=v[i]*M[i][deg+1]/M[i][i]}
+  return [X,Y]
+ }
+ const end=seed.at(-1)[0]
+ let beam=[{P:seed.slice(),gain:0,hit:0}],best=beam[0]
+ for(let k=T.findIndex(t=>t>end+.008);k>=0&&k<N;k++){
+  const next=[]
+  for(const b of beam){
+   const t=T[k],gap=t-b.P.at(-1)[0];if(gap>.3)continue
+   const [X,Y]=guess(b.P,t)
+   if(X<3||Y<3||X>w-4||Y>h-4)continue
+   const lim=u*(1.9+13*Math.max(0,gap-.03))
+   for(const [x,y,z] of spots(k,X,Y,lim))next.push({P:b.P.concat([[t,x,y]]),gain:b.gain+.45+Math.min(z,6)/6-.7*(Math.hypot(x-X,y-Y)/lim)**2,hit:b.hit+1})
+   next.push({...b,gain:b.gain-.5})
+  }
+  if(!next.length)break
+  next.sort((a,b)=>b.gain-a.gain)
+  const seen=new Set;beam=next.filter(b=>{const e=b.P.at(-1),q=(e[0]*1e3|0)+'/'+Math.round(e[1]*2)+'/'+Math.round(e[2]*2);return seen.has(q)?false:seen.add(q)}).slice(0,24)
+  if(beam[0].gain>best.gain)best=beam[0]
+ }
+ let add=best.P.slice(seed.length)
+ // A net or the ground changes the speed at once. Gravity and drag do not. Stop there.
+ const P=best.P,speed=(a,b)=>[(P[b][1]-P[a][1])/(P[b][0]-P[a][0]),(P[b][2]-P[a][2])/(P[b][0]-P[a][0])]
+ for(let i=Math.max(4,seed.length-3);i<P.length-3;i++){
+  if(P[i][0]<.55)continue
+  let a=i,b=i;while(a>0&&P[i][0]-P[a][0]<.13)a--;while(b<P.length-1&&P[b][0]-P[i][0]<.13)b++
+  if(P[b][0]-P[i][0]<.09)continue
+  const [x,y]=speed(a,i),[X,Y]=speed(i,b)
+  if(Math.hypot(X-x,Y-y)>u*(34+38/P[i][0])){add=P.slice(seed.length,i+1);break}
+ }
+ // Several pictures must agree right up to the end.
+ const from=T.findIndex(t=>t>end+.008)
+ while(add.length){
+  const e=add.at(-1)[0],near5=T.filter((t,i)=>i>=from&&t<=e+.001).slice(-6),hits=add.filter(p=>p[0]>=near5[0]-.001).length
+  if(hits>=Math.min(4,near5.length)&&near5.length>3)break
+  add=add.slice(0,-1)
+ }
+ const span=T.filter((t,i)=>i>=from&&add.length&&t<=add.at(-1)[0]+.001).length
+ if(add.length<6||add.length<.6*span)return {add:[],why:'weak',n:add.length,span}
+ return {add,why:'ok',n:add.length,span,sign}
+}
+// The last stored points can sit on a club or the net. Start from earlier ones too, and keep what most pictures support.
+function refine167(pics,T,pts,w,h,unit){
+ const S=pts.map(p=>[p[0],p[1]*w,p[2]*h]),last=S.at(-1)[0],tries=[S]
+ for(const back of [.1,.2,.32,.48]){const Q=S.filter(p=>p[0]<=last-back);if(Q.length>5&&Q.at(-1)[0]>.2&&Q.length<tries.at(-1).length)tries.push(Q)}
+ const runs=[]
+ for(const Q of tries){
+  const r=chase167(pics,T,Q,w,h,unit);if(r.add.length)runs.push({all:Q.concat(r.add),cut:S.length-Q.length,n:r.n,from:Q.length})
+ }
+ // Two different starts must follow the same dot. Keep the line only as far as they agree.
+ const u=unit||Math.max(w,h)/640,same=(a,b)=>{let far=0,k=0,off=0;for(const p of a.all.slice(a.from)){const q=b.all.find(q=>Math.abs(q[0]-p[0])<.004);if(!q)continue;if(Math.hypot(q[1]-p[1],q[2]-p[2])>1.6*u){if(++off>1)break}else{off=0;k++;far=p[0]}}return k>3?far:0}
+ let best=null
+ for(const a of runs){
+  const far=Math.max(0,...runs.filter(b=>b!==a).map(b=>same(a,b)));if(!far)continue
+  const all=a.all.filter(p=>p[0]<=far+.001);if(all.length-a.from<6)continue
+  if(!best||far>best.far+.2)best={far,all,cut:a.cut,n:all.length-a.from}
+ }
+ if(!best||best.far<=last+.02)return null
+ return {pts:best.all.map(p=>[p[0],p[1]/w,p[2]/h]),cut:best.cut,added:best.n,seconds:best.far}
+}
+
+async function fallback167(s){
+ if(!s.frames?.length||s.demo||!back6(s))return null
+ const when=clock86(s),pictures=s.pics112?.length===48?s.pics112:s.frames
+ for(let i=1;i<=tail159(s).length;i++)when.push(when[47]+i*STEP101)
+ const c=document.createElement('canvas'),g=c.getContext('2d',{willReadFrequently:true})
+ const get=async i=>{
+  const im=new Image();im.src=pictures[i];await im.decode()
+  c.width=im.naturalWidth;c.height=im.naturalHeight;g.drawImage(im,0,0)
+  const d=g.getImageData(0,0,c.width,c.height).data
+  const B=new Uint8Array(d.length/4)
+  for(let k=0;k<B.length;k++)B[k]=Math.min(d[k*4],d[k*4+1],d[k*4+2])
+  return {B,d}
+ }
+ const pre=await get(0),w=c.width,h=c.height,a=s.xy?.[0],L={when,w,h,ok:false,left:0,pts:[]}
+ let ball=s.ball38?.ball
+ if(!ball?.length&&a?.[12]){
+  const feet=(a[11][1]+a[12][1])/2,height=feet-a[0][1],mid=(a[7][0]+a[8][0])/2
+  const dir=s.left?-1:1,min=mid+dir*.15*height,max=mid+dir*1.2*height
+  const zone=[Math.min(min,max)*h,(feet-.3*height)*h,Math.max(min,max)*h,(feet+.3*height)*h,.09*height*h]
+  const post=await get(42)
+  const source=rest38(pre.B,post.B,w,h,zone)[0]
+  const x=source?source.x/w:(mid+dir*.67*height)*h/w,y=source?source.y/h:feet+.025*height
+  if(Number.isFinite(x+y))ball=[bounded167(x,.035,.965),bounded167(y,.2,.97)]
+ }
+ if(ball?.length){
+  L.tee167=ball.slice(0,2)
+  L.ground162=turf162(pre.d,w,h,s.mat89?.x||.5,ball[1],s.hor88)
+ }
+ return L
+}
+// Read the far end of the flight again at the clip's own size, only around the last point.
+async function crop167(s,L,v,still){
+ if(L.crop167||!L.ok||user159(s).length||s.slow>1||L.pts.length<7)return
+ const hit=s.times[2],left=L.left||0,end=L.pts.at(-1),W=v.videoWidth,H=v.videoHeight
+ const w=Math.round(Math.min(W,720,W*.62)),h=Math.round(Math.min(H,900,H*.5))
+ const x0=Math.round(bounded167(end[1]*W-w/2,0,W-w)),y0=Math.round(bounded167(end[2]*H-h/2,0,H-h))
+ const c=document.createElement('canvas'),g=c.getContext('2d',{willReadFrequently:true}),pics=[],T=[]
+ c.width=w;c.height=h
+ const from=Math.max(.1,end[0]-.55),to=Math.min(end[0]+3,v.duration-hit-left-.05)
+ for(let t=from;t<=to;t+=.05){
+  await frame(v,hit+left+t+.00001)
+  if(!still())return
+  g.drawImage(v,x0,y0,w,h,0,0,w,h)
+  const d=g.getImageData(0,0,w,h).data,A=new Uint8Array(w*h)
+  for(let j=0,o=0;j<A.length;j++,o+=4)A[j]=Math.min(d[o],d[o+1],d[o+2])
+  const at=(v.at37??(hit+left+t))-hit-left
+  if(!T.length||at>T.at(-1)+.01){pics.push(A);T.push(at)}
+ }
+ L.crop167=true
+ const P=L.pts.filter(p=>p[0]>0).map(p=>[p[0],(p[1]*W-x0)/w,(p[2]*H-y0)/h])
+ const r=refine167(pics,T,P,w,h,Math.max(W,H)/960)
+ if(r&&r.seconds>end[0]+.08){
+  L.pts=[L.pts[0]].concat(r.pts.map(p=>[p[0],(p[1]*w+x0)/W,(p[2]*h+y0)/H]));L.base=L.pts.length;L.zoomed167=r.added
+ }
+}
+// Load only the missing frames for this replay; leave the stored shot unchanged.
+async function fill167(s,L){
+ if(!s.file||!L||L.reading||L.filling167||L.filled167||!tracer157||!on157)return
+ const plan=plan167(s,L)
+ if(!plan||(plan.stop<=L.when.at(-1)+STEP101&&(L.crop167||!L.ok)))return
+ L.filling167=true
+ const v=eye86(),hit=s.times[2],end=s.times[3]-hit,still=()=>displayed[sc]===s&&lines157.get(s)===L
+ try{
+  v.url86=URL.createObjectURL(s.file)
+  v.style.cssText='position:fixed;width:1px;height:1px;opacity:0;pointer-events:none;top:0';document.body.appendChild(v)
+  await new Promise((ok,no)=>{v.onloadeddata=ok;v.onerror=no;v.src=v.url86;wake86(v);setTimeout(no,9000)})
+  v.clock35=clip35(1,null)
+  const table=await frames37(s.file).catch(()=>null)
+  v.pts37=table?.pts&&Math.abs(table.pts.at(-1)-v.duration)<.5?table.pts:null
+  await crop167(s,L,v,still)
+  if(!still())return
+  const tail=tail159(s).slice(),limit=Math.min((plan167(s,L)||plan).stop,v.duration-hit-.04)
+  if(still())more159.set(s,tail)
+  for(let i=tail.length+1;still()&&end+i*STEP101<=limit;i++){
+   const t=end+i*STEP101
+   await frame(v,hit+t+.00001)
+   if(!still())return
+   tail.push(pic112(v));L.when[47+i]=t
+  }
+  L.filled167=still()
+ }catch{L.filled167=true}finally{L.filling167=false;shut86(v);if(still())render3()}
+}
+
+const save167=$('#save167'),lens167=$('#lens167'),share167=$('#share167')
+let recording167=null,output167=null,magnify167=false
+function refresh167(s,L,k){
+ const plan=plan167(s,L),busy=!!recording167,enabled=on157&&editing159!==s
+ if(output167&&(output167.plan!==plan||output167.s!==s))output167=null
+ const ready=!!output167
+ save167.hidden=!enabled||!plan||(!allow159&&!plan.landed)
+ save167.disabled=busy||!!L?.reading||!!L?.filling167
+ save167.textContent=busy?'กำลังสร้าง video…':ready?'Download '+output167.ext.toUpperCase():'Save video'
+ share167.hidden=!ready||save167.hidden||!navigator.canShare?.({files:[output167.file]})
+ lens167.hidden=true // not asked for: kept for testing only
+ lens167.setAttribute('aria-pressed',String(magnify167))
+ if(!enabled)return
+ if(plan){
+  const src=s.file?'':' · ใช้ภาพที่บันทึกไว้'
+  note159.textContent=L.error167||(!allow159&&!plan.landed?'แสดงเฉพาะจุดที่ตรวจพบ':label167(plan)+src)
+ }else if(!L?.pending&&!user159(s).length)note159.textContent='ยังระบุตำแหน่งลูกไม่ได้ · กดชี้ลูกที่จุดตี'
+}
+lens167.onclick=()=>{magnify167=!magnify167;render3()}
+function zoom167(g,p,x,y,W,H){
+ if(!magnify167||!p||!stillImg.complete||!stillImg.naturalWidth)return
+ const w=stillImg.naturalWidth,h=stillImg.naturalHeight
+ const size=Math.min(148,W*.35,H*.35),d=size/4*w/W
+ const X=x(p)>W/2?12:W-size-12,Y=H-size-12
+ g.save();g.fillStyle='#15191e';g.fillRect(X-2,Y-2,size+4,size+4)
+ g.imageSmoothingEnabled=false
+ g.drawImage(stillImg,p[1]*w-d/2,p[2]*h-d/2,d,d,X,Y,size,size)
+ g.beginPath();g.arc(X+size/2,Y+size/2,13,0,Math.PI*2)
+ g.strokeStyle='#83ffcc';g.lineWidth=1.3;g.stroke();g.restore()
+}
+function frames167(s,L){
+ const seq=(s.pics112?.length===48?s.pics112:s.frames).concat(tail159(s))
+ return seq.map((url,i)=>({url,t:L.when[i]??time167(L,i)}))
+}
+async function record167(s,L,plan){
+ if(typeof MediaRecorder==='undefined'||!HTMLCanvasElement.prototype.captureStream)throw Error('เครื่องนี้ยังไม่รองรับการ save video')
+ const mime=['video/mp4;codecs=avc1.42E01F','video/mp4','video/webm;codecs=vp8','video/webm'].find(m=>MediaRecorder.isTypeSupported(m))
+ if(!mime)throw Error('เบราว์เซอร์นี้ยังsave video ไม่ได้')
+ let video=null,rec,stream,images=[],idx=0
+ const hit=s.times[2],start=L.when[0],finish=plan.stop,duration=finish-start
+ if(!(duration>0&&duration<30))throw Error('ตรวจเวลาในคลิปอีกครั้ง')
+ const active=()=>displayed[sc]===s&&!document.hidden&&recording167===s
+ const cv=document.createElement('canvas'),g=cv.getContext('2d',{alpha:false}),chunks=[]
+ try{
+  let w,h
+  if(s.file&&!(s.slow>1)&&!s.marks35?.some(m=>m[1]>1)){
+   video=eye86();video.url86=URL.createObjectURL(s.file)
+   video.style.cssText='position:fixed;width:1px;height:1px;opacity:0;pointer-events:none;top:0'
+   document.body.appendChild(video)
+   await new Promise((ok,no)=>{
+    const timer=setTimeout(()=>no(Error('อ่านคลิปไม่สำเร็จ')),12000)
+    video.onloadeddata=()=>{clearTimeout(timer);ok()};video.onerror=()=>{clearTimeout(timer);no(Error('เปิดคลิปไม่ได้'))}
+    video.src=video.url86;wake86(video)
+   })
+   video.pause();video.clock35=clip35(1,null)
+   await frame(video,Math.max(0,hit+start))
+   w=video.videoWidth;h=video.videoHeight
+  }else{
+   const seq=frames167(s,L).filter(q=>q.t<=finish)
+   for(const q of seq){
+    if(!active())throw Error('หยุดสร้าง video แล้ว')
+    const im=new Image();im.src=q.url;await im.decode();images.push({im,t:q.t})
+   }
+   w=images[0].im.naturalWidth;h=images[0].im.naturalHeight
+  }
+  const ratio=Math.min(1,1920/Math.max(w,h),1080/Math.min(w,h))
+  const W=cv.width=Math.round(w*ratio/2)*2,H=cv.height=Math.round(h*ratio/2)*2
+  const paint=t=>{
+   while(idx+1<images.length&&images[idx+1].t<=t)idx++
+   g.drawImage(video||images[idx].im,0,0,W,H)
+   ink167(g,plan,t,p=>W*p[1],p=>H*p[2],W,H,Math.min(W,H))
+  }
+  paint(start);stream=cv.captureStream(30)
+  rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:6500000})
+  let fail=false
+  const done=new Promise(resolve=>{
+   rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)}
+   rec.onerror=()=>{fail=true;resolve()};rec.onstop=resolve
+  })
+  if(!active())throw Error('หยุดสร้าง video แล้ว')
+  if(video)await video.play()
+  rec.start()
+  const zero=performance.now()
+  let ended=null,frameTime=start
+  while(frameTime<finish){
+   await new Promise(ok=>setTimeout(ok,16))
+   const now=performance.now()
+   if(!active()||fail||now-zero>duration*1000+5000)throw Error('เปิดหน้านี้ค้างไว้ แล้วลองใหม่')
+   if(video?.ended&&ended===null)ended=now
+   // The late wake-up call of a slow clip can pause it in the middle of the recording.
+   else if(video?.paused&&!video.ended)video.play().catch(()=>{})
+   frameTime=video?video.currentTime-hit+(ended===null?0:(now-ended)/1000):start+(now-zero)/1000
+   paint(Math.min(finish,frameTime))
+  }
+  rec.stop();await done
+  if(fail||!chunks.length)throw Error('สร้าง video ไม่สำเร็จ')
+  const ext=mime.includes('mp4')?'mp4':'webm'
+  const file=new File(chunks,'SwingBro-Tracer-'+Date.now()+'.'+ext,{type:'video/'+ext})
+  return {s,plan,file,ext}
+ }finally{
+  if(rec?.state==='recording')rec.stop()
+  stream?.getTracks().forEach(t=>t.stop())
+  if(video)shut86(video)
+  images=[]
+ }
+}
+function download167(file){
+ const url=URL.createObjectURL(file),a=document.createElement('a')
+ a.href=url;a.download=file.name;document.body.appendChild(a);a.click();a.remove()
+ setTimeout(()=>URL.revokeObjectURL(url),60000)
+}
+save167.onclick=async()=>{
+ const s=displayed[sc],L=lines157.get(s),plan=plan167(s,L)
+ if(!plan||recording167)return
+ if(output167?.plan===plan)return download167(output167.file)
+ setPlay(false);recording167=s;L.error167='';render3()
+ try{
+  const out=await record167(s,L,plan)
+  if(displayed[sc]===s&&plan167(s,lines157.get(s))===plan){
+   output167=out
+   if(!navigator.canShare?.({files:[out.file]}))download167(out.file)
+  }
+ }catch(err){L.error167=err.message||'บันทึกไม่สำเร็จ'}
+ finally{recording167=null;render3()}
+}
+share167.onclick=async()=>{
+ if(!output167||output167.s!==displayed[sc])return
+ try{await navigator.share({files:[output167.file]})}catch(e){if(e.name!=='AbortError')note159.textContent='Share ไม่ได้ · กด Download แทน'}
+}
+
 function user159(s){
  if(!traces159.has(s)){
   const marks=get6('marks159.'+s.id,[])
@@ -7397,25 +7908,25 @@ function framePath159(s,L,k){
  return path159(s,{ok:true,pts:timed},k)
 }
 function refresh159(s,L,k){
- if(L&&(k!==L.when?.length-1||!allow159||!on157||editing159||active159!==s))delete L.hold161
+ if(L&&L.key167!==JSON.stringify(user159(s)))L.error167=""
  if(active159!==s){active159=s;editing159=null}
  panel159.hidden=!!s.demo||stillImg.hidden||s.frames?.length!==48
  if(panel159.hidden)return
  const manual=user159(s).length>0,editing=editing159===s
  const read=$('#read159')
  read.hidden=!s.file||!!L?.pending||s.slow>1||!!s.unsure35||s.marks35?.some(m=>m[1]>1)||!!L?.read
- read.disabled=!!L?.reading
+ read.disabled=!!L?.reading||!!L?.filling167
  read.textContent=L?.reading?'กำลังอ่านภาพ…':L?.error?'ลองอีกครั้ง':L?.ok?'ตามต่อ':'ดูช่วงท้าย'
  edit159.textContent=editing?'เสร็จ':'ชี้ลูก'
  edit159.setAttribute('aria-pressed',String(editing))
  $('#back159').hidden=!manual
  $('#step159').hidden=$('#prev159').hidden=!editing
- auto159.hidden=!L?.projection?.length||manual||editing||!on157
+ auto159.hidden=(!plan167(s,L)&&!L?.projection?.length)||editing||!on157||!!plan167(s,L)?.landed
  auto159.setAttribute('aria-pressed',String(allow159))
  const msg=editing?'เลื่อนภาพแล้วแตะลูกทีละจุด · แตะค้างแล้วลากเพื่อขยาย':manual?'เส้นที่คุณชี้เอง · เฉพาะเครื่องนี้':L?.pending?'กำลังตรวจแนวลูก…':!L?.ok?'จับลูกไม่ชัด · กดชี้ลูกเพื่อวาดเอง':!on157?'':!auto159.hidden&&allow159?'ช่วงท้ายจำลองกรณีไม่มีตาข่าย': 'เส้นทึบถึงจุดที่ตรวจพบ'
  if(note159.textContent!==msg)note159.textContent=msg
 }
-function paint159(s,L,k,g,W,H){
+function paint159(s,L,k,g,W,H,realK=k){
  const editing=editing159===s,marks=user159(s)
  const {visible:P,manual}=framePath159(s,L,k)
  const w=stillImg.naturalWidth||L?.w,h=stillImg.naturalHeight||L?.h
@@ -7426,32 +7937,13 @@ function paint159(s,L,k,g,W,H){
  box157.style.touchAction=editing?'none':'auto'
  box157.style.cursor=editing?'crosshair':''
  box157._rect159={s,k,ox,oy,width:w*z,height:h*z,W,H}
- const sim=!editing&&!manual&&allow159&&L?.projection?.length&&P.length===L.pts.length&&P.length>=2
- let extra=[]
- if(sim){
-  // Use the same clock before and after tracking loss, in seconds since launch.
-  let t=(L.when[k]??L.when.at(-1))-L.left
-  if(k===L.when.length-1&&typeof requestAnimationFrame==='function'){
-   const now=performance.now()
-   L.hold161??=now
-   t+=(now-L.hold161)/1000
-   if(t<L.projection.at(-1)[0]&&!L.tick161){
-    L.tick161=requestAnimationFrame(()=>{
-     L.tick161=null
-     if(displayed[sc]===s&&lines157.get(s)===L&&Math.round(f)===k)draw157(s,Math.max(0,k-47))
-    })
-   }
-  }
-  extra=L.projection.slice(1).filter(p=>p[0]<=t+.00051)
+ const plan=plan167(s,L)
+ if(!editing&&plan&&(allow159||plan.landed)){
+  const tip=ink167(g,plan,time167(L,realK),x,y,W,H,Math.min(w,h)*z)
+  zoom167(g,tip,x,y,W,H);return
  }
- draw160(g,P.concat(extra),x,y,Math.min(w,h)*z)
+ if(editing||manual||!allow159)draw160(g,smooth167(P,w/h),x,y,Math.min(w,h)*z)
  if(editing)for(const p of marks)if(p[0]<=k){g.beginPath();g.arc(x(p),y(p),3,0,7);g.fillStyle='#adffd9';g.fill()}
- if(extra.length){
-  g.save();g.font='600 13px system-ui';g.fillStyle='rgba(10,16,19,.72)'
-  const text='ช่วงท้ายจำลอง',width=g.measureText(text).width+18
-  const top=W>width+130?16:64
-  g.fillRect(10,top,width,29);g.fillStyle='#fff';g.textBaseline='middle';g.fillText(text,19,top+14);g.restore()
- }
 }
 function toggle159(){
  const s=displayed[sc];if(!s||s.demo)return
@@ -7528,6 +8020,10 @@ async function inspect159(s,pictures){
  const n=L.pts.length
  if(ok)continue159(L.pts,b.late96,b.track165?[]:imgs,L.when,b.left,w,h)
  const base=L.pts.filter(p=>p[0]<=Math.max(L.pts[n-1][0],b.late96?.at(-1)?.[0]||0)).length
+ if(ok&&!user159(s).length){
+  const left=b.left||0,k=L.when.findIndex(t=>t-left>.08),z=k<0?null:refine167(imgs.slice(k),L.when.slice(k,imgs.length).map(t=>t-left),L.pts.filter(p=>p[0]>0),w,h)
+  if(z)return projection159(s,{...L,pts:[L.pts[0],...z.pts],w,h,base:z.pts.length+1,left,ok,why:r.why,m:r.m,zoomed167:z.added})
+ }
  return projection159(s,{...L,w,h,base,left:b.left,ok,why:r.why,m:r.m})
 }
 function draw157(s,over){
@@ -7537,20 +8033,23 @@ function draw157(s,over){
  const key=(s.frames?.length||0)+'/'+(s.tail101?.length||0)+'/'+(s.pics112?.length||0)+'/'+(s.ball38?.points?.length||0)+'/'+(s.ball38?.late96?.length||0)+'/'+[s.ci,s.ballMph,s.ball86,s.m?.mph,s.hor88,s.fly96?.la,s.fly96?.sp].join()
  if(lines157.get(s)?.key!==key){
   lines157.set(s,{key,ok:false,pending:!!s.frames?.length})
-  if(s.frames?.length)check157(s).catch(()=>null).then(r=>{if(lines157.get(s)?.key!==key)return
+  if(s.frames?.length)check157(s).then(r=>r?.ok?r:fallback167(s)).catch(()=>null).then(r=>{if(lines157.get(s)?.key!==key)return
    if(!r){let when=[];try{when=clock86(s);for(let i=1;i<=tail159(s).length;i++)when.push(when[47]+i*STEP101)}catch{}r={ok:false,when}}
    lines157.set(s,{...r,key});if(displayed[sc]===s)draw157(s,Math.max(0,f-s.w.length+1))})
  }
  const L=lines157.get(s),g=box157.getContext('2d'),W=stillImg.offsetWidth,H=stillImg.offsetHeight,dpr=Math.min(2,devicePixelRatio||1)
  const k=over>=.5?47+Math.round(over):Math.min(47,Math.round(f))
  refresh159(s,L,k)
- btn.hidden=stillImg.hidden||s.demo||(!L?.ok&&!user159(s).length)||editing159===s
+ const planned=plan167(s,L)
+ if(planned&&on157&&!L.filling167&&!L.filled167&&s.file)fill167(s,L)
+ if(!panel159.hidden){refresh167(s,L,k);$("#seek").max=last101(s)}
+ btn.hidden=stillImg.hidden||s.demo||(!L?.ok&&!planned&&!user159(s).length)||editing159===s
  box157.hidden=editing159!==s&&(btn.hidden||!on157)
  if(box157.hidden||!W||!H)return
  if(box157.width!==Math.round(W*dpr)||box157.height!==Math.round(H*dpr)){box157.width=Math.round(W*dpr);box157.height=Math.round(H*dpr)}
  Object.assign(box157.style,{left:stillImg.offsetLeft+'px',top:stillImg.offsetTop+'px',width:W+'px',height:H+'px'})
  g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H)
- paint159(s,L,k,g,W,H)
+ paint159(s,L,k,g,W,H,over>0?47+over:f)
 }
 $('#tracer157').onclick=()=>{on157=!on157;$('#tracer157').setAttribute('aria-pressed',on157);render3()}
 function render3(){
@@ -7578,7 +8077,7 @@ function paint3(s,over){
  if(cur||!t)ballS.visible=true
  draw157(s,over)
  const k=f<16?0:f<26?1:2,frames=[0,16,26,47],seconds=s.times[k]+(f-frames[k])/(frames[k+1]-frames[k])*(s.times[k+1]-s.times[k])
- if(s.frames?.length){const fr=over>=.5&&tail159(s)[Math.round(over)-1]||(s.pics112||s.frames)[Math.min(s.frames.length-1,Math.round(f))];if(stillImg.getAttribute('src')!==fr)stillImg.src=fr}
+ if(s.frames?.length){const fr=over>=.5&&tail159(s)[Math.min(tail159(s).length,Math.round(over))-1]||(s.pics112||s.frames)[Math.min(s.frames.length-1,Math.round(f))];if(stillImg.getAttribute('src')!==fr)stillImg.src=fr}
  else if(!s.lite141&&video.readyState>=1&&Math.abs(video.currentTime-seconds)>.026&&!video.seeking)video.currentTime=seconds
 }
 function pick(i,keep){
@@ -7763,7 +8262,7 @@ function loop(t) {
     if (playing) {
       const s = displayed[sc], dt = last ? Math.min(.1, (t - last) / 1000) : 0; last = t;
       if(!done101.has(s))later101(s)
-      const old=f,more=more101(s);let a=f<16?0:f<26?1:2,nn=[0,16,26,47]
+      const old=f,limit=last167(s),more=Math.max(0,limit-47);let a=f<16?0:f<26?1:2,nn=[0,16,26,47]
       if(more&&f>=47){f+=dt*(+$("#spd").value)/STEP101;if(f>47+more)f=0}else{
       const T=s.real35||s.times;let clock=T[a]+(f-nn[a])*(T[a+1]-T[a])/(nn[a+1]-nn[a])+dt*(+$("#spd").value)*(s.real35?1:s.slow||1)
       if(clock>=T[3]){f=more?47:0}else{
@@ -7771,6 +8270,7 @@ function loop(t) {
        f=nn[a]+(clock-T[a])*(nn[a+1]-nn[a])/(T[a+1]-T[a])
       }
       }
+      if(limit<47&&f>limit)f=0;
       if(old<s.phases.impact&&f>=s.phases.impact&&cur){fAnim=true;fStart=t}
       sync();
     }
