@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<script>if(/^#(mybag|rounds|pack|oncourse|lessons)/.test(location.hash)){document.documentElement.dataset.boot="1";for(const k of ["hashchange","load"])addEventListener(k,()=>delete document.documentElement.dataset.boot,{once:true})}try{const t=localStorage.getItem("swinglab-theme");if(/^(light|dark)$/.test(t))document.documentElement.dataset.theme=t}catch{}document.documentElement.toggleAttribute("data-night",(document.documentElement.dataset.theme||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light"))==="dark")</script>
+<script>if(/^#(mybag|rounds|pack|oncourse|lessons)/.test(location.hash)){document.documentElement.dataset.boot="1";for(const k of ["hashchange","load"])addEventListener(k,()=>delete document.documentElement.dataset.boot,{once:true})}try{const t=localStorage.getItem("swinglab-theme");if(/^(light|dark)$/.test(t))document.documentElement.dataset.theme=t}catch{}window.sky177=()=>{const h=new Date(Date.now()+252e5).getUTCHours();return h>=18||h<6?"dark":"light"};document.documentElement.dataset.theme||=sky177();document.documentElement.toggleAttribute("data-night",document.documentElement.dataset.theme==="dark")</script>
 <title>Swing Bro · วิเคราะห์สวิง</title><meta name="claude:search" content="Golf swing analyzer in Thai. Upload one swing video and the page tracks body pose in the browser, shows a 3D wireframe beside the real clip, estimates club speed and carry, and simulates ball flight down a fairway. Includes a muted driver sample shot with its analysis and practice drills."><link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%23141414%22/%3E%3Cpath d=%22M18 6v15%22 stroke=%22%23fff%22 stroke-width=%221.8%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M18.6 6.5l7 2.6-7 2.6z%22 fill=%22%2362c08c%22/%3E%3Ccircle cx=%2212%22 cy=%2222%22 r=%225.2%22 fill=%22%23fff%22/%3E%3Ccircle cx=%2210.5%22 cy=%2220.8%22 r=%22.8%22 fill=%22%23c8c8c8%22/%3E%3Ccircle cx=%2213.2%22 cy=%2221.6%22 r=%22.8%22 fill=%22%23c8c8c8%22/%3E%3Ccircle cx=%2211.6%22 cy=%2223.6%22 r=%22.8%22 fill=%22%23c8c8c8%22/%3E%3C/svg%3E"><meta name="theme-color" content="#0f0f0f"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600&display=swap">
 <style>
@@ -4242,15 +4242,19 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&owner6&&D
 addEventListener('online',()=>{if(!auth6)connect6();if(owner6)sync29()})
 if(local29)window.__t29={switch6:u=>switch6(u),sync29,merge29,meta29,keys29,get S(){return S},storeShot}
 $('#login').onclick=()=>accountPanel()
-// Light or dark: kept in the account, and on this device so the page opens in it. Until one is chosen the phone's own setting counts.
+// Light or dark: kept in the account, and on this device so the page opens in it. Until one is chosen the time in Thailand counts, and that is not saved.
 function theme141(v){
- if(v){save6('theme141',v)}else v=get6('theme141',null)||(owner6?null:document.documentElement.dataset.theme)
- if(v==='light'||v==='dark'){document.documentElement.dataset.theme=v;try{localStorage.setItem('swinglab-theme',v)}catch{}}
- const on=(document.documentElement.dataset.theme||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'))==='dark'
+ const tap=!!v,ok=x=>x==='light'||x==='dark';let here=null;try{here=localStorage.getItem('swinglab-theme')}catch{}
+ if(tap)save6('theme141',v);else v=get6('theme141',null)
+ if(ok(v)){document.documentElement.dataset.theme=v;try{localStorage.setItem('swinglab-theme',v)}catch{}}else document.documentElement.dataset.theme=ok(here)?here:sky177()
+ const on=document.documentElement.dataset.theme==='dark'
  $('#theme141').setAttribute('aria-checked',on)
- const de=document.documentElement;if(de.hasAttribute('data-night')!==on){de.toggleAttribute('data-night',on);if(v&&performance.now()>1500)for(const e of $$('.sc142')){e.classList.remove('set','rise');void e.getBoundingClientRect();e.classList.add(on?'set':'rise')}}
+ const de=document.documentElement;if(de.hasAttribute('data-night')!==on){de.toggleAttribute('data-night',on);calm177();if(tap&&$('.hero').offsetHeight){for(const e of $$('.sc142')){void e.getBoundingClientRect();e.classList.add(on?'set':'rise')}moved177=setTimeout(calm177,3000)}}
 }
-let turn143=null
+let turn143=null,moved177=0
+// A hidden picture starts its animation again when it is shown: nothing may be left on it.
+function calm177(){clearTimeout(moved177);for(const e of $$('.sc142'))e.classList.remove('set','rise')}
+addEventListener('hashchange',()=>{calm177();if(turn143){turn143.skipTransition();document.documentElement.classList.remove('vt143','toN','toD')}})
 $('#theme141').onclick=e=>{
  const v=e.currentTarget.getAttribute('aria-checked')==='true'?'light':'dark',de=document.documentElement
  turn143?.skipTransition()
@@ -4265,7 +4269,7 @@ $('#theme141').onclick=e=>{
  setTimeout(stop,4200) // a device too slow for it just gets the new colours
  t.ready.catch(()=>{});t.finished.catch(()=>{}).then(()=>{removeEventListener('scroll',follow);if(turn143===t){turn143=null;de.classList.remove('vt143','toN','toD')}})
 }
-matchMedia('(prefers-color-scheme:dark)').addEventListener('change',()=>theme141())
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)theme141()})
 theme141();if(who141()){member={...who141(),local:1};label141()}
 
 $('#guide').onclick=()=>show('<h3>วิธีถ่าย clip</h3><ul class="tips23"><li>ถ่ายโหมดวิดีโอปกติ ไม่เกิน 120 fps ไม่ใช้ Slow-mo</li><li>แนะนำให้ใช้ frame rate เดียวกันทั้ง clip</li><li>ตั้งกล้องนิ่ง แนวตั้ง</li><li>ถ่ายที่ 1x ห้ามใช้ 0.5x หรือ 2x เพราะจะทำให้การคำนวณไม่เสถียร</li><li>ถ่ายจากด้านหลังตามแนวตี</li><li>ให้เห็นเท้า ศีรษะ และข้อมือตลอดวง</li><li>Clip 2–60 วินาที มีวงเดียว เว้นก่อนและหลังตีราว 1 วินาที</li><li>ใช้อินเทอร์เน็ตโหลดตัวตรวจท่าครั้งแรก</li></ul>')
