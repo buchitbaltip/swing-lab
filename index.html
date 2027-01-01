@@ -4389,7 +4389,7 @@ async function run(file,ci,left,old=null,times=null,slow=0,cam=null){
  const step86=(p,msg)=>{if(gen!==id)throw Error('ยกเลิก');$('#message').textContent=msg;$('#progress').value=p}
  const look86=async()=>{
   s.ball38=await flight38(s,step86,eye).catch(e=>({why:'error',msg:String(e?.message||e).slice(0,90)}))
-  if(gen===id&&!/front|body/.test(s.ball38?.why||'')){const clip=s.ball38,b=await still86(s,true).catch(()=>null);if(b?.n&&!better172(b,clip))s.ball38=b;s.try88=s.try89=s.try101=1
+  if(gen===id&&!/front|body/.test(s.ball38?.why||'')){const clip=s.ball38,b=await still86(s,true).catch(()=>null);if(b?.n&&!better172(b,clip))s.ball38=b;else if(b?.n&&clip?.n)clip.still175=b;s.try88=s.try89=s.try101=1
    if(weak166(s.ball38))for(const big of [true,false]){const c=await still86(s,true,big).catch(()=>null);if(better172(s.ball38,c)){s.ball38=c;break}}
    done172=(clip&&!/slow|error/.test(clip.why||'')?'v':'')+'s'}
  }
@@ -5260,17 +5260,20 @@ function sim96(v,la,az,rpm,tilt,T,dt){
  return P
 }
 // Parameters: ln speed, launch, side, ln spin share, tilt, time shift, ln distance, ln lens. Picture units: heights.
+// Spin measured on a launch monitor against the tour table: irons 0.64 and 0.67 for two golfers (41 shots), hybrid 0.58, woods 0.76 but all over.
+const iron174=c=>/^(5i|6i|7i|8i|9i|PW)$/.test(c.id),wood175=c=>/^(D|3W|5W|4H)$/.test(c.id)
+const spin174=(c,mph)=>spin96(c,mph)*(iron174(c)?.65:c.id==='4H'?.6:wood175(c)?.8:.75)
 function see96(q,g,times){
  const f=g.f*Math.exp(q[7]),D=g.far*Math.exp(q[6]+q[7]),pitch=Math.atan((g.hor-.5)/f),c=Math.cos(pitch),s=Math.sin(pitch),v=Math.exp(q[0])
  let a=(g.b[0]-.5)*g.ar/f,e=-(g.b[1]-.5)/f;const d=c-e*s,X=a/d*D,Y=(e*c+s)/d*D,T=times.at(-1)+.05,dt=T>2?.04:.02
- const P=sim96(v,q[1],q[2],spin96(g.c,v*2.23694)*Math.exp(q[3]),q[4],T,dt)
+ const P=sim96(v,q[1],q[2],spin174(g.c,v*2.23694)*Math.exp(q[3]),q[4],T,dt)
  return times.map(t=>{const u=Math.max(0,t-q[5])/dt,i=Math.min(P.length/3-2,Math.floor(u)),k=u-i,at=j=>P[3*i+j]*(1-k)+P[3*i+3+j]*k,x=X+at(0),y=Y+at(1),z=D+at(2),Zc=y*s+z*c;return [x/Zc*f/g.ar+.5,.5-(y*c-z*s)/Zc*f,at(1)]})
 }
 function fit96(b,o,from=null){
  if(!b?.points||!(o.far>0)||!(o.hor>0))return null
  const c=CL[o.ci],g={c,b:b.ball,f:.8*b.long,far:o.far,hor:o.hor,ar:b.wf*.76*b.long},pts=[...b.points,...(b.late96||[])],times=pts.map(p=>p[0]),n=8
- const usual=c.l*Math.PI/180,prior=[[1,usual,.11],[3,0,.2],[4,0,.26],[5,0,.012],[6,0,.08],[7,0,.05],[0,Math.log((o.v||90)/2.23694),o.sv||.2]],near=b.still?.0022:.0014
- const rows=q=>{const S=see96(q,g,times),r=[];pts.forEach((p,i)=>{const w=1/(near+.005*Math.exp(-p[0]/.05)),h=v=>v*w/Math.sqrt(1+(v*w/3)**2);r.push(h((S[i][0]-p[1])*g.ar),h(S[i][1]-p[2]))});for(const [i,m,d] of prior)r.push((q[i]-m)/d);return r}
+ const usual=c.l*Math.PI/180,prior=[[1,usual,.11],[3,0,iron174(c)?.25:.4],[4,0,.26],[5,0,.012],[6,0,.08],[7,0,.05],[0,Math.log((o.v||90)/2.23694),o.sv||.2]],near=b.still?.0022:.0014,many=Math.sqrt(Math.max(1,times.filter(t=>t>1.3).length))
+ const rows=q=>{const S=see96(q,g,times),r=[];pts.forEach((p,i)=>{const w=1/(near*(p[0]>1.3?(1+5*(p[0]-1.3))*many:1)+.005*Math.exp(-p[0]/.05)),h=v=>v*w/Math.sqrt(1+(v*w/3)**2);r.push(h((S[i][0]-p[1])*g.ar),h(S[i][1]-p[2]))});for(const [i,m,d] of prior)r.push((q[i]-m)/d);return r}
  const cost=r=>r.reduce((s,x)=>s+x*x,0),step=[1e-3,1e-3,1e-3,.01,.01,1e-4,1e-3,1e-3];let best=null
  for(const q0 of from?[from]:[Math.log((o.v||90)/2.23694)].flatMap(v=>o.sv<.05?[[v,usual],[v,usual*1.5]]:[[v,usual],[v+.25,usual*1.3]]).map(([v,l])=>[v,l,Math.atan((b.points.at(-1)[1]-.5)*g.ar/g.f),0,0,0,0,0])){
   let q=q0.slice(),r=rows(q),C=cost(r),lam=1e-3,H=null
@@ -5279,7 +5282,7 @@ function fit96(b,o,from=null){
    const G=J.map(a=>-a.reduce((s,x,j)=>s+x*r[j],0));let ok=false
    for(let z=0;z<7;z++){
     const S=solve38(H.map((a,i)=>a.map((x,j)=>i===j?x*(1+lam)+1e-12:x)),G);if(!S){lam*=10;continue}
-    const v=q.map((x,i)=>x+S.x[i]);v[0]=Math.min(4.5,Math.max(2.5,v[0]));v[1]=Math.min(1,Math.max(.01,v[1]));v[2]=Math.min(.45,Math.max(-.45,v[2]));v[3]=Math.min(.7,Math.max(-1,v[3]));v[4]=Math.min(1,Math.max(-1,v[4]))
+    const v=q.map((x,i)=>x+S.x[i]);v[0]=Math.min(4.5,Math.max(2.5,v[0]));v[1]=Math.min(1,Math.max(.01,v[1]));v[2]=Math.min(.45,Math.max(-.45,v[2]));v[3]=Math.min(1,Math.max(-1,v[3]));v[4]=Math.min(1,Math.max(-1,v[4]))
     const R=rows(v),K=cost(R);if(K<C){ok=C-K>1e-3;q=v;r=R;C=K;lam=Math.max(1e-9,lam/6);break}lam*=8
    }
    if(!ok)break
@@ -5287,8 +5290,8 @@ function fit96(b,o,from=null){
   if(!best||C<best.C)best={q,C,H}
  }
  const inv=solve38(best.H.map((a,i)=>a.map((x,j)=>i===j?x+1e-9:x)),Array(n).fill(0))?.inv;if(!inv)return null
- const q=best.q,S=see96(q,g,times),err=pts.map((p,i)=>Math.hypot((S[i][0]-p[1])*g.ar,S[i][1]-p[2])),late=err.filter((_,i)=>times[i]>.25),v=inv[0][0]
- const spin=u=>spin96(c,u)*Math.exp(q[3]),mph=Math.exp(q[0])*2.23694
+ const q=best.q,S=see96(q,g,times),err=pts.map((p,i)=>Math.hypot((S[i][0]-p[1])*g.ar,S[i][1]-p[2])),late=err.filter((_,i)=>times[i]>.25&&times[i]<=1.35),v=inv[0][0]
+ const spin=u=>spin174(c,u)*Math.exp(q[3]),mph=Math.exp(q[0])*2.23694
  return {q,g,mph,sd:Math.sqrt(v),la:q[1]*180/Math.PI,sp:spin(mph),rms:Math.sqrt(late.reduce((s,x)=>s+x*x,0)/Math.max(1,late.length)),worst:Math.max(...err.slice(-6)),
 }
 }
@@ -5303,27 +5306,23 @@ function whole96(s,mph=0){
  const b=s?.ball38;if(!b?.n||b.quick||!(b.seconds>=.3)||!(s.hor88>0)||s.demo||low88(s))return null
  const key=[mph,s.hor88,s.ci,b.late96?.length,b.size97?.d].join();let v=fits96.get(b);if(!v)fits96.set(b,v=new Map());if(v.has(key))return v.get(key)
  const far=far97(s),r=far>1.2&&far<9?fit96(b,{far,hor:s.hor88,ci:s.ci,v:mph||expect96(s),sv:mph?.01:.2}):null
- const good=r=>r&&r.rms<(b.still?.004:.0025)&&r.la>2&&r.la<55&&Math.abs(r.q[3])<(b.track165?.71:.6)?r:null
+ const good=r=>r&&r.rms<(b.still?.004:.0025)&&r.la>2&&r.la<55&&Math.abs(r.q[3])<.9?r:null
  let ok=good(r)
  if(!ok&&b.track165&&b.late96?.length&&far>1.2&&far<9)for(const k of [.8,.6,.4,.2,0]){ok=good(fit96({...b,late96:b.late96.slice(0,Math.round(k*b.late96.length))},{far,hor:s.hor88,ci:s.ci,v:mph||expect96(s),sv:mph?.01:.2}));if(ok){ok.cut165=k;break}}
  if(v.size>8)v.clear();v.set(key,ok);return ok
 }
-// The same shot without the far sightings of its ball.
-const near173=new WeakMap()
-function early173(s){
- const b=s.ball38;if(!b?.late96?.length)return s
- let e=near173.get(b);if(!e){e={...b};delete e.late96;near173.set(b,e)}
- return {...s,ball38:e}
-}
-// Far away the ball is a faint dot and small errors add up. If those sightings change the speed, the first second is right.
-function agree173(s){
- if(!s.ball38?.late96?.length)return true
- const a=whole96(s),e=whole96(early173(s));return !!a&&!!e&&Math.abs(Math.log(a.mph/e.mph))<.03
-}
+// The stills are a second look at the same ball.
+const stills175=s=>{const b=s.ball38;if(!b?.n||b.still)return null;const e=b.still175||s.old166?.ball38;return e?.n&&e.still&&!e.quick&&e.points?e:null}
+// How far a fit had to bend spin, distance and lens away from what is normal; a strained fit says less.
+const strain175=r=>{const q=r.q;return Math.hypot(q[3]/(iron174(r.g.c)?.25:.4),q[6]/.08,q[7]/.05)}
+// All readings of the ball together. Spreads are the misses on measured shots: simple formula 11 %, whole flight 5-7 %, stills 16 %. The hands come in with fuse86.
 function speed86(s){
- const b=s.ball38,late=b&&past165(b),r=b&&(long96(b)||late)&&agree173(s)?whole96(s):null
- if(r&&!(r.cut165<.6)&&r.mph>45&&r.mph<200)return {mph:r.mph,sd:Math.max(late&&!long96(b)?.07:.05,r.sd)}
- return rough86(s)
+ const a=rough86(s);if(!a)return null
+ const iron=iron174(CL[s.ci]),list=[[a.mph,Math.max(a.sd,.11)]],w=whole96(s),e=stills175(s)
+ if(w&&w.mph>45&&w.mph<200)list.push([w.mph,.05*(1+(iron?.2:1)*strain175(w))])
+ if(e){const r=rough86({...s,ball38:e});if(r)list.push([r.mph,.16])}
+ let k=0,x=0;for(const [mph,sd] of list){const q=1/(sd*sd);k+=q;x+=q*Math.log(mph)}
+ return {mph:Math.exp(x/k),sd:Math.max(.05,Math.min(.16,1/Math.sqrt(k))),list}
 }
 // ---- v97 the ball as a ruler ----
 // Every golf ball is 42.67 mm wide, so its width in the picture gives the camera's distance whoever is swinging.
@@ -5391,7 +5390,7 @@ function fuse86(){
  const gain=.12,usual=[Math.log(90),.15]
  for(const s of S){
   if(s.demo||!s.m)continue
-  const c=CL[s.ci],hand=s.m.hand86,H=hand>0?Math.log(hand/c.r)+gain:null,v=speed86(s);let B=v&&Math.log(v.mph/c.r/c.sm)
+  const c=CL[s.ci],hand=s.m.hand86,H=hand>0?Math.log(hand/c.r)+gain+(iron174(c)?.068:0):null,v=speed86(s);let B=v&&Math.log(v.mph/c.r/c.sm)
   if(B!=null&&(B<3.6||B>5||H!=null&&Math.abs(B-H)>.6))B=null
   if(H==null&&B==null)continue
   const a=[];if(B!=null)a.push([B,Math.max(.05,v.sd)]);if(H!=null)a.push([H,.2]);if(B==null||v.sd>=.1)a.push(usual)
@@ -5399,7 +5398,7 @@ function fuse86(){
   const x=B==null&&H!=null?Math.min(H,join(...a)):join(...a)
   s.m.mph=Math.round(Math.exp(x)*c.r);s.m.capped=false
   s.fly96=null;s.ball86=B==null?null:Math.round(Math.exp(x)*c.r*c.sm)
-  if(s.ball86){const r=whole96(agree173(s)?s:early173(s),s.ballMph||s.ball86);s.fly96=r?{la:r.la,sp:r.sp}:null}
+  if(s.ball86){const r=whole96(s,s.ballMph||s.ball86);s.fly96=r?{la:r.la,sp:r.sp}:null}
   far86(s)
  }
 }
@@ -7249,7 +7248,7 @@ function shape162(fit,p){
  const q=fit.q.slice(),g=fit.g
  if(p?.seen&&p.known&&!p.curve)q[4]=0
  else if(p?.seen&&p.curve&&Number.isFinite(p.curve)){
-  const v=Math.exp(q[0]),rpm=spin96(g.c,v*2.23694)*Math.exp(q[3])
+  const v=Math.exp(q[0]),rpm=spin174(g.c,v*2.23694)*Math.exp(q[3])
   const bend=tilt=>{
    const a=sim96(v,q[1],0,rpm,tilt,10,.04)
    for(let i=6;i<a.length;i+=3)if(a[i+1]<=0)return Math.abs(a[i]/a[i+2])
