@@ -3742,11 +3742,58 @@ function label141(){const b=$('#login'),on=!!member;b.toggleAttribute('data-in',
 // Membership. Accounts are listed by a one-way mark, so no name or address is in the page.
 const TIERS141={free:['Free',''],gold:['Gold','฿299'],platinum:['Platinum','']},PAID141={ad64deccbdbd5555cec2cd0ad913bcf3e2e10fd4c2efdfd957353471cb0c55fd:'gold'}
 async function tier141(u){if(!u)return '';try{const h=new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('swinglab:'+u.uid)));return PAID141[[...h].map(x=>x.toString(16).padStart(2,'0')).join('')]||'free'}catch{return 'free'}}
+// v169: a second copy of the login and of this account's settings and rounds, in a small database of its own.
+// Firebase erases its login after one bad answer, and Safari can lose the plain storage. Log out removes this copy too.
+const LOGIN169='firebase:authUser:'+cloudConfig.apiKey+':swingLab'
+let tries169=0,gave169=0,drop169=null,copy169=0
+function keep169(mode,fn){
+ return Promise.race([new Promise((ok,no)=>{
+  const r=indexedDB.open('SwingBro.keep',1);r.onupgradeneeded=()=>r.result.createObjectStore('k');r.onerror=()=>no(r.error)
+  r.onsuccess=()=>{const d=r.result,t=d.transaction('k',mode,{durability:'strict'}),q=fn(t.objectStore('k'));t.oncomplete=()=>{ok(q?.result);d.close()};t.onabort=()=>{no(t.error);d.close()}}
+ }),new Promise((_,no)=>setTimeout(()=>no(Error('timeout')),2500))])
+}
+const own169=uid=>{const out={},pre='swing6.'+uid+'.';for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k?.startsWith(pre))out[k]=localStorage.getItem(k)}return out}
+function saveLogin169(u){try{const user=u.toJSON();keep169('readwrite',s=>s.put({user,who:{uid:u.uid,email:u.email||''}},'login')).catch(()=>{})}catch{}}
+function saveData169(now){
+ const go=()=>{copy169=0;const uid=owner6;if(!uid)return;try{const v=own169(uid);if(Object.keys(v).length)keep169('readwrite',s=>s.put(v,'data.'+uid)).catch(()=>{})}catch{}}
+ clearTimeout(copy169);if(now)go();else copy169=setTimeout(go,400)
+}
+const forget169=()=>keep169('readwrite',s=>s.delete('login')).catch(()=>{})
+// Put back whatever is missing. Nothing that is still there is changed.
+async function mend169(){
+ try{
+  const k=await keep169('readonly',s=>s.get('login'));if(!k?.user||bye141)return false
+  const last=who141();if(last&&last.uid!==k.who.uid)return false
+  if(!Object.keys(own169(k.who.uid)).length){const v=await keep169('readonly',s=>s.get('data.'+k.who.uid));for(const [n,x] of Object.entries(v||{}))try{localStorage.setItem(n,x)}catch{}}
+  if(!last)keepWho141(k.who)
+  if(!localStorage.getItem(LOGIN169))localStorage.setItem(LOGIN169,JSON.stringify(k.user))
+  return true
+ }catch{return false}
+}
+// Firebase says "signed out" but nobody logged out: put the login back and ask again, three times.
+async function again169(){
+ const n=tries169++;if(n)await new Promise(r=>setTimeout(r,n<2?4000:20000))
+ if(bye141||auth6?.currentUser)return
+ if(!await mend169())return lost169()
+ try{
+  const app=await import('https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js'),old=app.getApps().find(a=>a.name==='swingLab')
+  drop169?.();drop169=null;apiP29=null;auth6=null;if(old)await app.deleteApp(old)
+  await mend169() // closing the old one must not take the login with it
+ }catch{}
+ loginTask=null;connect6()
+}
+function lost169(){gave169=Date.now();member=null;label141();state29='login';text29()}
+addEventListener('pagehide',()=>saveData169(true))
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden)saveData169(true)
+ else if(state29==='login'&&Date.now()-gave169>60000&&who141()){tries169=2;gave169=Date.now();again169()}
+})
 // Firebase has answered: u = signed in, null = signed out.
 function auth141(u){
- if(u){keepWho141(u);bye141=false;if(owner6===u.uid){member=u;label141();sync29()}else switch6(u);return}
+ if(u){keepWho141(u);saveLogin169(u);tries169=0;bye141=false;if(owner6===u.uid){member=u;label141();sync29()}else switch6(u);return}
  const r=who141();if(!r||bye141){bye141=false;keepWho141(null);if(owner6||switching6)switch6(null);return}
- member=null;label141();state29='login';text29() // the browser dropped the login by itself: everything here stays, only syncing waits
+ if(tries169<3){again169();return}
+ lost169() // the browser dropped the login by itself: everything here stays, only syncing waits
 }
 const localKey6=name=>owner6?'swing6.'+owner6+'.'+name:name
 function save6(key,obj){
@@ -3844,7 +3891,7 @@ function loginPanelSL(mode='login',saved='',msg=''){
  }
  $('#toggleSL').onclick=()=>loginPanelSL(signup||reset?'login':'register',user.value)
  if($('#forgotSL'))$('#forgotSL').onclick=()=>loginPanelSL('reset',user.value.includes('@')?user.value:'')
- if($('#leave141'))$('#leave141').onclick=()=>{keepWho141(null);switch6(null)}
+ if($('#leave141'))$('#leave141').onclick=()=>{forget169();keepWho141(null);switch6(null)}
  async function submit(google){
   status.removeAttribute('data-info')
   if(authBusySL)return bad('กำลังดำเนินการ กรุณารอสักครู่')
@@ -3921,7 +3968,7 @@ function accountPanel(msg=''){
     setTimeout(()=>URL.revokeObjectURL(url),30000)
    }
   }
-  $('#exit6').onclick=async()=>{try{if(!auth6)await connect6();bye141=true;await sdk6.signOut(auth6)}catch{bye141=false;$('#authMsg6').textContent='ออกจากระบบไม่สำเร็จ ลองใหม่อีกครั้ง'}}
+  $('#exit6').onclick=async()=>{try{if(!auth6)await connect6();bye141=true;await forget169();await sdk6.signOut(auth6)}catch{bye141=false;$('#authMsg6').textContent='ออกจากระบบไม่สำเร็จ ลองใหม่อีกครั้ง'}}
 }
 let epoch6=0
 // Shots made on this device before signing in stay in the guest store. Offer to copy them into the account.
@@ -3992,12 +4039,13 @@ function connect6(){
  if(loginTask)return loginTask
  return loginTask=(async()=>{
   try{
+   await mend169()
    const [app,auth]=await Promise.all([import('https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js'),import('https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js')])
    const mine=app.getApps().find(a=>a.name==='swingLab')||app.initializeApp(cloudConfig,'swingLab');sdk6=auth
    // Plain storage first: Safari sometimes loses the other kind for a moment, which looked like a logout. A login made before moves over by itself.
    auth6=auth.initializeAuth(mine,{persistence:[auth.browserLocalPersistence,auth.indexedDBLocalPersistence],popupRedirectResolver:auth.browserPopupRedirectResolver})
    auth6.languageCode='th'
-   auth.onAuthStateChanged(auth6,auth141,()=>{if(switching6&&!who141())switch6(null)})
+   drop169=auth.onAuthStateChanged(auth6,auth141,()=>{if(switching6&&!who141())switch6(null)})
   }catch{loginTask=null;if(who141())setTimeout(connect6,15000);else if(switching6)await switch6(null)}
  })()
 }
@@ -4077,7 +4125,7 @@ function text29(){
  const p=document.getElementById('sync29');if(p)p.textContent=t
  info()
 }
-function push29(){if(!owner6)return;clearTimeout(timer29);timer29=setTimeout(()=>sync29(),3000)}
+function push29(){if(!owner6)return;saveData169();clearTimeout(timer29);timer29=setTimeout(()=>sync29(),3000)}
 async function sync29(){
  if(!owner6||!(auth6?.currentUser?.uid===owner6||local29&&window.__fake29))return // the login is not ready yet: it calls again
  if(busy29){again29=true;return busy29}
@@ -7660,7 +7708,7 @@ function remove33(s){
   const now=displayed[sc];S=S.filter(r=>r!==s);fuse86();modal.close();pick(Math.max(0,S.indexOf(now)))
  }
 }
-$('#upload').disabled=true;connect6();setTimeout(()=>{if(epoch6===0)switch6(who141()&&{...who141(),local:1})},who141()?0:3500)
+$('#upload').disabled=true;connect6();mend169().then(ok=>{if(ok&&epoch6===0&&who141())switch6({...who141(),local:1})});setTimeout(()=>{if(epoch6===0)switch6(who141()&&{...who141(),local:1})},who141()?0:3500)
 
 
 
