@@ -2690,13 +2690,15 @@ function hop100(f, t) {
 // Jung et al., CaddieSet, CVPRW 2025. SI assumed. Robust linear regression, taper beyond support.
 const flightFit={"D":{"bounds":[43.248,66.404],"coeff":[[-87.1308118,4.6213866],[-72.6841917,4.6835771]]},"7i":{"bounds":[41.6,51.272],"coeff":[[-60.6867054,4.0707846],[-45.0021282,3.9768471]]}}
 // Measured on a launch monitor, 2 golfers, 79 shots: irons spun 0.55 to 0.75 of the table, and carry fits best at 0.75 once the launch angle is known.
+// Woods: spin grows with ball speed and with the sine of the loft that gives that launch, plus the usual slightly downward hit. Constants from tour and amateur averages per club.
+const spin186=(c,la,mph)=>({D:72,'3W':96,'5W':128,'4H':102})[c.id]*mph*Math.sin((clamp(la,3,45)/.85+1.9)*Math.PI/180)
 const spin157=c=>'D3W5W'.includes(c.id)?1:c.id==='4H'?.875:.75
 // bend = sideways curve as a share of the distance. Below 8 % nothing changes; the more it bends, the less of the lift points up.
 const lift157=bend=>Math.abs(bend)>.08?Math.cos(.6*Math.atan((Math.abs(bend)-.04)/.1)):1
 function shot(ci, chs, fix, ballMph, up=null, bend=0) {
   const c=CL[ci], speed=ballMph||((chs+(fix?4:0))*c.r*(c.sm+(fix?.02:0))),seen=Number.isFinite(up),own96=up?.la!=null,sp=spin96(c,speed),lift=own96?1:lift157(bend)
   // A ball that leaves low was caught thin: less loft on it, so less spin as well.
-  const f=own96?fly(speed,up.la,up.sp,st.wind,up.top?-1:1):seen?fly(speed,up,sp*spin157(c)*clamp(.2+.8*up/c.l,.25,1.15),st.wind,lift):fly(speed,c.l,sp,st.wind,lift), own=f.carry, base=seen||lift<1?fly(speed,c.l,sp,st.wind).carry:own, model=seen&&up<c.l*.5?null:flightFit[c.id], x=speed*.44704
+  const f=own96?fly(speed,up.la,up.sp,st.wind,up.top?-1:1):seen?fly(speed,up,/^(D|3W|5W|4H)$/.test(c.id)?spin186(c,up,speed):sp*spin157(c)*clamp(.2+.8*up/c.l,.25,1.15),st.wind,lift):fly(speed,c.l,sp,st.wind,lift), own=f.carry, base=seen||lift<1?fly(speed,c.l,seen&&!own96&&/^(D|3W|5W|4H)$/.test(c.id)?spin186(c,c.l,speed):sp,st.wind).carry:own, model=seen&&up<c.l*.5?null:flightFit[c.id], x=speed*.44704
   f.weight=0
   if(model&&!own96){
    const [lo,hi]=model.bounds,[a,b]=model.coeff[0]
