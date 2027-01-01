@@ -5308,8 +5308,20 @@ function whole96(s,mph=0){
  if(!ok&&b.track165&&b.late96?.length&&far>1.2&&far<9)for(const k of [.8,.6,.4,.2,0]){ok=good(fit96({...b,late96:b.late96.slice(0,Math.round(k*b.late96.length))},{far,hor:s.hor88,ci:s.ci,v:mph||expect96(s),sv:mph?.01:.2}));if(ok){ok.cut165=k;break}}
  if(v.size>8)v.clear();v.set(key,ok);return ok
 }
+// The same shot without the far sightings of its ball.
+const near173=new WeakMap()
+function early173(s){
+ const b=s.ball38;if(!b?.late96?.length)return s
+ let e=near173.get(b);if(!e){e={...b};delete e.late96;near173.set(b,e)}
+ return {...s,ball38:e}
+}
+// Far away the ball is a faint dot and small errors add up. If those sightings change the speed, the first second is right.
+function agree173(s){
+ if(!s.ball38?.late96?.length)return true
+ const a=whole96(s),e=whole96(early173(s));return !!a&&!!e&&Math.abs(Math.log(a.mph/e.mph))<.03
+}
 function speed86(s){
- const b=s.ball38,late=b&&past165(b),r=b&&(long96(b)||late)?whole96(s):null
+ const b=s.ball38,late=b&&past165(b),r=b&&(long96(b)||late)&&agree173(s)?whole96(s):null
  if(r&&!(r.cut165<.6)&&r.mph>45&&r.mph<200)return {mph:r.mph,sd:Math.max(late&&!long96(b)?.07:.05,r.sd)}
  return rough86(s)
 }
@@ -5387,7 +5399,7 @@ function fuse86(){
   const x=B==null&&H!=null?Math.min(H,join(...a)):join(...a)
   s.m.mph=Math.round(Math.exp(x)*c.r);s.m.capped=false
   s.fly96=null;s.ball86=B==null?null:Math.round(Math.exp(x)*c.r*c.sm)
-  if(s.ball86){const r=whole96(s,s.ballMph||s.ball86);s.fly96=r?{la:r.la,sp:r.sp}:null}
+  if(s.ball86){const r=whole96(agree173(s)?s:early173(s),s.ballMph||s.ball86);s.fly96=r?{la:r.la,sp:r.sp}:null}
   far86(s)
  }
 }
