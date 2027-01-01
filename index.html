@@ -2630,7 +2630,7 @@ const CL = [
 ].map(([id,n,r,sm,l,s,roll]) => ({id,n,r,sm,l,s,roll}));
 const st = {club: 0, chs: 88, wind: 0, g: 1, fix: false, view: "target"};
 // Drag and lift fitted to Trackman's tour averages for men and women and to 67 shots from a launch monitor.
-const air96=(S,v)=>[.2216+.4009*S-.0292*(1-v/50)-.1065*S*S,.5307*Math.pow(S,.3953)*Math.pow(v/50,.1644)]
+const air96=(S,v)=>[.2216+.4009*S-.0292*(1-v/50)-.1065*S*S,.5307*Math.pow(S,.3953)*Math.min(1,S/.02)*Math.pow(v/50,.1644)]
 // A slower ball from the same iron spins less: 7 Iron 7097 rpm at 120 mph and 6699 at 104, 9 Iron 8647 at 109 and 7589 at 93.
 const pace96={'4H':146,'5i':132,'6i':127,'7i':120,'8i':115,'9i':109,PW:102,'52':95,'56':88}
 const spin96=(c,mph)=>c.s*(pace96[c.id]?Math.sqrt(Math.max(.4,Math.min(1.2,mph/pace96[c.id]))):1)
@@ -2653,24 +2653,31 @@ function fly(vmph, launch, spin, windMph, lift = 1) {
 // Turf numbers fitted to measured shots that ran out on an open mown range, and to tour Driver carry and run: 19 and 21 yards.
 // Firmness is one ordinary dry fairway. Returns the run in yards and the path [yards, height, seconds] after landing.
 function bounce100(vx, vy, w) {
-  const m = .04593, r = .021335, A = Math.PI * r * r, mu = .4, grass = .5794 * 9.81, thick = .0232, path = [[0, 0, 0]];
+  const m = .04593, r = .021335, A = Math.PI * r * r, mu = .4, grass = .6842 * 9.81, thick = .035, path = [[0, 0, 0]];
   let x = 0, t = 0, n = 0, next = .04;
   const mark = y => { if (t >= next) { path.push([x / .9144, Math.max(0, y) / .9144, t]); next = t + .04; } };
-  while (n++ < 60 && -vy >= .7) {
+  while (n++ < 400 && -vy >= .05) {
     const v = Math.hypot(vx, vy), lean = Math.atan2(vx, -vy);
-    const tilt = .1595 * -vy / 13.29 * lean;
+    const tilt = .1556 * -vy / 13.29 * lean;
     const e = .9 * (v > 20 ? .12 : .51 - .0375 * v + .000903 * v * v), vt = v * Math.sin(lean - tilt), vn = v * Math.cos(lean - tilt), need = 2 / 7 * (vt + r * w) / ((1 + e) * vn);
     let u;
     if (mu < Math.abs(need)) { const j = mu * vn * (1 + e) * Math.sign(need); u = vt - j; w -= 2.5 * j / r; }
     else { u = 5 / 7 * vt - 2 / 7 * r * w; w = -u / r; }
     vx = u * Math.cos(tilt) - e * vn * Math.sin(tilt); vy = u * Math.sin(tilt) + e * vn * Math.cos(tilt);
-    if (vy < .7) break;
+    if (vy < .05) break;
     for (let y = 0; y >= 0;) {
       const sp = Math.hypot(vx, vy) || 1e-6, [cd, lift] = air96(Math.min(1, r * Math.abs(w) / sp), sp), cl = lift * Math.sign(w), k = .5 * 1.18 * A * sp / m, ax = -k * (cd * vx + cl * vy), ay = -9.81 + k * (cl * vx - cd * vy);
       vx += ax * .002; vy += ay * .002; x += vx * .002; y += vy * .002; t += .002; mark(y);
     }
   }
-  for (let u = 5 / 7 * vx - 2 / 7 * r * w, d = Math.sign(u); u * d > 0;) { u -= d * (grass + thick * u * u) * .005; x += u * .005; t += .005; mark(0); }
+  // It slides first, friction turning it until it rolls, then it rolls out. The turf slows the ball and its spin together.
+  let u = vx;
+  for (let slip = u + r * w; Math.abs(slip) > .05 && u > 0;) {
+    const k = Math.sign(slip) * mu * 9.81; u -= (grass + thick * u * u + k) * .002; w += (grass + thick * u * u - 2.5 * k) / r * .002; x += u * .002; t += .002; mark(0);
+    if ((u + r * w) * slip <= 0) break;
+    slip = u + r * w;
+  }
+  for (; u > 0;) { u -= (grass + thick * u * u) * .002; x += u * .002; t += .002; mark(0); }
   const run = Math.max(0, x / .9144); path.push([run, 0, t]);
   return {run, path, time: t};
 }
@@ -2697,9 +2704,7 @@ function shot(ci, chs, fix, ballMph, up=null, bend=0) {
    f.carry=base+f.weight*((a+b*x)/.9144-base)
   }else f.carry=base
   if(seen||own96||lift<1)f.carry*=own/base
-  // A wood that seems to spin more than measured ones do at that launch: for the bounce both count, so it runs on further.
-  const b182=own96&&wood175(c)&&!up.top&&up.sp>(up.seen>1.2?1.6:2.2)*wood182(up.la)?fly(speed,up.la,Math.sqrt(up.sp*wood182(up.la)),st.wind):f
-  const g=bounce100(b182.vx,b182.vy,own96&&up.top?-b182.w:b182.w);f.total=f.carry+g.run;f.path100=g.path;f.rt=Math.max(.05,g.time/Math.max(.1,f.hang))
+  const g=bounce100(f.vx,f.vy,own96&&up.top?-f.w:f.w);f.total=f.carry+g.run;f.path100=g.path;f.rt=Math.max(.05,g.time/Math.max(.1,f.hang))
   if(f.carry!==own)for(const p of f.pts)p[0]*=f.carry/own
   f.roll=f.total-f.carry;return f
 }
@@ -5429,7 +5434,7 @@ function fuse86(){
   // Topped: the ball says nothing about the club's speed, so that one stays with the hands.
   const T181=top181(s)
   if(T181){if(H!=null)s.m.mph=Math.round(Math.exp(Math.min(H,join([H,.2],usual)))*c.r);s.ball86=Math.round(T181.mph);s.fly96={la:T181.la,sp:T181.sp,az:T181.q[2]*180/Math.PI,bend:bend176(T181),top:true};far86(s);continue}
-  if(s.ball86){let r=whole96(s,s.ballMph||s.ball86);if(!r&&!s.ballMph){r=whole96(s);if(r&&r.mph>45&&r.mph<200){s.ball86=Math.round(r.mph);s.m.mph=Math.round(r.mph/c.sm)}else r=null}s.fly96=r?{la:r.la,sp:r.sp,az:r.q[2]*180/Math.PI,bend:bend176(r),seen:seen166(s.ball38)}:null}
+  if(s.ball86){let r=whole96(s,s.ballMph||s.ball86);if(!r&&!s.ballMph){r=whole96(s);if(r&&r.mph>45&&r.mph<200){s.ball86=Math.round(r.mph);s.m.mph=Math.round(r.mph/c.sm)}else r=null}s.fly96=r?{la:r.la,sp:r.sp,az:r.q[2]*180/Math.PI,bend:bend176(r)}:null}
   far86(s)
  }
 }
