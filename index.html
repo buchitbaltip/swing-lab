@@ -5346,11 +5346,13 @@ function top181(s){
 const stills175=s=>{const b=s.ball38;if(!b?.n||b.still)return null;const e=b.still175||s.old166?.ball38;return e?.n&&e.still&&!e.quick&&e.points?e:null}
 // How far a fit had to bend spin, distance and lens away from what is normal; a strained fit says less.
 const strain175=r=>{const q=r.q;return Math.hypot(q[3]/(iron174(r.g.c)?.25:.4),q[6]/.08,q[7]/.05)}
+// v187: followed past 1.3 s the simple formula counts less (.25): it uses the same points as the whole flight but is cruder. On 51 measured
+// shots turned into pictures woods went from 26 to 22 yards off, low woods 23 to 12, irons 15 to 12.
 // All readings of the ball together. Spreads are the misses on measured shots: simple formula 11 %, whole flight 5-7 %, stills 16 %. The hands come in with fuse86.
 function speed86(s){
  const a=rough86(s);if(!a)return null
- const iron=iron174(CL[s.ci]),old=s.ball38.still,list=[[a.mph,old?.28:Math.max(a.sd,.11)]],w=whole96(s),e=stills175(s)
- if(w&&w.mph>45&&w.mph<200)list.push([w.mph,(old?iron?.08:.12:.05)*(1+(iron?.2:1)*strain175(w))])
+ const iron=iron174(CL[s.ci]),old=s.ball38.still,w=whole96(s),e=stills175(s),far7=!old&&w&&s.ball38.late96?.length>4,list=[[a.mph,old?.28:Math.max(a.sd,far7?.25:.11)]]
+ if(w&&w.mph>45&&w.mph<200)list.push([w.mph,(old?iron?.08:.12:.05)*(1+(iron?.2:far7?.5:1)*strain175(w))])
  if(e){const r=rough86({...s,ball38:e});if(r)list.push([r.mph,.16])}
  let k=0,x=0;for(const [mph,sd] of list){const q=1/(sd*sd);k+=q;x+=q*Math.log(mph)}
  return {mph:Math.exp(x/k),sd:Math.max(.05,Math.min(.16,1/Math.sqrt(k))),list}
