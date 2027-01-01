@@ -5163,7 +5163,8 @@ function path38(s){
  const bent=Math.abs(a.curve)>=.025&&Math.abs(a.curve)>2*a.curveSd,top=b.seconds<.45?.15:.25,low=low88(s)?clamp(rise88(s)/CL[s.ci].l,0,1):1
  // Seen for less than half a second, the size of a bend is mostly a guess: keep it modest.
  // A ball that hardly flies has no time to bend.
- return {seen:true,start,by:s.mat89?.x?'mat':b.vp?'target':'camera',curve:bent?low*clamp(a.curve,-top,top):0,known:bent||a.curveSd<.02}
+ const own=!b.still&&s.fly96&&Number.isFinite(s.fly96.bend)?s.fly96:null
+ return {seen:true,start:own?own.az+start-a.start:start,by:s.mat89?.x?'mat':b.vp?'target':'camera',curve:own?own.bend:bent?low*clamp(a.curve,-top,top):0,known:!!own||bent||a.curveSd<.02}
 }
 function note38(s,carry){
  const p=path38(s),b=s.ball38
@@ -5272,7 +5273,7 @@ function see96(q,g,times){
 function fit96(b,o,from=null){
  if(!b?.points||!(o.far>0)||!(o.hor>0))return null
  const c=CL[o.ci],g={c,b:b.ball,f:.8*b.long,far:o.far,hor:o.hor,ar:b.wf*.76*b.long},pts=[...b.points,...(b.late96||[])],times=pts.map(p=>p[0]),n=8
- const usual=c.l*Math.PI/180,prior=[[1,usual,.11],[3,0,iron174(c)?.25:.4],[4,0,.26],[5,0,.012],[6,0,.08],[7,0,.05],[0,Math.log((o.v||90)/2.23694),o.sv||.2]],near=b.still?.0022:.0014,many=Math.sqrt(Math.max(1,times.filter(t=>t>1.3).length))
+ const usual=c.l*Math.PI/180,prior=[[1,usual,.11],[3,0,iron174(c)?.25:.4],[4,0,.26],[5,0,b.still?.03:.012],[6,0,.08],[7,0,.05],[0,Math.log((o.v||90)/2.23694),o.sv||.2]],near=b.still?.0022:.0014,many=Math.sqrt(Math.max(1,times.filter(t=>t>1.3).length))
  const rows=q=>{const S=see96(q,g,times),r=[];pts.forEach((p,i)=>{const w=1/(near*(p[0]>1.3?(1+5*(p[0]-1.3))*many:1)+.005*Math.exp(-p[0]/.05)),h=v=>v*w/Math.sqrt(1+(v*w/3)**2);r.push(h((S[i][0]-p[1])*g.ar),h(S[i][1]-p[2]))});for(const [i,m,d] of prior)r.push((q[i]-m)/d);return r}
  const cost=r=>r.reduce((s,x)=>s+x*x,0),step=[1e-3,1e-3,1e-3,.01,.01,1e-4,1e-3,1e-3];let best=null
  for(const q0 of from?[from]:[Math.log((o.v||90)/2.23694)].flatMap(v=>o.sv<.05?[[v,usual],[v,usual*1.5]]:[[v,usual],[v+.25,usual*1.3]]).map(([v,l])=>[v,l,Math.atan((b.points.at(-1)[1]-.5)*g.ar/g.f),0,0,0,0,0])){
@@ -5295,6 +5296,8 @@ function fit96(b,o,from=null){
  return {q,g,mph,sd:Math.sqrt(v),la:q[1]*180/Math.PI,sp:spin(mph),rms:Math.sqrt(late.reduce((s,x)=>s+x*x,0)/Math.max(1,late.length)),worst:Math.max(...err.slice(-6)),
 }
 }
+// Sideways curve at landing as a share of the distance, plus = right.
+function bend176(r){const q=r.q,P=sim96(Math.exp(q[0]),q[1],0,spin174(r.g.c,Math.exp(q[0])*2.23694)*Math.exp(q[3]),q[4],10,.04);for(let i=6;i<P.length;i+=3)if(P[i+1]<=0)return clamp(P[i]/Math.max(1,P[i+2]),-.3,.3);return 0}
 const expect96=s=>{const c=CL[s.ci];return (s.m?.hand86>0?s.m.hand86*1.15:88*c.r)*c.sm}
 const long96=b=>b.late96?.length>4&&b.late96.at(-1)[0]>2.4
 // Seen well past the highest point in the picture: how fast it comes down then tells the speed better than the first moments do
@@ -5306,7 +5309,7 @@ function whole96(s,mph=0){
  const b=s?.ball38;if(!b?.n||b.quick||!(b.seconds>=.3)||!(s.hor88>0)||s.demo||low88(s))return null
  const key=[mph,s.hor88,s.ci,b.late96?.length,b.size97?.d].join();let v=fits96.get(b);if(!v)fits96.set(b,v=new Map());if(v.has(key))return v.get(key)
  const far=far97(s),r=far>1.2&&far<9?fit96(b,{far,hor:s.hor88,ci:s.ci,v:mph||expect96(s),sv:mph?.01:.2}):null
- const good=r=>r&&r.rms<(b.still?.004:.0025)&&r.la>2&&r.la<55&&Math.abs(r.q[3])<.9?r:null
+ const good=r=>r&&r.rms<(b.still?.004:.0025)&&r.la>2&&r.la<55&&Math.abs(r.q[3])<(b.still?.9:1.01)?r:null
  let ok=good(r)
  if(!ok&&b.track165&&b.late96?.length&&far>1.2&&far<9)for(const k of [.8,.6,.4,.2,0]){ok=good(fit96({...b,late96:b.late96.slice(0,Math.round(k*b.late96.length))},{far,hor:s.hor88,ci:s.ci,v:mph||expect96(s),sv:mph?.01:.2}));if(ok){ok.cut165=k;break}}
  if(v.size>8)v.clear();v.set(key,ok);return ok
@@ -5318,8 +5321,8 @@ const strain175=r=>{const q=r.q;return Math.hypot(q[3]/(iron174(r.g.c)?.25:.4),q
 // All readings of the ball together. Spreads are the misses on measured shots: simple formula 11 %, whole flight 5-7 %, stills 16 %. The hands come in with fuse86.
 function speed86(s){
  const a=rough86(s);if(!a)return null
- const iron=iron174(CL[s.ci]),list=[[a.mph,Math.max(a.sd,.11)]],w=whole96(s),e=stills175(s)
- if(w&&w.mph>45&&w.mph<200)list.push([w.mph,.05*(1+(iron?.2:1)*strain175(w))])
+ const iron=iron174(CL[s.ci]),old=s.ball38.still,list=[[a.mph,old?.28:Math.max(a.sd,.11)]],w=whole96(s),e=stills175(s)
+ if(w&&w.mph>45&&w.mph<200)list.push([w.mph,(old?iron?.08:.12:.05)*(1+(iron?.2:1)*strain175(w))])
  if(e){const r=rough86({...s,ball38:e});if(r)list.push([r.mph,.16])}
  let k=0,x=0;for(const [mph,sd] of list){const q=1/(sd*sd);k+=q;x+=q*Math.log(mph)}
  return {mph:Math.exp(x/k),sd:Math.max(.05,Math.min(.16,1/Math.sqrt(k))),list}
@@ -5385,20 +5388,24 @@ function rough86(s){
 // shots with a tracked ball show how far off this golfer's hands read. Without a ball the golfer's other shots steady the value.
 function fuse86(){
  const join=(...a)=>{let w=0,x=0;for(const [v,sd] of a){const q=1/(sd*sd);w+=q;x+=q*v}return x/w}
+ const agree=a=>{const o=a.slice().sort((p,q)=>p[0]-q[0]);let t=0,half=a.reduce((s,p)=>s+1/p[1]**2,0)/2,m=o[0][0];for(const [v,sd] of o){t+=1/sd**2;if(t>=half){m=v;break}}
+  for(let i=0;i<25;i++){let w=0,x=0;for(const [v,sd] of a){const d=(v-m)/sd,q=1/(sd*sd)/(1+d*d/3);w+=q;x+=q*v}m=x/w}return m}
  // v99: other shots no longer move this one. An account holds different people, and every upload used to shift the old distances.
  // Against 7 tracked balls the hands read 12 % low and miss by about 20 %, so alone they lean on an ordinary 90 mph Driver swing.
  const gain=.12,usual=[Math.log(90),.15]
  for(const s of S){
   if(s.demo||!s.m)continue
   const c=CL[s.ci],hand=s.m.hand86,H=hand>0?Math.log(hand/c.r)+gain+(iron174(c)?.068:0):null,v=speed86(s);let B=v&&Math.log(v.mph/c.r/c.sm)
+  // Stills: ball, hands and an ordinary swing are judged together before anything is thrown out.
+  if(v&&s.ball38.still)B=agree([...v.list.map(([m,sd])=>[Math.log(m/c.r/c.sm),sd]),...(H!=null?[[H,.2]]:[]),usual])
   if(B!=null&&(B<3.6||B>5||H!=null&&Math.abs(B-H)>.6))B=null
   if(H==null&&B==null)continue
   const a=[];if(B!=null)a.push([B,Math.max(.05,v.sd)]);if(H!=null)a.push([H,.2]);if(B==null||v.sd>=.1)a.push(usual)
   // A soft swing is never lifted towards the usual one when no ball was seen.
-  const x=B==null&&H!=null?Math.min(H,join(...a)):join(...a)
+  const x=B!=null&&s.ball38.still?B:B==null&&H!=null?Math.min(H,join(...a)):join(...a)
   s.m.mph=Math.round(Math.exp(x)*c.r);s.m.capped=false
   s.fly96=null;s.ball86=B==null?null:Math.round(Math.exp(x)*c.r*c.sm)
-  if(s.ball86){const r=whole96(s,s.ballMph||s.ball86);s.fly96=r?{la:r.la,sp:r.sp}:null}
+  if(s.ball86){const r=whole96(s,s.ballMph||s.ball86);s.fly96=r?{la:r.la,sp:r.sp,az:r.q[2]*180/Math.PI,bend:bend176(r)}:null}
   far86(s)
  }
 }
@@ -7446,10 +7453,24 @@ function model167(s,tracked=false){
  if(!(flight.hang>.02&&flight.hang<=12&&flight.carry>0))return null
  return flight
 }
+function own176(s){
+ const b=s.ball38;if(!s.fly96||b?.still||!(s.ballMph||s.ball86))return null
+ const r=whole96(s,s.ballMph||s.ball86);if(!r)return null
+ if(r.land176===undefined){const T=Array.from({length:301},(_,i)=>i*.04),S=see96(r.q,r.g,T);let k=S.findIndex((p,i)=>i>4&&p[2]<=0);r.land176=k<1?null:{t:T[k-1]+.04*S[k-1][2]/(S[k-1][2]-S[k][2])};if(r.land176)r.land176.y=see96(r.q,r.g,[r.land176.t])[0][1]}
+ return r.land176?r:null
+}
 function extend167(s,L,pts,flight,hor,D,ar){
  const p=pts.at(-1),t0=p[0],t1=flight.hang
  const project=camera167(pts[0],hor,D,ar)
  const vp=s.mat89?.x||s.ball38?.vp?.x||.5,F=.8*Math.max(1,ar)
+ const own=own176(s);if(own&&t0<own.land176.t-.04){
+  // One curve through everything: the flight keeps its shape and is moved sideways onto the last sighting.
+  const E=own.land176,n=Math.ceil((E.t-t0)*30),S=see96(own.q,own.g,Array.from({length:n+1},(_,i)=>t0+(E.t-t0)*i/n)),dx=p[1]-S[0][0],dy=p[2]-S[0][1],low=Math.max(0,hor+.004-E.y),out=[p],T=E.t-t0
+  // Leaves the last sighting the way the ball was really going there.
+  const f=t0>.35?local167(pts,t0,.34):null,e=see96(own.q,own.g,[t0,t0+.02]),vx=f?bounded167((f.go[0]-(e[1][0]-e[0][0])/.02)*T,-.15,.15):0,vy=f?bounded167((f.go[1]-(e[1][1]-e[0][1])/.02)*T,-.3,.3):0
+  for(let j=1;j<=n;j++){const u=j/n,k=1-u*u*(3-2*u),X=S[j][0]+dx+vx*u*(1-u+u*u/3),Y=S[j][1]+dy*k+vy*u*(1-u)**2+low*u*u;if(!Number.isFinite(X+Y)||X<0||X>1||Y<0||Y>1)return [];out.push([t0+(E.t-t0)*u,X,Y])}
+  return out
+ }
  const draw=t=>{
   const [d,y]=ballAt(flight,t)
   return project(d*.9144,y*.9144,.9144*(side6(flight,d)+d*(vp-.5)*ar/F))
@@ -7490,7 +7511,7 @@ function solve167(s,L){
  const hor=[L.ground162,s.hor88,a[2]-.8*Math.max(1,ar)*1.15/D].find(v=>v>.06&&v<a[2]-.012)
  if(!hor)return
  const flight=model167(s,L.ok)
- const target=flight?camera167(a,hor,D,ar)(flight.carry*.9144)[1]:hor+.005
+ const own=flight&&own176(s),target=own?Math.max(own.land176.y,hor+.004):flight?camera167(a,hor,D,ar)(flight.carry*.9144)[1]:hor+.005
  let extra=flight||marks.length||full||trimmed?[]:L.projection||[]
  // Ignore late detections that have already bounced or switched to the net.
  let landed=false
@@ -8034,7 +8055,7 @@ async function inspect159(s,pictures){
  const borderline=b.quick||b.faint
  const ok=b.brief166&&r.m.straight>.85||r.verdict==='ผ่าน'&&(!borderline||(L.pts.length>=10&&L.pts.at(-1)[0]>=.3&&r.m.round>=(b.sky164?5:7)&&r.m.straight>(b.sky164?.95:.91)&&r.m.empty<.22&&r.m.crowd<.045&&Math.hypot((L.pts.at(-1)[1]-b.ball[0])*w,(L.pts.at(-1)[2]-b.ball[1])*h)>.13*h))
  const n=L.pts.length
- if(ok)continue159(L.pts,b.late96,b.track165?[]:imgs,L.when,b.left,w,h)
+ if(ok)continue159(L.pts,[...b.points.filter(p=>p[0]>L.pts.at(-1)[0]),...(b.late96||[])],b.track165?[]:imgs,L.when,b.left,w,h)
  const base=L.pts.filter(p=>p[0]<=Math.max(L.pts[n-1][0],b.late96?.at(-1)?.[0]||0)).length
  if(ok&&!user159(s).length){
   const left=b.left||0,k=L.when.findIndex(t=>t-left>.08),z=k<0?null:refine167(imgs.slice(k),L.when.slice(k,imgs.length).map(t=>t-left),L.pts.filter(p=>p[0]>0),w,h)
