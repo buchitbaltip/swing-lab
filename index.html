@@ -2698,7 +2698,7 @@ function shot(ci, chs, fix, ballMph, up=null, bend=0) {
   }else f.carry=base
   if(seen||own96||lift<1)f.carry*=own/base
   // A wood that seems to spin more than measured ones do at that launch: for the bounce both count, so it runs on further.
-  const b182=own96&&wood175(c)&&!up.top&&up.seen>1.2&&up.sp>1.6*wood182(up.la)?fly(speed,up.la,Math.sqrt(up.sp*wood182(up.la)),st.wind):f
+  const b182=own96&&wood175(c)&&!up.top&&up.sp>(up.seen>1.2?1.6:2.2)*wood182(up.la)?fly(speed,up.la,Math.sqrt(up.sp*wood182(up.la)),st.wind):f
   const g=bounce100(b182.vx,b182.vy,own96&&up.top?-b182.w:b182.w);f.total=f.carry+g.run;f.path100=g.path;f.rt=Math.max(.05,g.time/Math.max(.1,f.hang))
   if(f.carry!==own)for(const p of f.pts)p[0]*=f.carry/own
   f.roll=f.total-f.carry;return f
